@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1222" />
+  <title>Label Alamat &amp; Barang (4-in-1 A4) — SENSASIPRO.COM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="./sensasipro-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #cbd5e1; color: #0f172a; }
+    button, a, select, input, textarea { touch-action: manipulation; }
+
+    /* 1 A4 = 4 Label (2x2) */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      box-shadow: 0 24px 54px -18px rgba(11, 18, 34, 0.35);
+      margin: 0 auto 18px auto;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .label-slot {
+      border: 1px dashed #64748b;
+      padding: 4.5mm;
+      box-sizing: border-box;
+      background: #ffffff;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .label-slot.is-active .label-card {
+      outline: 2.5px solid #991b1b;
+      outline-offset: -2px;
+    }
+
+    .label-card {
+      border: 1.8px solid #0b1222;
+      border-radius: 7px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-sizing: border-box;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .label-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      background: linear-gradient(90deg, #0b1222 0%, #16294a 100%);
+      color: #ffffff;
+      border-bottom: 2.5px solid #991b1b;
+    }
+
+    .label-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .label-logo {
+      width: 23px;
+      height: 23px;
+      border-radius: 5px;
+      background: #ffffff;
+      padding: 1.5px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .label-brand {
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .label-order {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9.6px;
+      font-weight: 700;
+      color: #f8fafc;
+      background: #991b1b;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .label-receiver {
+      padding: 9px 11px 8px 11px;
+      border-bottom: 1.5px solid #16294a;
+      background: #ffffff;
+    }
+
+    .sec-tag-navy {
+      display: inline-block;
+      font-size: 8.6px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.85px;
+      color: #ffffff;
+      background: #16294a;
+      padding: 1.5px 7px;
+      border-radius: 3px;
+      margin-bottom: 4px;
+    }
+
+    .sec-tag-gray {
+      display: inline-block;
+      font-size: 8.6px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.85px;
+      color: #0f172a;
+      background: #e2e8f0;
+      border: 1px solid #94a3b8;
+      padding: 1.5px 7px;
+      border-radius: 3px;
+      margin-bottom: 4px;
+    }
+
+    .sec-tag-red {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #ffffff;
+      background: #991b1b;
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+
+    .receiver-name {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0b1222;
+      line-height: 1.18;
+      text-transform: uppercase;
+    }
+
+    .receiver-phone {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.8px;
+      font-weight: 700;
+      color: #16294a;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .receiver-addr {
+      font-size: 10.8px;
+      font-weight: 500;
+      color: #0f172a;
+      line-height: 1.38;
+      margin-top: 4px;
+      white-space: pre-line;
+    }
+
+    .label-items {
+      padding: 7px 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .label-items table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+      line-height: 1.3;
+    }
+
+    .label-items th {
+      text-align: left;
+      font-size: 8.6px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #16294a;
+      border-bottom: 1.5px solid #0b1222;
+      padding: 3px 0;
+    }
+
+    .label-items td {
+      padding: 3px 0;
+      border-bottom: 1px dotted #cbd5e1;
+      vertical-align: top;
+      color: #0f172a;
+    }
+
+    .label-sender {
+      padding: 8px 11px 9px 11px;
+      background: #f1f5f9;
+      border-top: 2.5px solid #16294a;
+      border-left: 4px solid #991b1b;
+    }
+
+    .sender-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+
+    .sender-name {
+      font-size: 12.2px;
+      font-weight: 800;
+      color: #0b1222;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .sender-addr {
+      font-size: 9.7px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.36;
+      margin-top: 1px;
+    }
+
+    .sender-meta {
+      font-size: 9.2px;
+      font-weight: 500;
+      color: #16294a;
+      line-height: 1.4;
+      margin-top: 3px;
+    }
+
+    @media print {
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      .no-print { display: none !important; }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+      .label-slot { border: 0.4mm dashed #64748b; outline: none !important; cursor: default; }
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="no-print sticky top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-md">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="logo.png" alt="Sensasi Productions" onerror="this.classList.add('hidden');document.getElementById('logoFallback').classList.remove('hidden');" class="w-9 h-9 rounded-xl object-contain bg-white p-1 shrink-0" />
+        <span id="logoFallback" class="hidden w-9 h-9 rounded-xl bg-[#991b1b] text-white font-extrabold text-xs flex items-center justify-center shrink-0">SP</span>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base uppercase tracking-wide truncate text-white">
+            SENSASIPRO.COM <span class="text-slate-300 font-bold text-xs sm:text-sm">— Label Alamat &amp; Barang (4/A4)</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 truncate">Mode Database &amp; Manual • Live editing aktif • Pengirim tetap di bawah</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs">
+        <a href="index.html" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold border border-slate-700 inline-flex items-center">Portal</a>
+        <a href="invoice_generator.html" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#16294a] hover:bg-[#1e3a66] font-bold border border-slate-600 inline-flex items-center">Invoice</a>
+        <a href="tracking_admin.html" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-extrabold inline-flex items-center">Admin</a>
+        <a href="tracking_order.html" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-extrabold inline-flex items-center">Tracking</a>
+        <button id="btnAuthResi" type="button" onclick="handleAuth()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold">Login</button>
+        <button type="button" onclick="window.print()" class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#0b1222] font-extrabold">Print A4</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <!-- Panel Form Kiri -->
+    <section class="no-print xl:col-span-4 bg-white rounded-2xl border border-slate-300 p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+        <div>
+          <h2 id="editorModeTitle" class="text-sm font-extrabold text-[#0b1222]">Live Editor (Draft Baru)</h2>
+          <p id="authHint" class="text-[11px] text-slate-500">Memuat database invoice...</p>
+        </div>
+        <button type="button" onclick="startNewDraft()" class="px-2.5 py-1.5 rounded-lg bg-[#16294a] hover:bg-[#0b1222] text-xs font-bold text-white">+ Draft Baru</button>
+      </div>
+
+      <!-- Switch Sumber Data: Database vs Manual -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-300 text-xs font-extrabold">
+        <button id="tabSourceDb" type="button" onclick="setSourceMode('db')" class="min-h-[36px] rounded-lg bg-[#16294a] text-white">Dari Database</button>
+        <button id="tabSourceManual" type="button" onclick="setSourceMode('manual')" class="min-h-[36px] rounded-lg text-slate-700 hover:bg-white">Input Manual</button>
+      </div>
+
+      <!-- Panel Database Invoice (aktif saat mode db) -->
+      <div id="dbPanel" class="p-3 rounded-xl bg-slate-50 border border-[#16294a]/30 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-[11px] font-extrabold text-[#16294a] uppercase">Database Invoice (Invoice Terkunci)</label>
+          <div class="flex items-center gap-2">
+            <span id="invDbCount" class="text-[10px] font-bold text-slate-600">0 inv</span>
+            <button type="button" onclick="refreshInvoicesOnce()" class="text-[10px] font-extrabold text-[#991b1b] hover:underline">Refresh</button>
+          </div>
+        </div>
+        <select id="invSelect" onchange="pickInvoiceFromSelect(this.value)" class="w-full min-h-[36px] px-2 text-xs bg-white border border-slate-300 rounded-lg font-semibold">
+          <option value="">-- Pilih invoice tersimpan --</option>
+        </select>
+        <div class="flex gap-1.5">
+          <input id="invPickInput" list="invList" type="text" placeholder="Cari No. Invoice / Klien" class="flex-1 min-h-[36px] px-2.5 text-xs font-mono font-bold uppercase bg-white border border-slate-300 rounded-lg" />
+          <datalist id="invList"></datalist>
+          <button type="button" onclick="loadFromInvoice()" class="min-h-[36px] px-3 rounded-lg bg-[#16294a] hover:bg-[#0b1222] text-white text-xs font-bold shrink-0">Tarik</button>
+        </div>
+      </div>
+
+      <!-- Buku Alamat Tersimpan -->
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-300 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-[11px] font-extrabold text-[#0b1222] uppercase">Buku Alamat (Auto-Update)</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="saveAddressToBook(true)" class="text-[11px] font-extrabold text-[#16294a] hover:underline">Simpan/Update</button>
+            <button type="button" onclick="deleteSelectedAddress()" class="text-[11px] font-extrabold text-[#991b1b] hover:underline">Hapus</button>
+          </div>
+        </div>
+        <select id="savedAddrSelect" onchange="applySavedAddress(this.value)" class="w-full min-h-[36px] px-2.5 text-xs bg-white border border-slate-300 rounded-lg font-semibold">
+          <option value="">-- Pilih alamat tersimpan --</option>
+        </select>
+        <label class="flex items-center gap-2 text-[11px] text-slate-700 pt-0.5 cursor-pointer">
+          <input id="autoSaveAddrCheck" type="checkbox" checked class="rounded border-slate-400 text-[#16294a]" />
+          <span>Otomatis simpan/update alamat saat tambah/simpan resi</span>
+        </label>
+      </div>
+
+      <form id="labelForm" onsubmit="addNewLabelToBatch(event)" class="space-y-2.5 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="flex items-center justify-between mb-0.5">
+              <label class="text-[11px] font-semibold text-slate-700">No. Pesanan / Invoice</label>
+              <span id="invLockBadge" class="text-[10px] font-bold text-[#991b1b]">TERKUNCI (DB)</span>
+            </div>
+            <input id="fOrderNo" type="text" required placeholder="INV/SP/..." class="w-full min-h-[36px] px-2.5 font-mono font-bold uppercase border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">No. WA / HP Penerima</label>
+            <input id="fReceiverPhone" type="text" autocomplete="off" data-lpignore="true" placeholder="08xxxxxxxxxx" class="w-full min-h-[36px] px-2.5 font-mono border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Nama Penerima (live edit)</label>
+          <input id="fReceiver" type="text" required placeholder="Nama penerima" class="w-full min-h-[36px] px-2.5 font-bold uppercase border border-slate-300 rounded-lg" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-0.5">
+            <label class="text-[11px] font-semibold text-slate-700">Alamat Lengkap Penerima (live edit)</label>
+            <span class="text-[10px] text-[#16294a] font-bold">Editable</span>
+          </div>
+          <textarea id="fAddr" rows="3" required placeholder="Jalan, RT/RW, Kelurahan, Kecamatan, Kota/Kab, Provinsi" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#16294a] focus:outline-none"></textarea>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold text-slate-700">Daftar Barang (live edit)</label>
+            <button type="button" onclick="addItemRow()" class="text-[11px] font-extrabold text-[#16294a] hover:underline">+ Baris Barang</button>
+          </div>
+          <div id="itemRows" class="space-y-1.5"></div>
+        </div>
+
+        <div class="p-2.5 rounded-lg bg-slate-100 border-l-4 border-[#991b1b] text-[10.5px] text-slate-700 leading-snug">
+          <strong class="text-[#0b1222]">Pengirim Tetap:</strong> SENSASIPRO.COM (08994177359) — Bentakan, Danguran, RT 02 / RW 13, Kec. Klaten Selatan, Kab. Klaten, Kode Pos 57425.
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="submit" class="min-h-[42px] rounded-xl bg-[#0b1222] hover:bg-[#16294a] text-white font-extrabold">+ Tambah Resi Baru</button>
+          <button id="btnUpdateActive" type="button" onclick="updateActiveLabel()" class="min-h-[42px] rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-extrabold disabled:opacity-40" disabled>Update Aktif</button>
+        </div>
+        <button type="button" onclick="clearBatch()" class="w-full min-h-[36px] rounded-xl bg-red-50 hover:bg-red-100 text-[#991b1b] border border-red-200 font-bold text-xs">Kosongkan Semua Antrian</button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-200 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+          <span>Antrian Label (<span id="batchCount">0</span>)</span>
+          <span id="sheetTotalInfo" class="text-slate-500">0 lembar A4</span>
+        </div>
+        <div id="batchList" class="max-h-44 overflow-y-auto space-y-1"></div>
+      </div>
+    </section>
+
+    <!-- Preview A4 (4 Label / Lembar) -->
+    <section id="sheetsContainer" class="xl:col-span-8 overflow-x-auto pb-8"></section>
+  </main>
+
+  <div id="loginModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="font-bold text-sm text-[#0b1222]">Login Admin Firebase</h3>
+        <button type="button" onclick="document.getElementById('loginModal').classList.add('hidden')" class="text-xl font-bold text-slate-500">&times;</button>
+      </div>
+      <form onsubmit="submitLogin(event)" class="space-y-2.5">
+        <input id="loginEmail" type="email" required placeholder="Email" class="w-full min-h-[40px] px-3 text-sm border rounded-lg" />
+        <input id="loginPass" type="password" required placeholder="Password" class="w-full min-h-[40px] px-3 text-sm border rounded-lg" />
+        <p id="loginErr" class="text-xs text-[#991b1b] hidden"></p>
+        <button type="submit" class="w-full min-h-[40px] rounded-xl bg-[#16294a] text-white text-xs font-bold">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const cfg = window.SENSASIPRO_DB;
+    if (!cfg) { alert('sensasipro-config.js gagal dimuat. Pastikan file ada satu folder dengan halaman ini.'); throw new Error('SENSASIPRO_DB tidak ditemukan'); }
+    const firebaseConfig = cfg.firebaseConfig;
+    const ADDR_KEY = 'sensasi_label_addresses_v2';
+    const BATCH_KEY = 'sensasi_label_batch_v2';
+    const INV_LOCAL_KEYS = ['sensasi_invoices_history_v1', 'invoices_history', 'sensasi_invoices_v1'];
+
+    const FIXED_SENDER = {
+      name: 'SENSASIPRO.COM',
+      phone: '08994177359',
+      address: 'Bentakan, Danguran, RT 02 / RW 13, Kec. Klaten Selatan, Kab. Klaten, Jawa Tengah, Indonesia, Kode Pos 57425',
+      email: 'sensasipro@gmail.com',
+      ig: '@sensasi.clothing / @sensasi.printing',
+      yt: 'sensasi productions',
+      tt: 'sensasi productions'
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    let isLoggedIn = false;
+    let sourceMode = 'db'; // 'db' | 'manual'
+    let invoicesCache = [];
+    let addressBook = [];
+    let batch = [];
+    let activeIndex = -1;
+    let draftItem = { source: 'db', orderNo: '', receiver: '', receiverPhone: '', address: '', items: [{ name: '', note: '', qty: 1 }] };
+    let unsubInv = null;
+    let unsubAddr = null;
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const showPhone = p => String(p || '').trim();
+    const addrKey = a => `${String(a.receiver || '').trim().toLowerCase()}|${showPhone(a.receiverPhone || a.phone)}`;
+
+    function setSourceMode(mode) {
+      sourceMode = mode;
+      const isDb = mode === 'db';
+      document.getElementById('tabSourceDb').className = `min-h-[36px] rounded-lg ${isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('tabSourceManual').className = `min-h-[36px] rounded-lg ${!isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('dbPanel').classList.toggle('hidden', !isDb);
+
+      const orderInput = document.getElementById('fOrderNo');
+      const badge = document.getElementById('invLockBadge');
+      orderInput.readOnly = isDb;
+      orderInput.classList.toggle('bg-slate-100', isDb);
+      orderInput.classList.toggle('cursor-not-allowed', isDb);
+      badge.textContent = isDb ? 'TERKUNCI (DB)' : 'MANUAL';
+      badge.className = `text-[10px] font-bold ${isDb ? 'text-[#991b1b]' : 'text-[#16294a]'}`;
+
+      if (!isDb && !orderInput.value) {
+        const d = new Date();
+        const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        orderInput.value = `RESI/${ymd}/${String(batch.length + 1).padStart(3, '0')}`;
+      }
+      syncLiveFromForm();
+    }
+
+    function normalizeInvoiceDoc(raw, fallbackId = '') {
+      const d = raw && typeof raw.data === 'object' ? raw.data : (raw || {});
+      const invoiceNumber = String(raw?.invoiceNumber || d.invoiceNumber || raw?.number || d.number || fallbackId || '').trim().toUpperCase();
+      const clientName = String(raw?.clientName || d.clientName || d.customerName || d.client || '').trim();
+      const clientPhone = showPhone(d.clientPhone || d.phone || d.whatsapp || raw?.clientPhone || '');
+      const clientAddress = String(d.clientAddress || d.address || d.shippingAddress || raw?.clientAddress || '').trim();
+      const rawItems = Array.isArray(d.items) ? d.items : (Array.isArray(raw?.items) ? raw.items : []);
+      const items = rawItems.map(it => ({
+        name: String(it.desc || it.name || it.item || it.product || 'Barang Pesanan').trim(),
+        note: String(it.note || it.unit || it.size || '-').trim(),
+        qty: Number(it.qty || it.quantity || 1) || 1
+      }));
+      return { invoiceNumber, clientName, clientPhone, clientAddress, items: items.length ? items : [{ name: 'Barang Pesanan', note: '-', qty: 1 }] };
+    }
+
+    function mergeInvoices(list) {
+      const map = new Map();
+      [...invoicesCache, ...list].forEach(item => {
+        const n = normalizeInvoiceDoc(item);
+        if (!n.invoiceNumber && !n.clientName) return;
+        map.set(n.invoiceNumber || n.clientName.toUpperCase(), n);
+      });
+      invoicesCache = Array.from(map.values()).sort((a, b) => b.invoiceNumber.localeCompare(a.invoiceNumber));
+      renderInvoiceControls();
+    }
+
+    function loadLocalInvoices() {
+      const found = [];
+      INV_LOCAL_KEYS.forEach(k => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+          if (Array.isArray(parsed)) parsed.forEach(x => found.push(normalizeInvoiceDoc(x)));
+          else if (parsed && typeof parsed === 'object') Object.entries(parsed).forEach(([id, v]) => found.push(normalizeInvoiceDoc(v, id)));
+        } catch {}
+      });
+      if (found.length) mergeInvoices(found);
+    }
+
+    async function refreshInvoicesOnce() {
+      loadLocalInvoices();
+      if (!isLoggedIn) return;
+      try {
+        const snap = await db.collection(cfg.collections.invoices).limit(400).get();
+        const remote = snap.docs.map(doc => normalizeInvoiceDoc(doc.data(), doc.id));
+        invoicesCache = [];
+        loadLocalInvoices();
+        mergeInvoices(remote);
+      } catch (err) {
+        console.warn('Refresh invoice gagal:', err);
+      }
+    }
+
+    function renderInvoiceControls() {
+      document.getElementById('invDbCount').textContent = `${invoicesCache.length} inv`;
+      document.getElementById('invList').innerHTML = invoicesCache
+        .map(i => `<option value="${esc(i.invoiceNumber)}">${esc(i.clientName)}</option>`).join('');
+      const sel = document.getElementById('invSelect');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- Pilih invoice tersimpan --</option>' +
+        invoicesCache.map(i => `<option value="${esc(i.invoiceNumber)}">${esc(i.invoiceNumber)} — ${esc(i.clientName || 'Tanpa Nama')}</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function pickInvoiceFromSelect(val) {
+      if (!val) return;
+      document.getElementById('invPickInput').value = val;
+      loadFromInvoice();
+    }
+
+    function loadFromInvoice() {
+      const rawQ = document.getElementById('invPickInput').value.trim().toUpperCase();
+      if (!rawQ) return alert('Pilih atau ketik nomor invoice / nama klien dulu.');
+      const found = invoicesCache.find(i =>
+        i.invoiceNumber.toUpperCase() === rawQ ||
+        i.invoiceNumber.toUpperCase().includes(rawQ) ||
+        i.clientName.toUpperCase().includes(rawQ)
+      );
+      if (!found) {
+        return alert(isLoggedIn
+          ? 'Invoice tidak ditemukan di database.'
+          : 'Invoice tidak ditemukan di lokal. Coba klik Login untuk tarik dari Firestore.');
+      }
+      setSourceMode('db');
+      applyFormData({
+        source: 'db',
+        orderNo: found.invoiceNumber,
+        receiver: found.clientName.toUpperCase(),
+        receiverPhone: showPhone(found.clientPhone),
+        address: found.clientAddress,
+        items: found.items.map(it => ({ ...it }))
+      });
+      syncLiveFromForm();
+    }
+
+    function setItemRows(items) {
+      const wrap = document.getElementById('itemRows');
+      const list = (Array.isArray(items) && items.length) ? items : [{ name: '', note: '', qty: 1 }];
+      wrap.innerHTML = list.map(it => `
+        <div class="grid grid-cols-12 gap-1.5 items-center item-row">
+          <input type="text" value="${esc(it.name || '')}" placeholder="Nama barang" class="col-span-6 min-h-[34px] px-2 border border-slate-300 rounded-lg item-name" />
+          <input type="text" value="${esc(it.note && it.note !== '-' ? it.note : '')}" placeholder="Ket/UK" class="col-span-3 min-h-[34px] px-2 border border-slate-300 rounded-lg item-note" />
+          <input type="number" min="1" value="${Number(it.qty) || 1}" class="col-span-2 min-h-[34px] px-1.5 text-center border border-slate-300 rounded-lg item-qty" />
+          <button type="button" onclick="removeItemRow(this)" class="col-span-1 text-[#991b1b] font-bold text-center">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function removeItemRow(btn) {
+      const wrap = document.getElementById('itemRows');
+      if (wrap.children.length > 1) btn.parentElement.remove();
+      else {
+        btn.parentElement.querySelector('.item-name').value = '';
+        btn.parentElement.querySelector('.item-note').value = '';
+        btn.parentElement.querySelector('.item-qty').value = '1';
+      }
+      syncLiveFromForm();
+    }
+
+    function addItemRow() {
+      const wrap = document.getElementById('itemRows');
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-12 gap-1.5 items-center item-row';
+      div.innerHTML = `
+        <input type="text" placeholder="Nama barang" class="col-span-6 min-h-[34px] px-2 border border-slate-300 rounded-lg item-name" />
+        <input type="text" placeholder="Ket/UK" class="col-span-3 min-h-[34px] px-2 border border-slate-300 rounded-lg item-note" />
+        <input type="number" min="1" value="1" class="col-span-2 min-h-[34px] px-1.5 text-center border border-slate-300 rounded-lg item-qty" />
+        <button type="button" onclick="removeItemRow(this)" class="col-span-1 text-[#991b1b] font-bold text-center">&times;</button>
+      `;
+      wrap.appendChild(div);
+    }
+
+    function getItemRows() {
+      const rows = Array.from(document.querySelectorAll('#itemRows .item-row')).map(r => ({
+        name: r.querySelector('.item-name').value.trim(),
+        note: r.querySelector('.item-note').value.trim() || '-',
+        qty: Number(r.querySelector('.item-qty').value) || 1
+      })).filter(x => x.name || x.note !== '-');
+      return rows.length ? rows : [{ name: '', note: '-', qty: 1 }];
+    }
+
+    function readFormData() {
+      return {
+        source: sourceMode,
+        orderNo: document.getElementById('fOrderNo').value.trim().toUpperCase(),
+        receiver: document.getElementById('fReceiver').value.trim().toUpperCase(),
+        receiverPhone: showPhone(document.getElementById('fReceiverPhone').value),
+        address: document.getElementById('fAddr').value.trim(),
+        items: getItemRows()
+      };
+    }
+
+    function applyFormData(item) {
+      document.getElementById('fOrderNo').value = item.orderNo || '';
+      document.getElementById('fReceiver').value = item.receiver || '';
+      document.getElementById('fReceiverPhone').value = showPhone(item.receiverPhone);
+      document.getElementById('fAddr').value = item.address || '';
+      setItemRows(item.items);
+      updateEditorHeader();
+    }
+
+    function updateEditorHeader() {
+      const title = document.getElementById('editorModeTitle');
+      const btnUpd = document.getElementById('btnUpdateActive');
+      if (activeIndex >= 0 && batch[activeIndex]) {
+        title.textContent = `Live Edit Resi #${activeIndex + 1}`;
+        btnUpd.disabled = false;
+      } else {
+        title.textContent = 'Live Editor (Draft Baru)';
+        btnUpd.disabled = true;
+      }
+    }
+
+    function syncLiveFromForm() {
+      const data = readFormData();
+      if (activeIndex >= 0 && batch[activeIndex]) {
+        batch[activeIndex] = data;
+        saveLocalBatch();
+      } else {
+        draftItem = data;
+      }
+      renderAll();
+    }
+
+    function startNewDraft() {
+      activeIndex = -1;
+      draftItem = { source: sourceMode, orderNo: '', receiver: '', receiverPhone: '', address: '', items: [{ name: '', note: '', qty: 1 }] };
+      applyFormData(draftItem);
+      if (sourceMode === 'manual') setSourceMode('manual');
+      renderAll();
+    }
+
+    function loadLocalState() {
+      try { addressBook = JSON.parse(localStorage.getItem(ADDR_KEY) || '[]'); } catch { addressBook = []; }
+      try { batch = JSON.parse(localStorage.getItem(BATCH_KEY) || '[]'); } catch { batch = []; }
+      activeIndex = batch.length ? 0 : -1;
+      if (activeIndex >= 0) {
+        sourceMode = batch[0].source === 'manual' ? 'manual' : 'db';
+        setSourceMode(sourceMode);
+        applyFormData(batch[0]);
+      } else {
+        setSourceMode(sourceMode);
+        applyFormData(draftItem);
+      }
+      renderAddressSelect();
+      renderAll();
+    }
+
+    function saveLocalBatch() { localStorage.setItem(BATCH_KEY, JSON.stringify(batch)); }
+    function saveLocalAddr() { localStorage.setItem(ADDR_KEY, JSON.stringify(addressBook)); }
+
+    function renderAddressSelect() {
+      const sel = document.getElementById('savedAddrSelect');
+      sel.innerHTML = '<option value="">-- Pilih alamat tersimpan --</option>' +
+        addressBook.map((a, i) => `<option value="${i}">${esc(a.receiver)}${a.receiverPhone ? ' (' + esc(showPhone(a.receiverPhone)) + ')' : ''} — ${esc(a.address.slice(0, 32))}</option>`).join('');
+    }
+
+    function applySavedAddress(idxStr) {
+      const a = addressBook[Number(idxStr)];
+      if (!a) return;
+      document.getElementById('fReceiver').value = a.receiver || '';
+      document.getElementById('fReceiverPhone').value = showPhone(a.receiverPhone);
+      document.getElementById('fAddr').value = a.address || '';
+      syncLiveFromForm();
+    }
+
+    async function saveAddressToBook(showAlert = true) {
+      const entry = {
+        receiver: document.getElementById('fReceiver').value.trim().toUpperCase(),
+        receiverPhone: showPhone(document.getElementById('fReceiverPhone').value),
+        address: document.getElementById('fAddr').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      if (!entry.receiver || !entry.address) {
+        if (showAlert) alert('Isi nama penerima dan alamat dulu.');
+        return;
+      }
+      const key = addrKey(entry);
+      const idx = addressBook.findIndex(x => addrKey(x) === key);
+      if (idx >= 0) addressBook[idx] = entry; else addressBook.unshift(entry);
+      saveLocalAddr();
+      renderAddressSelect();
+      if (isLoggedIn) {
+        const docId = key.replace(/[^a-z0-9_-]/g, '_').slice(0, 80) || 'addr';
+        db.collection(cfg.collections.addresses).doc(docId).set(entry, { merge: true }).catch(e => console.warn('Sync alamat gagal:', e));
+      }
+      if (showAlert) alert('Alamat tersimpan / ter-update.');
+    }
+
+    async function deleteSelectedAddress() {
+      const sel = document.getElementById('savedAddrSelect');
+      const idx = Number(sel.value);
+      const target = addressBook[idx];
+      if (!target) return alert('Pilih alamat yang ingin dihapus dulu.');
+      if (!confirm(`Hapus alamat ${target.receiver}?`)) return;
+      const key = addrKey(target);
+      addressBook.splice(idx, 1);
+      saveLocalAddr();
+      renderAddressSelect();
+      if (isLoggedIn) {
+        const docId = key.replace(/[^a-z0-9_-]/g, '_').slice(0, 80) || 'addr';
+        db.collection(cfg.collections.addresses).doc(docId).delete().catch(() => {});
+      }
+    }
+
+    async function addNewLabelToBatch(e) {
+      e.preventDefault();
+      const data = readFormData();
+      if (sourceMode === 'db' && !data.orderNo) {
+        return alert('Mode Database: pilih/tarik invoice terlebih dahulu.');
+      }
+      if (document.getElementById('autoSaveAddrCheck').checked) {
+        saveAddressToBook(false);
+      }
+      batch.push(data);
+      activeIndex = batch.length - 1;
+      saveLocalBatch();
+      updateEditorHeader();
+      renderAll();
+    }
+
+    async function updateActiveLabel() {
+      if (activeIndex < 0 || !batch[activeIndex]) return;
+      const data = readFormData();
+      if (document.getElementById('autoSaveAddrCheck').checked) {
+        saveAddressToBook(false);
+      }
+      batch[activeIndex] = data;
+      saveLocalBatch();
+      renderAll();
+    }
+
+    function loadBatchItemToForm(idx) {
+      if (!batch[idx]) return;
+      activeIndex = idx;
+      const item = batch[idx];
+      setSourceMode(item.source === 'manual' ? 'manual' : 'db');
+      applyFormData(item);
+      renderAll();
+    }
+
+    function removeBatchItem(idx) {
+      batch.splice(idx, 1);
+      saveLocalBatch();
+      if (activeIndex === idx) {
+        activeIndex = batch.length ? Math.min(idx, batch.length - 1) : -1;
+        if (activeIndex >= 0) {
+          setSourceMode(batch[activeIndex].source === 'manual' ? 'manual' : 'db');
+          applyFormData(batch[activeIndex]);
+        } else {
+          applyFormData(draftItem);
+        }
+      } else if (activeIndex > idx) {
+        activeIndex -= 1;
+        updateEditorHeader();
+      }
+      renderAll();
+    }
+
+    function clearBatch() {
+      if (!batch.length) return;
+      if (!confirm('Kosongkan semua antrian label?')) return;
+      batch = [];
+      activeIndex = -1;
+      saveLocalBatch();
+      updateEditorHeader();
+      renderAll();
+    }
+
+    function renderLabelCard(item, idx, isActive) {
+      const receiverPhone = showPhone(item.receiverPhone);
+      const rowsHtml = (item.items || []).slice(0, 6).map((it, i) => `
+        <tr>
+          <td class="w-6 font-semibold">${i + 1}</td>
+          <td class="pr-2 font-semibold">${esc(it.name || '-')}</td>
+          <td class="w-20 text-slate-600">${esc(it.note || '-')}</td>
+          <td class="w-10 text-right font-extrabold">${esc(it.qty || 1)}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="label-slot ${isActive ? 'is-active' : ''}" ${typeof idx === 'number' ? `onclick="loadBatchItemToForm(${idx})"` : ''}>
+          <div class="label-card">
+            <div class="label-head">
+              <div class="label-brand-wrap">
+                <img src="logo.png" alt="Sensasi Productions" onerror="this.style.display='none'" class="label-logo" />
+                <span class="label-brand">${esc(FIXED_SENDER.name)}</span>
+              </div>
+              <span class="label-order">${esc(item.orderNo || 'DRAFT')}</span>
+            </div>
+
+            <div class="label-receiver">
+              <span class="sec-tag-navy">Penerima</span>
+              <div class="receiver-name">${esc(item.receiver || 'NAMA PENERIMA')}</div>
+              ${receiverPhone ? `<div class="receiver-phone">WA/HP: ${esc(receiverPhone)}</div>` : ''}
+              <div class="receiver-addr">${esc(item.address || 'Alamat lengkap penerima')}</div>
+            </div>
+
+            <div class="label-items">
+              <div class="mb-1"><span class="sec-tag-gray">Data Barang</span></div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nama Barang</th>
+                    <th>Ket.</th>
+                    <th class="text-right">Qty</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+
+            <div class="label-sender">
+              <div class="sender-top">
+                <span class="sec-tag-red">Pengirim</span>
+                <span class="sender-name">${esc(FIXED_SENDER.name)}</span>
+              </div>
+              <div class="sender-addr">${esc(FIXED_SENDER.address)}</div>
+              <div class="sender-meta">
+                <div>Phone: ${esc(showPhone(FIXED_SENDER.phone))} | Website: www.sensasipro.com</div>
+                <div>Email: ${esc(FIXED_SENDER.email)} &bull; Instagram: ${esc(FIXED_SENDER.ig)}</div>
+                <div>Youtube: ${esc(FIXED_SENDER.yt)} &bull; Tiktok: ${esc(FIXED_SENDER.tt)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      document.getElementById('batchCount').textContent = batch.length;
+      document.getElementById('sheetTotalInfo').textContent = `${batch.length ? Math.ceil(batch.length / 4) : 0} lembar A4`;
+
+      document.getElementById('batchList').innerHTML = batch.length
+        ? batch.map((b, i) => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${i === activeIndex ? 'bg-slate-100 border-[#991b1b]' : 'bg-slate-50 border-slate-200'}">
+              <button type="button" onclick="loadBatchItemToForm(${i})" class="truncate font-bold text-left hover:text-[#16294a]">
+                #${i + 1} [${b.source === 'manual' ? 'MAN' : 'DB'}] ${esc(b.receiver || 'Tanpa Nama')} — <span class="font-mono text-slate-500">${esc(b.orderNo || '-')}</span>
+              </button>
+              <button type="button" onclick="removeBatchItem(${i})" class="text-[#991b1b] font-bold shrink-0">Hapus</button>
+            </div>
+          `).join('')
+        : '<div class="text-[11px] text-slate-400 py-2 text-center">Antrian kosong. Pilih DB/Manual lalu klik + Tambah Resi Baru.</div>';
+
+      const pages = [];
+      if (!batch.length) {
+        pages.push(`
+          <div class="a4-sheet">
+            ${renderLabelCard(draftItem, null, true)}
+            <div class="label-slot"></div>
+            <div class="label-slot"></div>
+            <div class="label-slot"></div>
+          </div>
+        `);
+      } else {
+        for (let i = 0; i < batch.length; i += 4) {
+          const slots = [];
+          for (let j = 0; j < 4; j++) {
+            const idx = i + j;
+            if (idx < batch.length) slots.push(renderLabelCard(batch[idx], idx, idx === activeIndex));
+            else slots.push('<div class="label-slot"></div>');
+          }
+          pages.push(`<div class="a4-sheet">${slots.join('')}</div>`);
+        }
+      }
+      document.getElementById('sheetsContainer').innerHTML = pages.join('');
+    }
+
+    function handleAuth() {
+      if (isLoggedIn) firebase.auth().signOut();
+      else document.getElementById('loginModal').classList.remove('hidden');
+    }
+    async function submitLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('loginErr');
+      errEl.classList.add('hidden');
+      try {
+        await firebase.auth().signInWithEmailAndPassword(
+          document.getElementById('loginEmail').value.trim(),
+          document.getElementById('loginPass').value
+        );
+        document.getElementById('loginModal').classList.add('hidden');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      loadLocalInvoices();
+
+      const form = document.getElementById('labelForm');
+      form.addEventListener('input', syncLiveFromForm);
+
+      const params = new URLSearchParams(window.location.search);
+      const qInv = (params.get('inv') || '').trim().toUpperCase();
+      if (qInv) {
+        document.getElementById('invPickInput').value = qInv;
+        setTimeout(loadFromInvoice, 400);
+      }
+
+      firebase.auth().onAuthStateChanged(user => {
+        isLoggedIn = Boolean(user);
+        document.getElementById('btnAuthResi').textContent = isLoggedIn ? 'Logout' : 'Login';
+        document.getElementById('authHint').textContent = isLoggedIn
+          ? 'Firestore aktif: invoice & alamat tersinkron.'
+          : 'Mode lokal aktif; login untuk sinkron Firestore invoices_history.';
+        if (isLoggedIn && !unsubInv) {
+          unsubInv = db.collection(cfg.collections.invoices).limit(400).onSnapshot(snap => {
+            const remote = snap.docs.map(doc => normalizeInvoiceDoc(doc.data(), doc.id));
+            invoicesCache = [];
+            loadLocalInvoices();
+            mergeInvoices(remote);
+            if (qInv && !document.getElementById('fReceiver').value) loadFromInvoice();
+          }, err => console.warn('Snapshot invoice error:', err));
+
+          unsubAddr = db.collection(cfg.collections.addresses).limit(200).onSnapshot(snap => {
+            const remote = snap.docs.map(d => d.data());
+            if (remote.length) {
+              addressBook = remote;
+              saveLocalAddr();
+              renderAddressSelect();
+            }
+          }, err => console.warn('Snapshot alamat error:', err));
+        } else if (!isLoggedIn) {
+          if (unsubInv) { unsubInv(); unsubInv = null; }
+          if (unsubAddr) { unsubAddr(); unsubAddr = null; }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

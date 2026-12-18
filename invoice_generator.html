@@ -1,0 +1,2946 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENSASI PRODUCTIONS — Invoice Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="./sensasipro-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #eef2f6;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    button,
+    a,
+    select,
+    input[type="button"],
+    input[type="submit"] {
+      touch-action: manipulation;
+    }
+
+    .sheet-viewport {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+
+    .sheet-scale-box {
+      transform-origin: top center;
+    }
+
+    .invoice-sheet {
+      width: 210mm;
+      height: 296mm;
+      max-height: 296mm;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.15);
+      margin: 0 auto;
+      padding: 13mm 15mm;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .preview-inline-input {
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 6px;
+      padding: 2px 5px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .preview-inline-input:hover {
+      border-color: #cbd5e1;
+      background-color: #f8fafc;
+    }
+
+    .preview-inline-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      border-style: solid;
+      background-color: #eef2ff;
+    }
+
+    @media print {
+      html, body {
+        width: 210mm;
+        height: 296mm;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        overflow: visible !important;
+      }
+      .sheet-viewport {
+        overflow: visible !important;
+        display: block !important;
+      }
+      .sheet-scale-box {
+        transform: none !important;
+        width: 210mm !important;
+        height: 296mm !important;
+      }
+      .invoice-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 296mm !important;
+        padding: 12mm 14mm !important;
+        page-break-after: avoid;
+        break-after: avoid;
+      }
+      .preview-inline-input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .locked-field {
+      background-color: #f8fafc !important;
+      color: #64748b !important;
+      cursor: not-allowed !important;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Top Navbar (Selaras dengan tracking_order.html & tracking_admin.html) -->
+  <header class="no-print sticky top-0 z-30 bg-[#0f172a] text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-[1460px] mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-white text-sm shadow-sm shrink-0">
+          INV
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-xs sm:text-base tracking-tight leading-tight truncate">Invoice Generator — Sensasi Productions</h1>
+          <p id="headerSubtitleFormat" class="text-[10px] sm:text-[11px] text-slate-400 truncate">Export PDF 1 Lembar Pas, JPEG & Share WA • Format: INV/SP/261213/001</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2" aria-label="Aksi Invoice dan Navigasi">
+        <button id="btnSaveTop" type="button" onclick="saveCurrentInvoice()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs font-bold transition whitespace-nowrap">
+          Simpan
+        </button>
+        <button type="button" onclick="openCalcModal()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 text-xs font-extrabold transition whitespace-nowrap">
+          Hitung
+        </button>
+        <button type="button" onclick="openHistoryModal()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 text-xs font-semibold border border-slate-700 transition whitespace-nowrap">
+          Riwayat (<span id="historyCountBadge">0</span>)
+        </button>
+        <button type="button" onclick="shareWhatsApp()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] active:scale-[0.99] text-slate-950 text-xs font-extrabold transition whitespace-nowrap">
+          Share WA
+        </button>
+        <button type="button" onclick="exportJPEG()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-white text-xs font-bold transition whitespace-nowrap">
+          JPEG
+        </button>
+        <button type="button" onclick="exportPDF()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs font-bold transition whitespace-nowrap">
+          PDF
+        </button>
+        <button type="button" onclick="printCleanInvoice()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-900 text-xs font-bold transition whitespace-nowrap">
+          Print
+        </button>
+        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 text-xs font-semibold border border-slate-700 transition inline-flex items-center justify-center whitespace-nowrap">
+          Portal
+        </a>
+        <a href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 text-xs font-semibold border border-slate-700 transition inline-flex items-center justify-center whitespace-nowrap">
+          Tracking
+        </a>
+        <a href="tracking_admin.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.99] text-slate-950 text-xs font-extrabold transition inline-flex items-center justify-center whitespace-nowrap">
+          Tracking Admin
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Switcher Cepat Mode HP (Form vs Preview) -->
+  <div class="no-print xl:hidden sticky top-[118px] sm:top-[92px] lg:top-[64px] z-20 bg-slate-100/95 backdrop-blur-xs border-b border-slate-200 px-3 py-2">
+    <div class="max-w-[1460px] mx-auto grid grid-cols-2 gap-2 bg-slate-200/80 p-1 rounded-xl">
+      <button id="mobileTabForm" type="button" onclick="setMobileView('form')" class="min-h-[42px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition">
+        ✏️ Form Edit
+      </button>
+      <button id="mobileTabPreview" type="button" onclick="setMobileView('preview')" class="min-h-[42px] py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+        📄 Preview A4
+      </button>
+    </div>
+  </div>
+
+  <!-- Datalist Saran Penerima & Tanggal -->
+  <datalist id="clientSuggestionsList"></datalist>
+  <datalist id="dateSuggestionsList"></datalist>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1460px] mx-auto px-3 sm:px-4 py-3 sm:py-5 grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 items-start">
+
+    <!-- Panel Editor Kiri -->
+    <aside id="editorPanel" class="no-print xl:col-span-4 space-y-3 sm:space-y-3.5">
+
+      <!-- Bar Status Kunci & Tombol Invoice Baru -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="lockDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span id="lockStatusText" class="text-xs font-semibold text-slate-700">Identitas Usaha Terkunci</span>
+          <span id="editingModeBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">Mode Edit Riwayat Hari Ini</span>
+        </div>
+        <div class="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
+          <button id="btnLockAction" type="button" onclick="handleLockToggle()" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 active:scale-[0.99] text-amber-900 border border-amber-300 transition">
+            Buka Kunci
+          </button>
+          <button type="button" onclick="createNewInvoice()" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] text-indigo-700 border border-indigo-200 transition">
+            Baru (Otomatis)
+          </button>
+          <button type="button" onclick="resetToDefault()" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Accordion 1: Profil Usaha, Sosmed & Rekening (Terkunci 1509) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <button type="button" onclick="toggleSection('secCompany')" class="w-full min-h-[48px] px-4 py-3.5 bg-[#0f172a] text-white flex items-center justify-between text-left gap-2">
+          <span class="text-xs font-bold tracking-wide flex items-center gap-2">
+            <span id="secCompanyLockIcon">🔒</span> 1. Profil Usaha, Sosmed & Rekening (<span id="secCompanyLockBadge">Terkunci</span>)
+          </span>
+          <span id="secCompanyArrow" class="text-xs text-slate-400 shrink-0">▼</span>
+        </button>
+
+        <div id="secCompany" class="hidden p-4 space-y-3 border-t border-slate-200">
+          <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+            Bagian ini dikunci password programmer (<strong>1509</strong>). File <code>logo.png</code> dan <code>ttd1.png</code> s/d <code>ttd5.png</code> di folder yang sama otomatis terbaca di semua perangkat.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Usaha / Perusahaan</label>
+              <input id="inputCompanyName" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Prefix</label>
+              <input id="inputCompanyInvoicePrefix" data-locked="true" type="text" placeholder="INV/SP" oninput="onCompanyPrefixChange(this.value)" class="w-full min-h-[42px] px-2.5 py-2 text-xs font-mono font-bold uppercase border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Lengkap</label>
+            <textarea id="inputCompanyAddress" data-locked="true" rows="2" oninput="syncAll()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Phone / WhatsApp</label>
+              <input id="inputCompanyPhone" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Website</label>
+              <input id="inputCompanyWebsite" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+              <input id="inputCompanyEmail" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Instagram</label>
+              <input id="inputCompanyInstagram" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Youtube</label>
+              <input id="inputCompanyYoutube" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tiktok</label>
+              <input id="inputCompanyTiktok" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 space-y-2">
+            <label class="block text-xs font-bold text-slate-700">Daftar Rekening Pembayaran</label>
+            <input id="inputBank1" data-locked="true" type="text" oninput="syncAll()" placeholder="🏧 BRI: ..." class="w-full min-h-[42px] px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg" />
+            <input id="inputBank2" data-locked="true" type="text" oninput="syncAll()" placeholder="🏧 BCA: ..." class="w-full min-h-[42px] px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg" />
+            <input id="inputBank3" data-locked="true" type="text" oninput="syncAll()" placeholder="🏧 MANDIRI: ..." class="w-full min-h-[42px] px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg" />
+            <input id="inputBankHolder" data-locked="true" type="text" oninput="syncAll()" placeholder="a.n. ..." class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penandatangan</label>
+              <input id="inputSignatoryName" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
+              <input id="inputSignatoryRole" data-locked="true" type="text" oninput="syncAll()" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Redaksi Catatan Bawah</label>
+            <textarea id="inputNotes" data-locked="true" rows="2" oninput="syncAll()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-[11px] font-semibold text-slate-600">Logo Perusahaan (Bawaan: <code>logo.png</code>)</label>
+                <button type="button" onclick="useDefaultLogoPng()" class="text-[10px] font-bold text-indigo-600 hover:underline">Pakai logo.png</button>
+              </div>
+              <input id="inputLogoFile" data-locked="true" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-[11px]" />
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-[11px] font-bold text-slate-700">Koleksi TTD (<code>ttd1.png</code>..<code>ttd5.png</code> / Upload)</label>
+                <span id="sigCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0 TTD</span>
+              </div>
+              <input id="inputSignatureMulti" data-locked="true" type="file" accept="image/*" multiple onchange="handleMultiSignatureUpload(event)" class="w-full text-[11px]" />
+              <div id="signatureGalleryContainer" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion 2: Detail Invoice & Data Pelanggan -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <button type="button" onclick="toggleSection('secDetail')" class="w-full min-h-[48px] px-4 py-3.5 bg-[#0f172a] text-white flex items-center justify-between text-left gap-2">
+          <span class="text-xs font-bold tracking-wide">2. Detail Invoice & Data Pelanggan</span>
+          <span id="secDetailArrow" class="text-xs text-slate-400 shrink-0">▲</span>
+        </button>
+
+        <div id="secDetail" class="p-4 space-y-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="text-xs font-semibold text-slate-600">Nomor Invoice Otomatis (Per Tanggal)</label>
+              <button type="button" onclick="regenerateAutoInvoiceNumber()" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700 transition">Auto Urut Hari Ini</button>
+            </div>
+            <input id="inputInvoiceNumber" type="text" readonly class="w-full min-h-[44px] px-3 py-2 text-xs font-mono font-bold border border-slate-200 rounded-lg bg-slate-100 text-slate-800 cursor-default" />
+            <p id="autoSequenceInfo" class="text-[10px] text-slate-500 mt-1">Otomatis <code>INV/SP/YYMMDD/001</code> berurutan sesuai transaksi pada tanggal terpilih.</p>
+            <p id="duplicateNumberHint" class="text-[11px] font-semibold mt-1 hidden"></p>
+          </div>
+
+          <div id="quickSigSelectorBox" class="hidden">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Tanda Tangan Aktif (TTD 1 / 2 / 3...)</label>
+            <select id="selectActiveSignature" onchange="onSelectActiveSignature(this.value)" class="w-full min-h-[44px] px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Tagihan</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnStatusDP" onclick="setPaymentStatus('DOWN PAYMENT')" class="min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-extrabold border-2 transition">
+                DOWN PAYMENT
+              </button>
+              <button type="button" id="btnStatusLunas" onclick="setPaymentStatus('PELUNASAN')" class="min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-extrabold border-2 transition">
+                PELUNASAN
+              </button>
+            </div>
+          </div>
+
+          <div id="dateFieldsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div id="invoiceDateFieldBox">
+              <label id="labelInvoiceDate" class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Invoice</label>
+              <input id="inputInvoiceDate" type="date" list="dateSuggestionsList" onchange="onInvoiceDateInputChange(this.value)" class="w-full min-h-[44px] px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div id="dueDateFieldBox">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Jatuh Tempo</label>
+              <input id="inputDueDate" type="date" list="dateSuggestionsList" onchange="syncAll()" class="w-full min-h-[44px] px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Klien / Pelanggan / Perusahaan</label>
+            <input id="inputClientName" type="text" list="clientSuggestionsList" oninput="onSidebarClientInput(this.value)" class="w-full min-h-[44px] px-3 py-2 text-xs uppercase border border-slate-300 rounded-lg" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp Klien (Untuk Share WA)</label>
+            <input id="inputClientPhone" type="text" inputmode="tel" placeholder="Contoh: 081234567890" oninput="syncAll()" class="w-full min-h-[44px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Klien</label>
+            <textarea id="inputClientAddress" rows="2" placeholder="Alamat pelanggan (opsional)" oninput="syncAll()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accordion 3: Item Barang / Jasa & Nominal DP -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="min-h-[48px] px-4 py-2.5 bg-[#0f172a] text-white flex items-center justify-between gap-2">
+          <span class="text-xs font-bold tracking-wide">3. Item Barang / Jasa & Pembayaran</span>
+          <button type="button" onclick="addItemRow()" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs font-bold transition">
+            + Tambah Item
+          </button>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <div id="editorItemsContainer" class="space-y-2.5"></div>
+
+          <div id="dpSettingsBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="text-xs font-bold text-slate-700">Pengaturan DP (Persentase / Manual)</label>
+              <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto">
+                <button type="button" onclick="applyDpPercent(30)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 active:scale-[0.99] text-xs font-bold text-indigo-700 border border-slate-300 transition">30%</button>
+                <button type="button" onclick="applyDpPercent(50)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 active:scale-[0.99] text-xs font-bold text-indigo-700 border border-slate-300 transition">50%</button>
+                <button type="button" onclick="applyDpPercent(60)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 active:scale-[0.99] text-xs font-bold text-indigo-700 border border-slate-300 transition">60%</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Persentase DP (%)</label>
+                <input id="inputDpPercent" type="number" inputmode="decimal" min="0" max="100" step="any" oninput="onDpPercentInput()" class="w-full min-h-[44px] px-3 py-2 text-xs font-bold border border-slate-300 rounded-lg bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nominal DP Manual (Rp)</label>
+                <input id="inputDpAmount" type="number" inputmode="numeric" min="0" step="1000" oninput="onDpAmountInput()" class="w-full min-h-[44px] px-3 py-2 text-xs font-bold border border-slate-300 rounded-lg bg-white" />
+              </div>
+            </div>
+            <p class="text-[10px] text-slate-500">
+              Pilih preset 30%/50%/60%, ketik % bebas, atau langsung ketik nominal Rp di kolom kanan.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Diskon (Rp)</label>
+            <input id="inputDiscount" type="number" inputmode="numeric" min="0" step="1000" oninput="syncAll()" class="w-full min-h-[44px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area Preview Kanan -->
+    <section id="previewPanel" class="print-only-wrapper hidden xl:block xl:col-span-8 pb-6 sm:pb-8 min-w-0">
+      <div class="no-print max-w-[210mm] mx-auto mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span class="px-2.5 py-1 rounded-md bg-white border border-slate-200 font-medium">Preview A4 (210 × 296 mm • Klik langsung teks/tanggal/item untuk edit)</span>
+        <span>Mata Uang: <strong class="text-slate-800">IDR (Rp)</strong></span>
+      </div>
+
+      <!-- Kertas Invoice A4 (Auto-fit di layar HP) -->
+      <div id="sheetViewport" class="sheet-viewport">
+        <div id="sheetScaleBox" class="sheet-scale-box">
+          <div id="invoiceCaptureArea" class="invoice-sheet text-slate-800">
+            <div>
+              <!-- Header -->
+              <div class="flex items-start justify-between gap-4 pb-4 border-b-2 border-slate-900">
+                <div class="flex items-start gap-3.5">
+                  <div id="previewLogoWrapper" class="shrink-0">
+                    <img id="previewLogoImg" src="logo.png" alt="Logo" onload="handlePreviewLogoLoad()" onerror="handlePreviewLogoError()" class="h-14 w-auto max-w-[110px] object-contain" />
+                    <svg id="previewDefaultLogoSvg" class="hidden w-14 h-14" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M44 12H24C16.268 12 10 18.268 10 26C10 33.732 16.268 40 24 40H36C40.4183 40 44 43.5817 44 48C44 52.4183 40.4183 56 36 56H14" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>
+                      <path d="M36 68V30H54C61.732 30 68 36.268 68 44C68 51.732 61.732 58 54 58H42" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+
+                  <div>
+                    <h2 id="previewCompanyName" class="text-xl font-extrabold tracking-tight text-slate-900 uppercase"></h2>
+                    <p id="previewCompanyAddress" class="text-[11px] text-slate-600 mt-1 leading-snug max-w-md whitespace-pre-line"></p>
+                    <p id="previewCompanyLine1" class="text-[11px] text-slate-600 mt-0.5"></p>
+                    <p id="previewCompanyLine2" class="text-[11px] text-slate-600"></p>
+                    <p id="previewCompanyLine3" class="text-[11px] text-slate-600"></p>
+                    <p id="previewCompanyLine4" class="text-[11px] text-slate-600"></p>
+                    <p id="previewCompanyLine5" class="text-[11px] text-slate-600"></p>
+                  </div>
+                </div>
+
+                <div class="text-right shrink-0">
+                  <h3 id="previewDocMainTitle" class="text-3xl font-extrabold tracking-tight text-slate-900">INVOICE</h3>
+                  <p id="previewInvoiceNumber" class="text-xs font-mono font-bold text-indigo-600 mt-1"></p>
+                  <div class="mt-2.5">
+                    <span id="previewStatusStamp" class="inline-block px-3.5 py-1 rounded-md text-xs font-extrabold tracking-wider uppercase border-2"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode INVOICE (DP & Pelunasan) -->
+              <div id="previewInvoiceBody">
+              <!-- Info Klien & Tanggal (Editable langsung di Preview) -->
+              <div class="flex items-start justify-between gap-4 py-4">
+                <div class="flex-1 min-w-0">
+                  <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">DITAGIHKAN KEPADA:</p>
+                  <input
+                    id="previewClientNameInput"
+                    type="text"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Nama klien / perusahaan..."
+                    oninput="onPreviewClientNameInput(this.value)"
+                    onblur="refreshDatalists()"
+                    class="preview-inline-input w-full max-w-xs text-base font-extrabold text-slate-900 uppercase mt-0.5 block"
+                  />
+                  <p id="previewClientPhone" class="text-xs text-slate-600 mt-0.5"></p>
+                  <p id="previewClientAddress" class="text-xs text-slate-600 mt-0.5 max-w-sm"></p>
+                </div>
+
+                <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5 min-w-[245px]">
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-500 shrink-0">Tanggal Invoice:</span>
+                    <input
+                      id="previewInvoiceDateInput"
+                      type="date"
+                      onchange="onPreviewDateChange('invoiceDate', this.value)"
+                      class="preview-inline-input text-xs font-bold text-slate-900 text-right"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between gap-3">
+                    <span class="text-slate-500 shrink-0">Jatuh Tempo:</span>
+                    <input
+                      id="previewDueDateInput"
+                      type="date"
+                      onchange="onPreviewDateChange('dueDate', this.value)"
+                      class="preview-inline-input text-xs font-bold text-slate-900 text-right"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabel Item (Editable langsung di Preview) -->
+              <div class="mt-1">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-[#0f172a] text-white text-[11px] uppercase tracking-wider">
+                      <th class="py-2.5 px-3 rounded-tl-lg w-10 text-center">NO</th>
+                      <th class="py-2.5 px-3">DESKRIPSI BARANG / JASA</th>
+                      <th class="py-2.5 px-3 text-center w-20">QTY</th>
+                      <th class="py-2.5 px-3 text-right w-36">HARGA SATUAN</th>
+                      <th class="py-2.5 px-3 rounded-tr-lg text-right w-32">SUBTOTAL</th>
+                    </tr>
+                  </thead>
+                  <tbody id="previewItemsBody" class="text-xs divide-y divide-slate-200 border-b border-slate-200"></tbody>
+                </table>
+              </div>
+
+              <!-- Kolom Kiri: Informasi Pembayaran | Kolom Kanan: Rincian Nominal & Terbilang di Bawahnya -->
+              <div class="grid grid-cols-12 gap-5 mt-5 items-start">
+                <div class="col-span-6">
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                    <p class="text-[10px] uppercase tracking-wider font-extrabold text-slate-500 mb-1">INFORMASI PEMBAYARAN</p>
+                    <p id="previewBank1" class="font-medium text-slate-800"></p>
+                    <p id="previewBank2" class="font-medium text-slate-800"></p>
+                    <p id="previewBank3" class="font-medium text-slate-800"></p>
+                    <p id="previewBankHolder" class="font-semibold text-slate-900 pt-0.5"></p>
+                  </div>
+                </div>
+
+                <div class="col-span-6 space-y-2.5">
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+                    <div class="flex justify-between items-baseline gap-3 text-slate-600">
+                      <span class="shrink-0">Subtotal</span>
+                      <span id="previewSubtotal" class="font-semibold text-slate-900 whitespace-nowrap">Rp 0,-</span>
+                    </div>
+                    <div id="previewDiscountRow" class="hidden flex justify-between items-baseline gap-3 text-rose-600">
+                      <span class="shrink-0">Diskon</span>
+                      <span id="previewDiscount" class="font-semibold whitespace-nowrap">- Rp 0,-</span>
+                    </div>
+                    <div class="border-t border-slate-200 pt-2 flex justify-between items-baseline gap-3 text-xs font-bold text-slate-800">
+                      <span class="shrink-0">TOTAL TAGIHAN</span>
+                      <span id="previewGrandTotal" class="whitespace-nowrap">Rp 0,-</span>
+                    </div>
+
+                    <div id="previewDpModeBlock" class="space-y-2 pt-1">
+                      <div class="flex justify-between items-baseline gap-3 text-slate-600 font-medium">
+                        <span>Sisa Setelah DP (<span id="previewSisaPctLabel">0</span>%)</span>
+                        <span id="previewSisaSetelahDp" class="font-semibold text-slate-800 whitespace-nowrap">Rp 0,-</span>
+                      </div>
+                      <div id="previewMainDpBox" class="border-t-2 border-amber-500 pt-2.5 flex items-baseline justify-between gap-2">
+                        <span id="previewMainDpLabel" class="text-xs font-extrabold uppercase text-amber-800 shrink-0">TAGIHAN DP (0%)</span>
+                        <span id="previewMainDpValue" class="text-lg font-extrabold text-amber-700 tracking-tight whitespace-nowrap">Rp 0,-</span>
+                      </div>
+                    </div>
+
+                    <div id="previewPelunasanModeBlock" class="hidden space-y-2 pt-1">
+                      <div id="previewDpPaidRow" class="flex justify-between items-baseline gap-3 text-slate-600 font-medium">
+                        <span id="previewDpPaidLabel">DP Dibayar (<span id="previewDpPaidPct">0</span>%)</span>
+                        <span id="previewDpPaidValue" class="font-semibold text-slate-800 whitespace-nowrap">- Rp 0,-</span>
+                      </div>
+                      <div id="previewMainPelunasanBox" class="border-t-2 border-emerald-600 pt-2.5 flex items-baseline justify-between gap-2">
+                        <span id="previewMainPelunasanLabel" class="text-xs font-extrabold uppercase text-emerald-800 shrink-0">TAGIHAN PELUNASAN</span>
+                        <span id="previewMainPelunasanValue" class="text-lg font-extrabold text-emerald-700 tracking-tight whitespace-nowrap">Rp 0,-</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="previewTerbilangBox" class="p-3 rounded-xl border text-xs">
+                    <p id="previewTerbilangTitle" class="text-[10px] uppercase tracking-wider font-extrabold mb-0.5"></p>
+                    <p id="previewTerbilangValue" class="font-bold italic text-slate-900 text-xs leading-snug"></p>
+                  </div>
+                </div>
+              </div>
+              </div>
+            </div>
+
+            <!-- Footer: Catatan & Tanda Tangan -->
+            <div class="pt-4 border-t border-slate-200 flex items-end justify-between gap-6">
+              <div class="max-w-md">
+                <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400 mb-1">Catatan & Ketentuan:</p>
+                <p id="previewNotes" class="text-[11px] text-slate-600 whitespace-pre-line leading-relaxed"></p>
+              </div>
+
+              <div class="w-48 text-center shrink-0">
+                <p class="text-xs text-slate-600">Hormat kami,</p>
+                <div class="h-24 flex items-center justify-center my-1">
+                  <img id="previewSignatureImg" src="" alt="TTD" class="max-h-24 max-w-[180px] w-auto object-contain hidden" />
+                </div>
+                <div class="border-b border-slate-800 pb-0.5">
+                  <p id="previewSignatoryName" class="text-xs font-extrabold text-slate-900"></p>
+                </div>
+                <p id="previewSignatoryRole" class="text-[10px] text-slate-500 mt-0.5"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Hitung Transaksi -->
+  <div id="calcModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base text-slate-900">Rekap Invoice Terbit (DP & Pelunasan)</h3>
+          <p class="text-[11px] sm:text-xs text-slate-500">Menghitung nominal invoice terbit per kategori DOWN PAYMENT dan PELUNASAN dari riwayat.</p>
+        </div>
+        <button type="button" onclick="closeCalcModal()" class="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 my-3">
+        <input id="calcSearchInput" type="text" placeholder="Cari no. invoice / klien / item..." oninput="renderCalcModal()" class="sm:col-span-5 min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+        <select id="calcStatusFilter" onchange="renderCalcModal()" class="sm:col-span-3 min-h-[42px] px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+          <option value="ALL">Semua Kategori</option>
+          <option value="DOWN PAYMENT">DOWN PAYMENT</option>
+          <option value="PELUNASAN">PELUNASAN</option>
+        </select>
+        <input id="calcDateFrom" type="date" list="dateSuggestionsList" title="Dari Tanggal Terbit" onchange="renderCalcModal()" class="sm:col-span-2 min-h-[42px] px-2.5 py-2 text-xs border border-slate-300 rounded-lg" />
+        <input id="calcDateTo" type="date" list="dateSuggestionsList" title="Sampai Tanggal Terbit" onchange="renderCalcModal()" class="sm:col-span-2 min-h-[42px] px-2.5 py-2 text-xs border border-slate-300 rounded-lg" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
+          <p class="text-[10px] font-bold uppercase text-amber-800">Total Invoice DP Terbit (<span id="calcCountDp">0</span>)</p>
+          <p id="calcTotalDp" class="text-sm sm:text-base font-extrabold text-amber-900 mt-0.5">Rp 0,-</p>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200">
+          <p class="text-[10px] font-bold uppercase text-emerald-800">Total Invoice Pelunasan Terbit (<span id="calcCountLunas">0</span>)</p>
+          <p id="calcTotalLunas" class="text-sm sm:text-base font-extrabold text-emerald-900 mt-0.5">Rp 0,-</p>
+        </div>
+        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+          <p class="text-[10px] font-bold uppercase text-indigo-700">Total Nominal Terbit (<span id="calcTotalCount">0</span> Inv)</p>
+          <p id="calcTotalTerbit" class="text-sm sm:text-base font-extrabold text-indigo-900 mt-0.5">Rp 0,-</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto overflow-y-auto border border-slate-200 rounded-xl flex-1">
+        <table class="w-full min-w-[540px] text-left border-collapse text-xs">
+          <thead class="bg-[#0f172a] text-white text-[11px] uppercase sticky top-0">
+            <tr>
+              <th class="py-2 px-3">No. Invoice</th>
+              <th class="py-2 px-3">Tanggal</th>
+              <th class="py-2 px-3">Klien</th>
+              <th class="py-2 px-3">Kategori</th>
+              <th class="py-2 px-3 text-right">Nominal Invoice Terbit</th>
+            </tr>
+          </thead>
+          <tbody id="calcTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 mt-3">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button type="button" onclick="exportCalcCSV()" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+            Export CSV
+          </button>
+          <button type="button" onclick="exportCalcPDF()" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">
+            Export PDF
+          </button>
+        </div>
+        <button type="button" onclick="closeCalcModal()" class="w-full sm:w-auto min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Password 1509 -->
+  <div id="passwordModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-bold text-sm text-slate-900">Buka Kunci Identitas Usaha</h3>
+        <button type="button" onclick="closePasswordModal()" class="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-3">Masukkan password programmer untuk mengubah atau mengosongkan redaksi, alamat, sosmed, rekening, kode prefix, dan koleksi TTD.</p>
+      <form onsubmit="submitPassword(event)" class="space-y-3">
+        <input id="inputLockPassword" type="password" placeholder="Password..." class="w-full min-h-[44px] px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+        <p id="passwordErrorMsg" class="text-xs text-rose-600 font-semibold hidden">Password salah! Coba lagi.</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closePasswordModal()" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Batal</button>
+          <button type="submit" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Buka Kunci</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Riwayat -->
+  <div id="historyModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 shadow-2xl border border-slate-200 max-h-[80vh] flex flex-col">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <div>
+          <h3 class="font-bold text-sm text-slate-900">Riwayat Invoice Tersimpan</h3>
+          <p class="text-[11px] text-slate-500">Invoice dengan tanggal terbit hari ini bisa di-edit.</p>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" class="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 text-xl font-bold">&times;</button>
+      </div>
+      <div id="historyListContainer" class="overflow-y-auto divide-y divide-slate-100 my-2 flex-1"></div>
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeHistoryModal()" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Login Firebase -->
+  <div id="loginModal" class="no-print fixed inset-0 z-[60] hidden bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <h3 class="font-bold text-sm text-slate-900">Login Riwayat Invoice (Firebase)</h3>
+      <p class="text-xs text-slate-600 mt-1 mb-3">Login agar riwayat tersimpan di cloud dan sama di HP maupun laptop.</p>
+      <form onsubmit="submitFirebaseLogin(event)" class="space-y-3">
+        <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
+        <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
+        <p id="loginErrorMsg" class="text-xs text-rose-600 font-semibold hidden"></p>
+        <button id="loginSubmitBtn" type="submit" class="w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ================= FIREBASE =================
+    const cfg = window.SENSASIPRO_DB;
+    if (!cfg) { alert('sensasipro-config.js gagal dimuat. Pastikan file ada satu folder dengan halaman ini.'); }
+    const firebaseConfig = (cfg && cfg.firebaseConfig) || {};
+    const FB_COLLECTION = cfg ? cfg.collections.invoices : 'invoices_history';
+    let db = null;
+    let historyCache = [];
+    let editingDocId = null;
+    let unsubscribeHistory = null;
+
+    const firebaseReady = typeof firebase !== 'undefined' && firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith('ISI_');
+    if (firebaseReady) {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    }
+
+    function invDocId(no) {
+      return cfg.invDocId(no);
+    }
+
+    function startHistorySync() {
+      if (!db || unsubscribeHistory) return;
+      unsubscribeHistory = db.collection(FB_COLLECTION)
+        .orderBy('savedAt', 'desc')
+        .limit(1000)
+        .onSnapshot(snap => {
+          historyCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+
+          if (editingHistoryIndex === null) {
+            editingDocId = null;
+          } else if (editingDocId) {
+            const newIdx = historyCache.findIndex(h => h.docId === editingDocId);
+            editingHistoryIndex = newIdx >= 0 ? newIdx : null;
+            if (newIdx < 0) editingDocId = null;
+          }
+
+          updateHistoryBadge();
+          refreshDatalists();
+          if (editingHistoryIndex === null) syncAll(false, false);
+          updateDuplicateHint();
+          if (!document.getElementById('historyModal').classList.contains('hidden')) openHistoryModal();
+          if (!document.getElementById('calcModal').classList.contains('hidden')) renderCalcModal();
+        }, err => {
+          console.error(err);
+          alert('Gagal membaca riwayat dari Firebase: ' + err.message + '\n\nCek tab Rules di Firestore dan pastikan sudah login.');
+        });
+    }
+
+    function showLoginModal() {
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+
+    async function submitFirebaseLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginErrorMsg');
+      const btn = document.getElementById('loginSubmitBtn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+      try {
+        await firebase.auth().signInWithEmailAndPassword(email, pass);
+      } catch (err) {
+        errEl.textContent = 'Login gagal: ' + (err.message || err.code);
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    }
+
+    function initFirebaseAuth() {
+      if (!firebaseReady) {
+        console.warn('[Firebase] firebaseConfig belum diisi. Riwayat belum tersimpan ke cloud.');
+        alert('firebaseConfig belum terbaca dari sensasipro-config.js. Riwayat belum bisa disimpan ke Firebase.');
+        return;
+      }
+      firebase.auth().onAuthStateChanged(user => {
+        if (user) {
+          document.getElementById('loginModal').classList.add('hidden');
+          startHistorySync();
+        } else {
+          if (unsubscribeHistory) { unsubscribeHistory(); unsubscribeHistory = null; }
+          historyCache = [];
+          updateHistoryBadge();
+          showLoginModal();
+        }
+      });
+    }
+    // ================= END FIREBASE =================
+
+    const LOCK_PASSWORD = '1509';
+    const DEFAULT_LOGO_SRC = 'logo.png';
+    const DEFAULT_LOGO_CANDIDATES = ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp', 'logo.svg', 'Logo.png', 'LOGO.png'];
+    const ASSET_VERSION = Date.now();
+    let resolvedLogoFile = DEFAULT_LOGO_SRC;
+    const DEFAULT_BUNDLED_TTD_FILES = [
+      { id: 'bundled_ttd_1', file: 'ttd1.png', label: 'TTD 1' },
+      { id: 'bundled_ttd_2', file: 'ttd2.png', label: 'TTD 2' },
+      { id: 'bundled_ttd_3', file: 'ttd3.png', label: 'TTD 3' },
+      { id: 'bundled_ttd_4', file: 'ttd4.png', label: 'TTD 4' },
+      { id: 'bundled_ttd_5', file: 'ttd5.png', label: 'TTD 5' }
+    ];
+    const STATE_KEY = 'sensasi_invoice_state_v12';
+    const HISTORY_KEY = 'sensasi_invoice_history_v12';
+
+    let mobileViewMode = 'form';
+    let editingHistoryIndex = null;
+
+    function resolveAssetUrl(relativePath) {
+      try {
+        return new URL(relativePath, window.location.href).href;
+      } catch (e) {
+        return relativePath;
+      }
+    }
+
+    function withCacheBust(url) {
+      if (!url || String(url).startsWith('data:')) return url;
+      return url + (String(url).includes('?') ? '&' : '?') + 'v=' + ASSET_VERSION;
+    }
+
+    function resolveDefaultLogoUrl() {
+      return withCacheBust(resolveAssetUrl(resolvedLogoFile));
+    }
+
+    function probeImageAsDataUrl(relativePath) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const w = img.naturalWidth || img.width;
+            const h = img.naturalHeight || img.height;
+            if (w > 0 && h > 0) {
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0);
+              const dataUrl = canvas.toDataURL('image/png');
+              if (dataUrl && dataUrl.startsWith('data:image/png')) {
+                resolve(dataUrl);
+                return;
+              }
+            }
+          } catch (e) {}
+          resolve(resolveAssetUrl(relativePath));
+        };
+        img.onerror = function () {
+          resolve(null);
+        };
+        img.src = withCacheBust(resolveAssetUrl(relativePath));
+      });
+    }
+
+    function compressImageDataUrl(dataUrl, maxSide = 650, quality = 0.85) {
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+          resolve(dataUrl || '');
+          return;
+        }
+        const isPng = dataUrl.startsWith('data:image/png');
+        const img = new Image();
+        img.onload = function () {
+          try {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (!w || !h) {
+              resolve(dataUrl);
+              return;
+            }
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!isPng) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            const out = isPng
+              ? canvas.toDataURL('image/png')
+              : canvas.toDataURL('image/jpeg', quality);
+            resolve(out || dataUrl);
+          } catch (e) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = function () {
+          resolve(dataUrl);
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function preloadBundledAssets() {
+      if (state.useDefaultLogoPng !== false) {
+        let logoResult = null;
+        for (const candidate of DEFAULT_LOGO_CANDIDATES) {
+          logoResult = await probeImageAsDataUrl(candidate);
+          if (logoResult) {
+            resolvedLogoFile = candidate;
+            break;
+          }
+        }
+        if (logoResult) {
+          state.logoDataUrl = logoResult.startsWith('data:image/') ? logoResult : '';
+          const logoImg = document.getElementById('previewLogoImg');
+          if (logoImg) logoImg.src = withCacheBust(logoResult);
+          handlePreviewLogoLoad();
+        } else if (state.logoDataUrl) {
+          handlePreviewLogoLoad();
+        } else {
+          console.warn('[Logo] File logo tidak ditemukan. Dicoba: ' + DEFAULT_LOGO_CANDIDATES.join(', '));
+          handlePreviewLogoError();
+        }
+      }
+
+      let changed = false;
+      for (const item of DEFAULT_BUNDLED_TTD_FILES) {
+        const foundSrc = await probeImageAsDataUrl(item.file);
+        if (!foundSrc) continue;
+
+        const existing = state.signatures.find(s => s.id === item.id);
+        if (existing) {
+          if (!existing.dataUrl || existing.dataUrl !== foundSrc) {
+            existing.dataUrl = foundSrc;
+            changed = true;
+          }
+        } else {
+          state.signatures.push({
+            id: item.id,
+            label: item.label,
+            dataUrl: foundSrc,
+            isBundled: true
+          });
+          changed = true;
+        }
+      }
+
+      if (state.signatures.length && !state.signatures.some(s => s.id === state.activeSignatureId)) {
+        state.activeSignatureId = state.signatures[0].id;
+        changed = true;
+      }
+
+      if (changed) {
+        renderSignatureGallery();
+        syncAll(true, false);
+      } else {
+        saveState();
+      }
+    }
+
+    function setMobileView(mode) {
+      mobileViewMode = mode;
+      const isDesktop = window.innerWidth >= 1280;
+      const editorPanel = document.getElementById('editorPanel');
+      const previewPanel = document.getElementById('previewPanel');
+      const tabForm = document.getElementById('mobileTabForm');
+      const tabPreview = document.getElementById('mobileTabPreview');
+
+      if (!editorPanel || !previewPanel) return;
+
+      if (isDesktop) {
+        editorPanel.classList.remove('hidden');
+        previewPanel.classList.remove('hidden');
+      } else if (mode === 'preview') {
+        editorPanel.classList.add('hidden');
+        previewPanel.classList.remove('hidden');
+      } else {
+        editorPanel.classList.remove('hidden');
+        previewPanel.classList.add('hidden');
+      }
+
+      if (tabForm && tabPreview) {
+        if (mode === 'preview') {
+          tabPreview.className = 'min-h-[42px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition';
+          tabForm.className = 'min-h-[42px] py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        } else {
+          tabForm.className = 'min-h-[42px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition';
+          tabPreview.className = 'min-h-[42px] py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        }
+      }
+
+      requestAnimationFrame(updateSheetScale);
+    }
+
+    function updateSheetScale() {
+      const viewport = document.getElementById('sheetViewport');
+      const scaleBox = document.getElementById('sheetScaleBox');
+      const sheet = document.getElementById('invoiceCaptureArea');
+      if (!viewport || !scaleBox || !sheet) return;
+
+      const availW = viewport.clientWidth;
+      const sheetW = sheet.offsetWidth || 794;
+      const sheetH = sheet.offsetHeight || 1118;
+
+      if (availW > 0 && availW < sheetW) {
+        const scale = availW / sheetW;
+        scaleBox.style.transform = `scale(${scale})`;
+        scaleBox.style.width = `${sheetW}px`;
+        scaleBox.style.height = `${sheetH}px`;
+        viewport.style.height = `${Math.ceil(sheetH * scale)}px`;
+      } else {
+        scaleBox.style.transform = 'none';
+        scaleBox.style.width = '';
+        scaleBox.style.height = '';
+        viewport.style.height = '';
+      }
+    }
+
+    function angkaKeTerbilang(nilai) {
+      const n = Math.floor(Math.abs(Number(nilai) || 0));
+      if (n === 0) return 'Nol';
+      const satuan = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas'];
+      function baca(x) {
+        if (x < 12) return satuan[x];
+        if (x < 20) return baca(x - 10) + ' Belas';
+        if (x < 100) return baca(Math.floor(x / 10)) + ' Puluh' + (x % 10 > 0 ? ' ' + baca(x % 10) : '');
+        if (x < 200) return 'Seratus' + (x - 100 > 0 ? ' ' + baca(x - 100) : '');
+        if (x < 1000) return baca(Math.floor(x / 100)) + ' Ratus' + (x % 100 > 0 ? ' ' + baca(x % 100) : '');
+        if (x < 2000) return 'Seribu' + (x - 1000 > 0 ? ' ' + baca(x - 1000) : '');
+        if (x < 1000000) return baca(Math.floor(x / 1000)) + ' Ribu' + (x % 1000 > 0 ? ' ' + baca(x % 1000) : '');
+        if (x < 1000000000) return baca(Math.floor(x / 1000000)) + ' Juta' + (x % 1000000 > 0 ? ' ' + baca(x % 1000000) : '');
+        if (x < 1000000000000) return baca(Math.floor(x / 1000000000)) + ' Miliar' + (x % 1000000000 > 0 ? ' ' + baca(x % 1000000000) : '');
+        return baca(Math.floor(x / 1000000000000)) + ' Triliun' + (x % 1000000000000 > 0 ? ' ' + baca(x % 1000000000000) : '');
+      }
+      return baca(n).replace(/\s+/g, ' ').trim();
+    }
+
+    function sanitizePrefix(raw) {
+      const cleaned = String(raw || '').trim().replace(/\/+$/, '');
+      return cleaned || 'INV/SP';
+    }
+
+    function getLocalDateISO(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayISO() {
+      return getLocalDateISO(new Date());
+    }
+
+    function getPlusDaysISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return getLocalDateISO(d);
+    }
+
+    function dateIsoToYYMMDD(isoDate) {
+      const clean = String(isoDate || '').trim();
+      const match = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (match) {
+        return `${match[1].slice(-2)}${match[2]}${match[3]}`;
+      }
+      return dateIsoToYYMMDD(getTodayISO());
+    }
+
+    function getNextSequenceForDate(prefix, isoDate, historyList = null) {
+      const list = Array.isArray(historyList) ? historyList : getHistory();
+      const yymmdd = dateIsoToYYMMDD(isoDate);
+      const targetDate = isoDate || getTodayISO();
+
+      let maxSeq = 0;
+      list.forEach(item => {
+        const invDate = String(item.data?.invoiceDate || '').trim();
+        const invNo = String(item.invoiceNumber || item.data?.invoiceNumber || '').trim();
+        const match = invNo.match(/\/(\d+)$/);
+        const seqNum = match ? parseInt(match[1], 10) : 0;
+
+        if (invDate === targetDate || invNo.includes(`/${yymmdd}/`)) {
+          if (seqNum > maxSeq) maxSeq = seqNum;
+        }
+      });
+
+      const nextSeq = maxSeq + 1;
+      return String(nextSeq).padStart(3, '0');
+    }
+
+    function generateAutoInvoiceNumber(prefix, isoDate, historyList = null) {
+      const cleanPrefix = sanitizePrefix(prefix);
+      const yymmdd = dateIsoToYYMMDD(isoDate);
+      const seqStr = getNextSequenceForDate(cleanPrefix, isoDate, historyList);
+      return `${cleanPrefix}/${yymmdd}/${seqStr}`;
+    }
+
+    function getDefaultState() {
+      const defaultPrefix = 'INV/SP';
+      const today = getTodayISO();
+      return {
+        isLocked: true,
+        companyName: 'SENSASI PRODUCTIONS',
+        invoicePrefix: defaultPrefix,
+        companyAddress: 'Bentakan, Danguran, RT 02 / RW 13, Kec. Klaten Selatan, Kab. Klaten, Jawa Tengah, Indonesia, Kode Pos 57425',
+        companyPhone: '08994177359',
+        companyWebsite: 'www.sensasipro.com',
+        companyEmail: 'sensasipro@gmail.com',
+        companyInstagram: '@sensasi.clothing / @sensasi.printing',
+        companyYoutube: 'sensasi productions',
+        companyTiktok: 'sensasi productions',
+        bank1: '🏧 BRI: 137501001858535',
+        bank2: '🏧 BCA: 0300626840',
+        bank3: '🏧 MANDIRI: 1380017658399',
+        bankHolder: 'a.n. Muhamad Safrodin',
+        signatoryName: 'Muhamad Safrodin',
+        signatoryRole: 'Owner / Management',
+        notes: '1. Pembayaran sah apabila ditransfer ke rekening resmi di atas.\n2. Barang yang sudah diproses produksi sesuai ACC desain tidak dapat dibatalkan.',
+        logoDataUrl: '',
+        useDefaultLogoPng: true,
+        signatures: [],
+        activeSignatureId: '',
+        invoiceNumber: generateAutoInvoiceNumber(defaultPrefix, today),
+        paymentStatus: 'DOWN PAYMENT',
+        invoiceDate: today,
+        dueDate: getPlusDaysISO(7),
+        clientName: '',
+        clientPhone: '',
+        clientAddress: '',
+        items: [
+          { desc: '', qty: 1, price: 0 }
+        ],
+        dpMode: 'amount',
+        dpPercent: 0,
+        dpAmount: 0,
+        discount: 0
+      };
+    }
+
+    let state = getDefaultState();
+
+    function formatIDR(num) {
+      return 'Rp ' + (Math.round(Number(num)) || 0).toLocaleString('id-ID') + ',-';
+    }
+
+    function formatDateIndo(iso) {
+      if (!iso) return '-';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      return `${parseInt(p[2], 10)} ${bulan[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}`;
+    }
+
+    function formatDateShortSlash(iso) {
+      if (!iso) return '-';
+      const p = String(iso).split('-');
+      if (p.length !== 3) return iso;
+      return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+
+    function handlePreviewLogoLoad() {
+      const logoImg = document.getElementById('previewLogoImg');
+      const logoSvg = document.getElementById('previewDefaultLogoSvg');
+      if (logoImg) logoImg.classList.remove('hidden');
+      if (logoSvg) logoSvg.classList.add('hidden');
+    }
+
+    function handlePreviewLogoError() {
+      const logoImg = document.getElementById('previewLogoImg');
+      const logoSvg = document.getElementById('previewDefaultLogoSvg');
+      if (logoImg) logoImg.classList.add('hidden');
+      if (logoSvg) logoSvg.classList.remove('hidden');
+    }
+
+    function useDefaultLogoPng() {
+      if (state.isLocked) return;
+      state.logoDataUrl = '';
+      state.useDefaultLogoPng = true;
+      const fileEl = document.getElementById('inputLogoFile');
+      if (fileEl) fileEl.value = '';
+      syncAll(true, false);
+      preloadBundledAssets();
+    }
+
+    function refreshDatalists() {
+      const clientListEl = document.getElementById('clientSuggestionsList');
+      const dateListEl = document.getElementById('dateSuggestionsList');
+      const history = getHistory();
+
+      const clients = new Set();
+      if (state.clientName && state.clientName.trim()) clients.add(state.clientName.trim());
+      history.forEach(h => {
+        const c = String(h.clientName || h.data?.clientName || '').trim();
+        if (c) clients.add(c);
+      });
+
+      const dates = new Set([
+        getTodayISO(),
+        getPlusDaysISO(3),
+        getPlusDaysISO(7),
+        getPlusDaysISO(14),
+        getPlusDaysISO(30)
+      ]);
+      if (state.invoiceDate) dates.add(state.invoiceDate);
+      if (state.dueDate) dates.add(state.dueDate);
+      history.forEach(h => {
+        if (h.data?.invoiceDate) dates.add(h.data.invoiceDate);
+        if (h.data?.dueDate) dates.add(h.data.dueDate);
+        if (h.savedAt) dates.add(String(h.savedAt).split('T')[0]);
+      });
+
+      if (clientListEl) {
+        clientListEl.innerHTML = Array.from(clients)
+          .map(name => `<option value="${escapeAttr(name)}"></option>`)
+          .join('');
+      }
+      if (dateListEl) {
+        dateListEl.innerHTML = Array.from(dates)
+          .filter(Boolean)
+          .map(d => `<option value="${escapeAttr(d)}"></option>`)
+          .join('');
+      }
+    }
+
+    function normalizeClientUpper(val) {
+      return String(val || '').toUpperCase();
+    }
+
+    function onSidebarClientInput(val) {
+      const upperVal = normalizeClientUpper(val);
+      state.clientName = upperVal;
+      const sideEl = document.getElementById('inputClientName');
+      if (sideEl && sideEl.value !== upperVal) {
+        const pos = sideEl.selectionStart;
+        sideEl.value = upperVal;
+        if (pos !== null) sideEl.setSelectionRange(pos, pos);
+      }
+      const prevEl = document.getElementById('previewClientNameInput');
+      if (prevEl && document.activeElement !== prevEl) {
+        prevEl.value = upperVal;
+      }
+      updateDuplicateHint();
+      saveState();
+    }
+
+    function onPreviewClientNameInput(val) {
+      const upperVal = normalizeClientUpper(val);
+      state.clientName = upperVal;
+      const prevEl = document.getElementById('previewClientNameInput');
+      if (prevEl && prevEl.value !== upperVal) {
+        const pos = prevEl.selectionStart;
+        prevEl.value = upperVal;
+        if (pos !== null) prevEl.setSelectionRange(pos, pos);
+      }
+      const sideInput = document.getElementById('inputClientName');
+      if (sideInput && document.activeElement !== sideInput) {
+        sideInput.value = upperVal;
+      }
+      updateDuplicateHint();
+      saveState();
+    }
+
+    function onInvoiceDateInputChange(val) {
+      state.invoiceDate = val || getTodayISO();
+      if (editingHistoryIndex !== null && state.invoiceDate !== getTodayISO()) {
+        editingHistoryIndex = null;
+      }
+      if (editingHistoryIndex === null) {
+        state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, state.invoiceDate);
+        const invEl = document.getElementById('inputInvoiceNumber');
+        if (invEl) invEl.value = state.invoiceNumber;
+      }
+      syncAll(true, false);
+    }
+
+    function onPreviewDateChange(field, val) {
+      state[field] = val;
+      const sideInputId = field === 'invoiceDate' ? 'inputInvoiceDate' : 'inputDueDate';
+      const sideInput = document.getElementById(sideInputId);
+      if (sideInput) sideInput.value = val;
+
+      if (field === 'invoiceDate') {
+        if (editingHistoryIndex !== null && state.invoiceDate !== getTodayISO()) {
+          editingHistoryIndex = null;
+        }
+        if (editingHistoryIndex === null) {
+          state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, state.invoiceDate);
+          const invEl = document.getElementById('inputInvoiceNumber');
+          if (invEl) invEl.value = state.invoiceNumber;
+        }
+      }
+      syncAll(true, false);
+    }
+
+    function onPreviewItemChange(idx, key, rawVal) {
+      if (!state.items[idx]) return;
+      if (key === 'desc') {
+        state.items[idx].desc = rawVal;
+      } else if (key === 'qty') {
+        state.items[idx].qty = Math.max(0, Number(rawVal) || 0);
+      } else if (key === 'price') {
+        state.items[idx].price = Math.max(0, Number(rawVal) || 0);
+      }
+
+      const editorBox = document.getElementById('editorItemsContainer');
+      const cards = editorBox ? editorBox.children : null;
+      if (cards && cards[idx]) {
+        const inputs = cards[idx].querySelectorAll('input');
+        if (inputs[0] && key === 'desc' && document.activeElement !== inputs[0]) inputs[0].value = state.items[idx].desc;
+        if (inputs[1] && key === 'qty' && document.activeElement !== inputs[1]) inputs[1].value = state.items[idx].qty;
+        if (inputs[2] && key === 'price' && document.activeElement !== inputs[2]) inputs[2].value = state.items[idx].price;
+      }
+
+      const tbody = document.getElementById('previewItemsBody');
+      const tr = tbody && tbody.children ? tbody.children[idx] : null;
+      if (tr) {
+        const subCell = tr.querySelector('[data-preview-subtotal]');
+        if (subCell) {
+          const rowSub = (Math.max(0, Number(state.items[idx].qty) || 0)) * (Math.max(0, Number(state.items[idx].price) || 0));
+          subCell.textContent = formatIDR(rowSub);
+        }
+      }
+
+      updateTotalsAndSummary(true);
+      updateDuplicateHint();
+    }
+
+    function computeIssuedInvoiceAmount(invData, paymentStatus) {
+      const d = invData || {};
+      const items = Array.isArray(d.items) ? d.items : [];
+      let subtotal = 0;
+      items.forEach(it => {
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const price = Math.max(0, Number(it.price) || 0);
+        subtotal += qty * price;
+      });
+      const discount = Math.max(0, Number(d.discount) || 0);
+      const grandTotal = Math.max(0, subtotal - discount);
+
+      let dpNominal = 0;
+      if (d.dpMode === 'percent') {
+        const pct = Math.max(0, Math.min(100, Number(d.dpPercent) || 0));
+        dpNominal = Math.min(grandTotal, Math.round((grandTotal * pct) / 100));
+      } else {
+        dpNominal = Math.min(grandTotal, Math.max(0, Number(d.dpAmount) || 0));
+      }
+
+      const pelunasanNominal = Math.max(0, grandTotal - dpNominal);
+      const statusUpper = String(paymentStatus || d.paymentStatus || '').toUpperCase();
+      return statusUpper === 'PELUNASAN' ? pelunasanNominal : dpNominal;
+    }
+
+    function getFilteredCalcRows() {
+      const q = String(document.getElementById('calcSearchInput')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('calcStatusFilter')?.value || 'ALL';
+      const dateFrom = document.getElementById('calcDateFrom')?.value || '';
+      const dateTo = document.getElementById('calcDateTo')?.value || '';
+      const list = getHistory();
+
+      return list.filter(item => {
+        const st = String(item.paymentStatus || item.data?.paymentStatus || '').toUpperCase();
+        if (statusFilter !== 'ALL' && st !== statusFilter) return false;
+
+        const invDate = String(item.data?.invoiceDate || '').trim();
+        if (dateFrom && (!invDate || invDate < dateFrom)) return false;
+        if (dateTo && (!invDate || invDate > dateTo)) return false;
+
+        if (!q) return true;
+        const itemDescs = Array.isArray(item.data?.items) ? item.data.items.map(i => i.desc || '').join(' ') : '';
+        const haystack = `${item.invoiceNumber || ''} ${item.clientName || ''} ${st} ${invDate} ${itemDescs}`.toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function summarizeCalcRows(rows) {
+      let sumDp = 0;
+      let sumLunas = 0;
+      let countDp = 0;
+      let countLunas = 0;
+
+      rows.forEach(item => {
+        const st = String(item.paymentStatus || item.data?.paymentStatus || 'DOWN PAYMENT').toUpperCase();
+        const issuedAmount = computeIssuedInvoiceAmount(item.data, st);
+        if (st === 'PELUNASAN') {
+          sumLunas += issuedAmount;
+          countLunas += 1;
+        } else {
+          sumDp += issuedAmount;
+          countDp += 1;
+        }
+      });
+
+      return {
+        sumDp,
+        sumLunas,
+        sumTotal: sumDp + sumLunas,
+        countDp,
+        countLunas,
+        totalCount: rows.length
+      };
+    }
+
+    function openCalcModal() {
+      refreshDatalists();
+      document.getElementById('calcModal').classList.remove('hidden');
+      renderCalcModal();
+    }
+
+    function closeCalcModal() {
+      document.getElementById('calcModal').classList.add('hidden');
+    }
+
+    function renderCalcModal() {
+      const rows = getFilteredCalcRows();
+      const summary = summarizeCalcRows(rows);
+
+      const tbody = document.getElementById('calcTableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada invoice terbit di riwayat yang sesuai filter.</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map(item => {
+          const st = String(item.paymentStatus || item.data?.paymentStatus || 'DOWN PAYMENT').toUpperCase();
+          const issuedAmount = computeIssuedInvoiceAmount(item.data, st);
+          const invDate = item.data?.invoiceDate ? formatDateIndo(item.data.invoiceDate) : '-';
+          const badgeClass = st === 'PELUNASAN'
+            ? 'bg-emerald-100 text-emerald-800'
+            : 'bg-amber-100 text-amber-800';
+
+          return `
+            <tr>
+              <td class="py-2 px-3 font-mono font-bold text-slate-900">${escapeHtml(item.invoiceNumber || '-')}</td>
+              <td class="py-2 px-3 text-slate-600">${escapeHtml(invDate)}</td>
+              <td class="py-2 px-3 text-slate-700">${escapeHtml(item.clientName || '-')}</td>
+              <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">${escapeHtml(st)}</span></td>
+              <td class="py-2 px-3 text-right font-bold text-slate-900">${formatIDR(issuedAmount)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('calcCountDp').textContent = String(summary.countDp);
+      document.getElementById('calcCountLunas').textContent = String(summary.countLunas);
+      document.getElementById('calcTotalCount').textContent = String(summary.totalCount);
+      document.getElementById('calcTotalDp').textContent = formatIDR(summary.sumDp);
+      document.getElementById('calcTotalLunas').textContent = formatIDR(summary.sumLunas);
+      document.getElementById('calcTotalTerbit').textContent = formatIDR(summary.sumTotal);
+    }
+
+    function exportCalcCSV() {
+      const rows = getFilteredCalcRows();
+      const header = ['No. Invoice', 'Tanggal Invoice', 'Klien', 'Kategori', 'Nominal Invoice Terbit (Rp)'];
+      const lines = [header.join(';')];
+      rows.forEach(item => {
+        const st = String(item.paymentStatus || item.data?.paymentStatus || 'DOWN PAYMENT').toUpperCase();
+        const issuedAmount = computeIssuedInvoiceAmount(item.data, st);
+        const vals = [
+          item.invoiceNumber || '',
+          item.data?.invoiceDate || '',
+          item.clientName || '',
+          st,
+          Math.round(issuedAmount)
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(vals.join(';'));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap-invoice-terbit-${getTodayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCalcPDF() {
+      const rows = getFilteredCalcRows();
+      const summary = summarizeCalcRows(rows);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+
+      const companyTitle = state.companyName || 'REKAP INVOICE TERBIT';
+      const statusFilter = document.getElementById('calcStatusFilter')?.value || 'ALL';
+      const dateFrom = document.getElementById('calcDateFrom')?.value || '-';
+      const dateTo = document.getElementById('calcDateTo')?.value || '-';
+
+      pdf.setFillColor(15, 23, 42);
+      pdf.rect(12, 12, 186, 26, 'F');
+      pdf.setFillColor(79, 70, 229);
+      pdf.rect(12, 36, 186, 2, 'F');
+
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(13.5);
+      pdf.text('REKAP INVOICE TERBIT (DP & PELUNASAN)', 17, 21);
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8.8);
+      pdf.setTextColor(203, 213, 225);
+      pdf.text(`${companyTitle}  |  Dicetak: ${formatDateIndo(getTodayISO())}`, 17, 27.5);
+      pdf.text(`Kategori: ${statusFilter}  |  Periode Terbit: ${dateFrom} s/d ${dateTo}`, 17, 32.5);
+
+      const cardY = 43;
+      const cardW = 59.3;
+      const cardH = 18;
+
+      pdf.setFillColor(255, 251, 235);
+      pdf.setDrawColor(252, 211, 77);
+      pdf.roundedRect(12, cardY, cardW, cardH, 2.5, 2.5, 'FD');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(7.2);
+      pdf.setTextColor(146, 64, 14);
+      pdf.text(`INVOICE DP TERBIT (${summary.countDp})`, 15, cardY + 6);
+      pdf.setFontSize(10);
+      pdf.setTextColor(120, 53, 15);
+      pdf.text(formatIDR(summary.sumDp), 15, cardY + 13);
+
+      pdf.setFillColor(236, 253, 245);
+      pdf.setDrawColor(110, 231, 183);
+      pdf.roundedRect(12 + cardW + 3.7, cardY, cardW, cardH, 2.5, 2.5, 'FD');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(7.2);
+      pdf.setTextColor(6, 95, 70);
+      pdf.text(`INVOICE PELUNASAN (${summary.countLunas})`, 15 + cardW + 3.7, cardY + 6);
+      pdf.setFontSize(10);
+      pdf.setTextColor(4, 120, 87);
+      pdf.text(formatIDR(summary.sumLunas), 15 + cardW + 3.7, cardY + 13);
+
+      pdf.setFillColor(238, 242, 255);
+      pdf.setDrawColor(165, 180, 252);
+      pdf.roundedRect(12 + (cardW + 3.7) * 2, cardY, cardW, cardH, 2.5, 2.5, 'FD');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(7.2);
+      pdf.setTextColor(67, 56, 202);
+      pdf.text(`TOTAL TERBIT (${summary.totalCount} INV)`, 15 + (cardW + 3.7) * 2, cardY + 6);
+      pdf.setFontSize(10);
+      pdf.setTextColor(49, 46, 129);
+      pdf.text(formatIDR(summary.sumTotal), 15 + (cardW + 3.7) * 2, cardY + 13);
+
+      let y = 68;
+      pdf.setFillColor(15, 23, 42);
+      pdf.rect(12, y - 4.5, 186, 7.5, 'F');
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(8);
+      pdf.text('NO. INVOICE', 15, y + 0.3);
+      pdf.text('TANGGAL', 57, y + 0.3);
+      pdf.text('KLIEN', 92, y + 0.3);
+      pdf.text('KATEGORI', 132, y + 0.3);
+      pdf.text('NOMINAL TERBIT', 195, y + 0.3, { align: 'right' });
+
+      y += 6.5;
+      pdf.setFontSize(8.2);
+
+      if (!rows.length) {
+        pdf.setFont('helvetica', 'italic');
+        pdf.setTextColor(100, 116, 139);
+        pdf.text('Tidak ada data invoice terbit yang sesuai filter.', 15, y + 2);
+      } else {
+        rows.forEach((item, idx) => {
+          if (y > 272) {
+            pdf.addPage();
+            y = 18;
+          }
+          const st = String(item.paymentStatus || item.data?.paymentStatus || 'DOWN PAYMENT').toUpperCase();
+          const issuedAmount = computeIssuedInvoiceAmount(item.data, st);
+          const invDate = item.data?.invoiceDate ? formatDateIndo(item.data.invoiceDate) : '-';
+          const client = String(item.clientName || '-').slice(0, 22);
+          const invNo = String(item.invoiceNumber || '-').slice(0, 22);
+
+          if (idx % 2 === 1) {
+            pdf.setFillColor(248, 250, 252);
+            pdf.rect(12, y - 4, 186, 6.5, 'F');
+          }
+
+          pdf.setFont('helvetica', 'bold');
+          pdf.setTextColor(15, 23, 42);
+          pdf.text(invNo, 15, y);
+
+          pdf.setFont('helvetica', 'normal');
+          pdf.setTextColor(71, 85, 105);
+          pdf.text(invDate, 57, y);
+
+          pdf.setTextColor(30, 41, 59);
+          pdf.text(client, 92, y);
+
+          if (st === 'PELUNASAN') {
+            pdf.setFillColor(209, 250, 229);
+            pdf.roundedRect(131, y - 3.3, 25, 4.6, 1, 1, 'F');
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(6.8);
+            pdf.setTextColor(6, 95, 70);
+            pdf.text('PELUNASAN', 132.5, y - 0.1);
+          } else {
+            pdf.setFillColor(254, 243, 199);
+            pdf.roundedRect(131, y - 3.3, 31, 4.6, 1, 1, 'F');
+            pdf.setFont('helvetica', 'bold');
+            pdf.setFontSize(6.8);
+            pdf.setTextColor(146, 64, 14);
+            pdf.text('DOWN PAYMENT', 132.5, y - 0.1);
+          }
+
+          pdf.setFont('helvetica', 'bold');
+          pdf.setFontSize(8.2);
+          pdf.setTextColor(15, 23, 42);
+          pdf.text(formatIDR(issuedAmount), 195, y, { align: 'right' });
+          y += 6.5;
+        });
+
+        y += 1.5;
+        pdf.setFillColor(241, 245, 249);
+        pdf.setDrawColor(148, 163, 184);
+        pdf.rect(12, y - 4.2, 186, 7.5, 'FD');
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(15, 23, 42);
+        pdf.text(`TOTAL (${summary.totalCount} INVOICE TERBIT)`, 15, y + 0.5);
+        pdf.text(formatIDR(summary.sumTotal), 195, y + 0.5, { align: 'right' });
+      }
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(7.5);
+      pdf.setTextColor(100, 116, 139);
+      pdf.text(`Dokumen rekap otomatis • ${companyTitle}`, 12, 288);
+      pdf.text('Halaman 1', 198, 288, { align: 'right' });
+
+      pdf.save(`rekap-invoice-terbit-${getTodayISO()}.pdf`);
+    }
+
+    function onCompanyPrefixChange(val) {
+      if (state.isLocked) return;
+      state.invoicePrefix = sanitizePrefix(val);
+      if (editingHistoryIndex === null) {
+        state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, state.invoiceDate);
+        document.getElementById('inputInvoiceNumber').value = state.invoiceNumber;
+      }
+      syncAll();
+    }
+
+    function regenerateAutoInvoiceNumber() {
+      editingHistoryIndex = null;
+      state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, state.invoiceDate);
+      document.getElementById('inputInvoiceNumber').value = state.invoiceNumber;
+      syncAll(true, false);
+    }
+
+    function computeGrandTotalFromCurrentInputs() {
+      let subtotal = 0;
+      state.items.forEach(it => {
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const price = Math.max(0, Number(it.price) || 0);
+        subtotal += qty * price;
+      });
+      const disc = Math.max(0, Number(document.getElementById('inputDiscount').value) || 0);
+      return Math.max(0, subtotal - disc);
+    }
+
+    function applyDpPercent(pct) {
+      state.dpMode = 'percent';
+      state.dpPercent = Math.max(0, Math.min(100, Number(pct) || 0));
+      const grandTotal = computeGrandTotalFromCurrentInputs();
+      state.dpAmount = Math.round((grandTotal * state.dpPercent) / 100);
+      document.getElementById('inputDpPercent').value = state.dpPercent;
+      document.getElementById('inputDpAmount').value = state.dpAmount;
+      updateTotalsAndSummary(true);
+    }
+
+    function onDpPercentInput() {
+      state.dpMode = 'percent';
+      const rawPct = Number(document.getElementById('inputDpPercent').value);
+      state.dpPercent = isNaN(rawPct) ? 0 : Math.max(0, Math.min(100, rawPct));
+      const grandTotal = computeGrandTotalFromCurrentInputs();
+      state.dpAmount = Math.round((grandTotal * state.dpPercent) / 100);
+      const amtEl = document.getElementById('inputDpAmount');
+      if (amtEl && document.activeElement !== amtEl) amtEl.value = state.dpAmount;
+      updateTotalsAndSummary(true);
+    }
+
+    function onDpAmountInput() {
+      state.dpMode = 'amount';
+      const rawAmt = Number(document.getElementById('inputDpAmount').value);
+      state.dpAmount = isNaN(rawAmt) ? 0 : Math.max(0, rawAmt);
+      const grandTotal = computeGrandTotalFromCurrentInputs();
+      const pct = grandTotal > 0 ? (Math.min(grandTotal, state.dpAmount) / grandTotal) * 100 : 0;
+      state.dpPercent = Number(pct.toFixed(2));
+      const pctEl = document.getElementById('inputDpPercent');
+      if (pctEl && document.activeElement !== pctEl) pctEl.value = state.dpPercent;
+      updateTotalsAndSummary(true);
+    }
+
+    function toggleSection(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden');
+      const arrow = document.getElementById(id + 'Arrow');
+      if (arrow) arrow.textContent = el.classList.contains('hidden') ? '▼' : '▲';
+      updateSheetScale();
+    }
+
+    function loadApp() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...getDefaultState(),
+            ...parsed,
+            items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : getDefaultState().items,
+            signatures: Array.isArray(parsed.signatures) ? parsed.signatures : []
+          };
+          if (String(state.paymentStatus || '').toUpperCase() === 'KWITANSI') {
+            state.paymentStatus = 'PELUNASAN';
+          }
+          if (editingHistoryIndex === null) {
+            state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, state.invoiceDate);
+          }
+        }
+      } catch (e) {
+        state = getDefaultState();
+      }
+      fillForm();
+      applyLockState();
+      renderItemsEditor();
+      renderSignatureGallery();
+      refreshDatalists();
+      syncAll(false, true);
+      preloadBundledAssets();
+      updateHistoryBadge();
+      setMobileView(mobileViewMode);
+      updateSheetScale();
+    }
+
+    function compactSnapshotForStorage(snapshot) {
+      const copy = JSON.parse(JSON.stringify(snapshot || {}));
+      if (copy.logoDataUrl && copy.logoDataUrl.length > 180000) {
+        copy.logoDataUrl = '';
+        copy.useDefaultLogoPng = true;
+      }
+      if (Array.isArray(copy.signatures)) {
+        copy.signatures = copy.signatures.map(s => ({
+          id: s.id,
+          label: s.label,
+          dataUrl: (s.dataUrl && s.dataUrl.length > 180000) ? '' : s.dataUrl
+        })).filter(s => s.dataUrl);
+      }
+      return copy;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch (e) {
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify(compactSnapshotForStorage(state)));
+        } catch (e2) {}
+      }
+    }
+
+    function fillForm() {
+      document.getElementById('inputCompanyName').value = state.companyName ?? '';
+      document.getElementById('inputCompanyInvoicePrefix').value = state.invoicePrefix ?? '';
+      document.getElementById('inputCompanyAddress').value = state.companyAddress ?? '';
+      document.getElementById('inputCompanyPhone').value = state.companyPhone ?? '';
+      document.getElementById('inputCompanyWebsite').value = state.companyWebsite ?? '';
+      document.getElementById('inputCompanyEmail').value = state.companyEmail ?? '';
+      document.getElementById('inputCompanyInstagram').value = state.companyInstagram ?? '';
+      document.getElementById('inputCompanyYoutube').value = state.companyYoutube ?? '';
+      document.getElementById('inputCompanyTiktok').value = state.companyTiktok ?? '';
+
+      document.getElementById('inputBank1').value = state.bank1 ?? '';
+      document.getElementById('inputBank2').value = state.bank2 ?? '';
+      document.getElementById('inputBank3').value = state.bank3 ?? '';
+      document.getElementById('inputBankHolder').value = state.bankHolder ?? '';
+
+      document.getElementById('inputSignatoryName').value = state.signatoryName ?? '';
+      document.getElementById('inputSignatoryRole').value = state.signatoryRole ?? '';
+      document.getElementById('inputNotes').value = state.notes ?? '';
+
+      document.getElementById('inputInvoiceNumber').value = state.invoiceNumber ?? '';
+      document.getElementById('inputInvoiceDate').value = state.invoiceDate ?? '';
+      document.getElementById('inputDueDate').value = state.dueDate ?? '';
+      document.getElementById('inputClientName').value = state.clientName ?? '';
+      document.getElementById('inputClientPhone').value = state.clientPhone ?? '';
+      document.getElementById('inputClientAddress').value = state.clientAddress ?? '';
+
+      const prevClientEl = document.getElementById('previewClientNameInput');
+      const prevInvDateEl = document.getElementById('previewInvoiceDateInput');
+      const prevDueDateEl = document.getElementById('previewDueDateInput');
+      if (prevClientEl && document.activeElement !== prevClientEl) prevClientEl.value = state.clientName || '';
+      if (prevInvDateEl && document.activeElement !== prevInvDateEl) prevInvDateEl.value = state.invoiceDate || '';
+      if (prevDueDateEl && document.activeElement !== prevDueDateEl) prevDueDateEl.value = state.dueDate || '';
+
+      document.getElementById('inputDpPercent').value = state.dpPercent;
+      document.getElementById('inputDpAmount').value = state.dpAmount;
+      document.getElementById('inputDiscount').value = state.discount;
+
+      const editBadge = document.getElementById('editingModeBadge');
+      const saveBtn = document.getElementById('btnSaveTop');
+      if (editingHistoryIndex !== null) {
+        if (editBadge) editBadge.classList.remove('hidden');
+        if (saveBtn) saveBtn.textContent = 'Update';
+      } else {
+        if (editBadge) editBadge.classList.add('hidden');
+        if (saveBtn) saveBtn.textContent = 'Simpan';
+      }
+    }
+
+    function applyLockState() {
+      const locked = Boolean(state.isLocked);
+      document.querySelectorAll('[data-locked="true"]').forEach(el => {
+        el.disabled = locked;
+        el.classList.toggle('locked-field', locked);
+      });
+
+      document.getElementById('lockDot').className = locked ? 'w-2.5 h-2.5 rounded-full bg-emerald-500' : 'w-2.5 h-2.5 rounded-full bg-rose-500';
+      document.getElementById('lockStatusText').textContent = locked ? 'Identitas Usaha Terkunci' : 'Mode Edit Identitas Terbuka';
+      document.getElementById('secCompanyLockIcon').textContent = locked ? '🔒' : '🔓';
+      document.getElementById('secCompanyLockBadge').textContent = locked ? 'Terkunci' : 'Terbuka';
+
+      const btn = document.getElementById('btnLockAction');
+      if (locked) {
+        btn.textContent = 'Buka Kunci';
+        btn.className = 'min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 active:scale-[0.99] text-amber-900 border border-amber-300 transition';
+      } else {
+        btn.textContent = 'Kunci (1509)';
+        btn.className = 'min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 active:scale-[0.99] text-white transition';
+      }
+    }
+
+    function handleLockToggle() {
+      if (state.isLocked) {
+        document.getElementById('inputLockPassword').value = '';
+        document.getElementById('passwordErrorMsg').classList.add('hidden');
+        document.getElementById('passwordModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('inputLockPassword').focus(), 40);
+      } else {
+        state.isLocked = true;
+        applyLockState();
+        saveState();
+      }
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').classList.add('hidden');
+    }
+
+    function submitPassword(e) {
+      e.preventDefault();
+      if (document.getElementById('inputLockPassword').value.trim() === LOCK_PASSWORD) {
+        state.isLocked = false;
+        closePasswordModal();
+        document.getElementById('secCompany').classList.remove('hidden');
+        document.getElementById('secCompanyArrow').textContent = '▲';
+        applyLockState();
+        saveState();
+        updateSheetScale();
+      } else {
+        document.getElementById('passwordErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function setPaymentStatus(status) {
+      state.paymentStatus = status;
+      syncAll(true, false);
+    }
+
+    function handleLogoUpload(e) {
+      if (state.isLocked) return;
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        state.logoDataUrl = await compressImageDataUrl(ev.target.result, 500, 0.78);
+        state.useDefaultLogoPng = false;
+        syncAll(true, false);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleMultiSignatureUpload(e) {
+      if (state.isLocked) return;
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = async ev => {
+          const compressedSig = await compressImageDataUrl(ev.target.result, 600, 0.75);
+          const nextIdx = state.signatures.length + 1;
+          const id = 'sig_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          state.signatures.push({
+            id,
+            label: `TTD ${nextIdx}`,
+            dataUrl: compressedSig
+          });
+          if (!state.activeSignatureId) {
+            state.activeSignatureId = id;
+          }
+          renderSignatureGallery();
+          syncAll(true, false);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      e.target.value = '';
+    }
+
+    function renderSignatureGallery() {
+      const container = document.getElementById('signatureGalleryContainer');
+      const badge = document.getElementById('sigCountBadge');
+      const quickBox = document.getElementById('quickSigSelectorBox');
+      const quickSelect = document.getElementById('selectActiveSignature');
+
+      badge.textContent = `${state.signatures.length} TTD`;
+
+      if (!state.signatures.length) {
+        container.innerHTML = '<p class="text-[11px] text-slate-400">Taruh <code>ttd1.png</code>..<code>ttd5.png</code> di folder web agar muncul otomatis di semua perangkat, atau upload manual.</p>';
+        quickBox.classList.add('hidden');
+        quickSelect.innerHTML = '';
+        return;
+      }
+
+      quickBox.classList.remove('hidden');
+      quickSelect.innerHTML = state.signatures.map(s => `
+        <option value="${escapeAttr(s.id)}" ${s.id === state.activeSignatureId ? 'selected' : ''}>
+          ${escapeHtml(s.label)}
+        </option>
+      `).join('');
+
+      container.innerHTML = state.signatures.map((s, idx) => {
+        const isActive = s.id === state.activeSignatureId;
+        return `
+          <div class="p-2 rounded-lg border ${isActive ? 'border-indigo-500 bg-indigo-50/60' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <img src="${s.dataUrl}" alt="${escapeAttr(s.label)}" class="h-8 w-12 object-contain bg-white border border-slate-200 rounded p-0.5 shrink-0" />
+              <input type="text" value="${escapeAttr(s.label)}" ${state.isLocked ? 'disabled' : ''} oninput="renameSignature(${idx}, this.value)" class="w-full min-h-[36px] px-2 py-1 text-[11px] font-bold border border-slate-200 rounded bg-white" />
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="setActiveSignature('${escapeAttr(s.id)}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                ${isActive ? 'Aktif' : 'Pakai'}
+              </button>
+              ${!state.isLocked && !s.isBundled ? `<button type="button" onclick="deleteSignature(${idx})" class="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-sm font-bold bg-rose-50 text-rose-700 hover:bg-rose-100">&times;</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setActiveSignature(id) {
+      state.activeSignatureId = id;
+      renderSignatureGallery();
+      syncAll(true, false);
+    }
+
+    function onSelectActiveSignature(id) {
+      state.activeSignatureId = id;
+      renderSignatureGallery();
+      syncAll(true, false);
+    }
+
+    function renameSignature(idx, newLabel) {
+      if (!state.signatures[idx]) return;
+      state.signatures[idx].label = newLabel;
+      const quickSelect = document.getElementById('selectActiveSignature');
+      if (quickSelect && quickSelect.options[idx]) {
+        quickSelect.options[idx].text = newLabel || `TTD ${idx + 1}`;
+      }
+      saveState();
+    }
+
+    function deleteSignature(idx) {
+      if (state.isLocked || !state.signatures[idx]) return;
+      const removed = state.signatures.splice(idx, 1)[0];
+      if (removed && state.activeSignatureId === removed.id) {
+        state.activeSignatureId = state.signatures.length ? state.signatures[0].id : '';
+      }
+      renderSignatureGallery();
+      syncAll(true, false);
+    }
+
+    function renderItemsEditor() {
+      const box = document.getElementById('editorItemsContainer');
+      box.innerHTML = '';
+      state.items.forEach((it, idx) => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2';
+        div.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-500">ITEM #${idx + 1}</span>
+            ${state.items.length > 1 ? `<button type="button" onclick="removeItemRow(${idx})" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 transition">Hapus</button>` : ''}
+          </div>
+          <input type="text" value="${escapeAttr(it.desc)}" placeholder="Nama barang / jasa" oninput="updateItem(${idx}, 'desc', this.value)" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-500 mb-0.5">Qty</label>
+              <input type="number" inputmode="numeric" min="0" value="${it.qty}" oninput="updateItem(${idx}, 'qty', Number(this.value))" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-500 mb-0.5">Harga Satuan (Rp)</label>
+              <input type="number" inputmode="numeric" min="0" step="500" value="${it.price}" oninput="updateItem(${idx}, 'price', Number(this.value))" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function addItemRow() {
+      state.items.push({ desc: '', qty: 1, price: 0 });
+      renderItemsEditor();
+      syncAll(true, true);
+      updateSheetScale();
+    }
+
+    function removeItemRow(idx) {
+      if (state.items.length <= 1) return;
+      state.items.splice(idx, 1);
+      renderItemsEditor();
+      syncAll(true, true);
+      updateSheetScale();
+    }
+
+    function updateItem(idx, key, val) {
+      if (!state.items[idx]) return;
+      state.items[idx][key] = val;
+
+      const tbody = document.getElementById('previewItemsBody');
+      const tr = tbody && tbody.children ? tbody.children[idx] : null;
+      if (tr) {
+        const descInput = tr.querySelector('[data-preview-role="desc"]');
+        const qtyInput = tr.querySelector('[data-preview-role="qty"]');
+        const priceInput = tr.querySelector('[data-preview-role="price"]');
+        const subCell = tr.querySelector('[data-preview-subtotal]');
+
+        if (descInput && key === 'desc' && document.activeElement !== descInput) {
+          descInput.value = state.items[idx].desc;
+        }
+        if (qtyInput && key === 'qty' && document.activeElement !== qtyInput) {
+          qtyInput.value = state.items[idx].qty;
+        }
+        if (priceInput && key === 'price' && document.activeElement !== priceInput) {
+          priceInput.value = state.items[idx].price;
+        }
+        if (subCell) {
+          const rowSub = (Math.max(0, Number(state.items[idx].qty) || 0)) * (Math.max(0, Number(state.items[idx].price) || 0));
+          subCell.textContent = formatIDR(rowSub);
+        }
+      }
+
+      updateTotalsAndSummary(true);
+      updateDuplicateHint();
+    }
+
+    function buildInvoiceContentSignature(invState) {
+      const d = invState || {};
+      const client = String(d.clientName || '').trim().toLowerCase();
+      const invDate = String(d.invoiceDate || '').trim();
+      const status = String(d.paymentStatus || '').trim().toUpperCase();
+      const discount = Math.max(0, Number(d.discount) || 0);
+      const dpAmount = Math.max(0, Number(d.dpAmount) || 0);
+      const items = Array.isArray(d.items)
+        ? d.items.map(it => ({
+            desc: String(it.desc || '').trim().toLowerCase(),
+            qty: Math.max(0, Number(it.qty) || 0),
+            price: Math.max(0, Number(it.price) || 0)
+          }))
+        : [];
+      const subtotal = items.reduce((acc, it) => acc + (it.qty * it.price), 0);
+      const grandTotal = Math.max(0, subtotal - discount);
+
+      return JSON.stringify({
+        client,
+        invDate,
+        status,
+        grandTotal,
+        dpAmount,
+        items
+      });
+    }
+
+    function findDuplicateInHistory(candidateState, excludeIndex = null) {
+      const targetSig = buildInvoiceContentSignature(candidateState);
+      const list = getHistory();
+      for (let i = 0; i < list.length; i++) {
+        if (excludeIndex !== null && i === excludeIndex) continue;
+        const itemSig = buildInvoiceContentSignature(list[i].data || {});
+        if (itemSig === targetSig) {
+          return list[i];
+        }
+      }
+      return null;
+    }
+
+    function updateDuplicateHint() {
+      const hint = document.getElementById('duplicateNumberHint');
+      const dup = findDuplicateInHistory(state, editingHistoryIndex);
+      if (dup) {
+        hint.textContent = `Data kembar terdeteksi (sama dengan ${dup.invoiceNumber} • ${dup.clientName}). Penyimpanan akan ditolak.`;
+        hint.className = 'text-[11px] font-semibold mt-1 text-rose-600';
+        hint.classList.remove('hidden');
+      } else {
+        hint.textContent = '';
+        hint.classList.add('hidden');
+      }
+    }
+
+    function renderPreviewItemsTable(forceRebuild = false) {
+      const tbody = document.getElementById('previewItemsBody');
+      if (!tbody) return 0;
+
+      const existingRows = tbody.querySelectorAll('tr');
+      const canPatchInPlace = !forceRebuild && existingRows.length === state.items.length;
+
+      let subtotal = 0;
+
+      if (canPatchInPlace) {
+        state.items.forEach((it, idx) => {
+          const qty = Math.max(0, Number(it.qty) || 0);
+          const price = Math.max(0, Number(it.price) || 0);
+          const rowSub = qty * price;
+          subtotal += rowSub;
+
+          const tr = existingRows[idx];
+          const descInput = tr.querySelector('[data-preview-role="desc"]');
+          const qtyInput = tr.querySelector('[data-preview-role="qty"]');
+          const priceInput = tr.querySelector('[data-preview-role="price"]');
+          const subCell = tr.querySelector('[data-preview-subtotal]');
+
+          if (descInput && document.activeElement !== descInput && descInput.value !== (it.desc || '')) {
+            descInput.value = it.desc || '';
+          }
+          if (qtyInput && document.activeElement !== qtyInput && Number(qtyInput.value) !== qty) {
+            qtyInput.value = String(qty);
+          }
+          if (priceInput && document.activeElement !== priceInput && Number(priceInput.value) !== price) {
+            priceInput.value = String(price);
+          }
+          if (subCell) {
+            subCell.textContent = formatIDR(rowSub);
+          }
+        });
+        return subtotal;
+      }
+
+      tbody.innerHTML = '';
+      state.items.forEach((it, idx) => {
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const price = Math.max(0, Number(it.price) || 0);
+        const rowSub = qty * price;
+        subtotal += rowSub;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3 text-center text-slate-500">${idx + 1}</td>
+          <td class="py-2 px-2">
+            <input
+              type="text"
+              data-preview-role="desc"
+              data-preview-idx="${idx}"
+              autocomplete="off"
+              spellcheck="false"
+              value="${escapeAttr(it.desc || '')}"
+              placeholder="Deskripsi barang / jasa..."
+              oninput="onPreviewItemChange(${idx}, 'desc', this.value)"
+              class="preview-inline-input w-full font-medium text-slate-800"
+            />
+          </td>
+          <td class="py-2 px-2 text-center">
+            <input
+              type="number"
+              min="0"
+              data-preview-role="qty"
+              data-preview-idx="${idx}"
+              value="${qty}"
+              oninput="onPreviewItemChange(${idx}, 'qty', this.value)"
+              class="preview-inline-input w-16 text-center text-slate-700 font-semibold"
+            />
+          </td>
+          <td class="py-2 px-2 text-right">
+            <input
+              type="number"
+              min="0"
+              step="500"
+              data-preview-role="price"
+              data-preview-idx="${idx}"
+              value="${price}"
+              oninput="onPreviewItemChange(${idx}, 'price', this.value)"
+              class="preview-inline-input w-28 text-right text-slate-700 font-semibold"
+            />
+          </td>
+          <td data-preview-subtotal="true" class="py-2 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatIDR(rowSub)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      return subtotal;
+    }
+
+    function updateTotalsAndSummary(persist = true) {
+      let subtotal = 0;
+      state.items.forEach(it => {
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const price = Math.max(0, Number(it.price) || 0);
+        subtotal += qty * price;
+      });
+
+      const discInput = document.getElementById('inputDiscount');
+      state.discount = Math.max(0, Number(discInput ? discInput.value : state.discount) || 0);
+      const grandTotal = Math.max(0, subtotal - state.discount);
+
+      const pctInput = document.getElementById('inputDpPercent');
+      const amtInput = document.getElementById('inputDpAmount');
+
+      if (state.dpMode === 'percent') {
+        const pct = Math.max(0, Math.min(100, Number(pctInput ? pctInput.value : state.dpPercent) || 0));
+        state.dpPercent = pct;
+        state.dpAmount = Math.round((grandTotal * pct) / 100);
+        if (amtInput && document.activeElement !== amtInput) amtInput.value = state.dpAmount;
+      } else {
+        const amt = Math.max(0, Number(amtInput ? amtInput.value : state.dpAmount) || 0);
+        state.dpAmount = amt;
+        const calcPct = grandTotal > 0 ? (Math.min(grandTotal, amt) / grandTotal) * 100 : 0;
+        state.dpPercent = Number(calcPct.toFixed(2));
+        if (pctInput && document.activeElement !== pctInput) pctInput.value = state.dpPercent;
+      }
+
+      const dpNominal = Math.min(grandTotal, state.dpAmount);
+      const dpPctRounded = grandTotal > 0 ? Math.round((dpNominal / grandTotal) * 100) : 0;
+      const sisaTagihan = Math.max(0, grandTotal - dpNominal);
+      const sisaPctRounded = grandTotal > 0 ? Math.max(0, 100 - dpPctRounded) : 0;
+
+      document.getElementById('previewSubtotal').textContent = formatIDR(subtotal);
+      const discRow = document.getElementById('previewDiscountRow');
+      if (state.discount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('previewDiscount').textContent = '- ' + formatIDR(state.discount);
+      } else {
+        discRow.classList.add('hidden');
+      }
+      document.getElementById('previewGrandTotal').textContent = formatIDR(grandTotal);
+
+      const dpModeBlock = document.getElementById('previewDpModeBlock');
+      const pelunasanModeBlock = document.getElementById('previewPelunasanModeBlock');
+
+      const terbilangBox = document.getElementById('previewTerbilangBox');
+      const terbilangTitle = document.getElementById('previewTerbilangTitle');
+      const terbilangValue = document.getElementById('previewTerbilangValue');
+
+      if (state.paymentStatus === 'PELUNASAN') {
+        dpModeBlock.classList.add('hidden');
+        pelunasanModeBlock.classList.remove('hidden');
+
+        const dpPaidRow = document.getElementById('previewDpPaidRow');
+        if (dpNominal > 0) {
+          dpPaidRow.classList.remove('hidden');
+          document.getElementById('previewDpPaidPct').textContent = dpPctRounded;
+          document.getElementById('previewDpPaidValue').textContent = '- ' + formatIDR(dpNominal);
+          document.getElementById('previewMainPelunasanLabel').textContent = `SISA TAGIHAN (${sisaPctRounded}%)`;
+        } else {
+          dpPaidRow.classList.add('hidden');
+          document.getElementById('previewMainPelunasanLabel').textContent = 'TAGIHAN PELUNASAN';
+        }
+
+        document.getElementById('previewMainPelunasanValue').textContent = formatIDR(sisaTagihan);
+
+        terbilangBox.className = 'p-3 rounded-xl border border-emerald-300 bg-emerald-50/80 text-xs';
+        terbilangTitle.className = 'text-[10px] uppercase tracking-wider font-extrabold text-emerald-800 mb-0.5';
+        terbilangTitle.textContent = dpNominal > 0
+          ? `TERBILANG SISA TAGIHAN (${sisaPctRounded}%):`
+          : 'TERBILANG TAGIHAN PELUNASAN:';
+        terbilangValue.textContent = `${angkaKeTerbilang(sisaTagihan)} Rupiah`;
+      } else {
+        pelunasanModeBlock.classList.add('hidden');
+        dpModeBlock.classList.remove('hidden');
+
+        document.getElementById('previewSisaPctLabel').textContent = sisaPctRounded;
+        document.getElementById('previewSisaSetelahDp').textContent = formatIDR(sisaTagihan);
+        document.getElementById('previewMainDpLabel').textContent = `TAGIHAN DP (${dpPctRounded}%)`;
+        document.getElementById('previewMainDpValue').textContent = formatIDR(dpNominal);
+
+        terbilangBox.className = 'p-3 rounded-xl border border-amber-300 bg-amber-50/80 text-xs';
+        terbilangTitle.className = 'text-[10px] uppercase tracking-wider font-extrabold text-amber-800 mb-0.5';
+        terbilangTitle.textContent = `TERBILANG TAGIHAN DP (${dpPctRounded}%):`;
+        terbilangValue.textContent = `${angkaKeTerbilang(dpNominal)} Rupiah`;
+      }
+
+      if (persist) saveState();
+    }
+
+    function syncAll(persist = true, rebuildItemsTable = false) {
+      if (!state.isLocked) {
+        state.companyName = document.getElementById('inputCompanyName').value;
+        state.invoicePrefix = sanitizePrefix(document.getElementById('inputCompanyInvoicePrefix').value);
+        state.companyAddress = document.getElementById('inputCompanyAddress').value;
+        state.companyPhone = document.getElementById('inputCompanyPhone').value;
+        state.companyWebsite = document.getElementById('inputCompanyWebsite').value;
+        state.companyEmail = document.getElementById('inputCompanyEmail').value;
+        state.companyInstagram = document.getElementById('inputCompanyInstagram').value;
+        state.companyYoutube = document.getElementById('inputCompanyYoutube').value;
+        state.companyTiktok = document.getElementById('inputCompanyTiktok').value;
+
+        state.bank1 = document.getElementById('inputBank1').value;
+        state.bank2 = document.getElementById('inputBank2').value;
+        state.bank3 = document.getElementById('inputBank3').value;
+        state.bankHolder = document.getElementById('inputBankHolder').value;
+
+        state.signatoryName = document.getElementById('inputSignatoryName').value;
+        state.signatoryRole = document.getElementById('inputSignatoryRole').value;
+        state.notes = document.getElementById('inputNotes').value;
+      }
+
+      state.invoiceDate = document.getElementById('inputInvoiceDate').value || getTodayISO();
+      state.dueDate = document.getElementById('inputDueDate').value;
+      if (editingHistoryIndex === null) {
+        state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, state.invoiceDate);
+        const invInput = document.getElementById('inputInvoiceNumber');
+        if (invInput) invInput.value = state.invoiceNumber;
+      } else {
+        state.invoiceNumber = document.getElementById('inputInvoiceNumber').value;
+      }
+
+      state.clientPhone = document.getElementById('inputClientPhone').value;
+      state.clientAddress = document.getElementById('inputClientAddress').value;
+      state.discount = Math.max(0, Number(document.getElementById('inputDiscount').value) || 0);
+
+      const sampleAuto = generateAutoInvoiceNumber(state.invoicePrefix, state.invoiceDate);
+      document.getElementById('headerSubtitleFormat').textContent = `Export PDF 1 Lembar Pas, JPEG & Share WA • Format: ${sampleAuto}`;
+      updateDuplicateHint();
+
+      const btnDP = document.getElementById('btnStatusDP');
+      const btnLunas = document.getElementById('btnStatusLunas');
+      const baseBtnClass = 'min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-extrabold border-2 transition';
+
+      if (state.paymentStatus === 'PELUNASAN') {
+        btnDP.className = `${baseBtnClass} border-slate-200 bg-white text-slate-500`;
+        btnLunas.className = `${baseBtnClass} border-emerald-500 bg-emerald-50 text-emerald-700`;
+      } else {
+        btnDP.className = `${baseBtnClass} border-amber-500 bg-amber-50 text-amber-700`;
+        btnLunas.className = `${baseBtnClass} border-slate-200 bg-white text-slate-500`;
+      }
+
+      const logoImg = document.getElementById('previewLogoImg');
+      const logoSvg = document.getElementById('previewDefaultLogoSvg');
+      if (state.logoDataUrl) {
+        logoImg.src = state.logoDataUrl;
+        logoImg.classList.remove('hidden');
+        logoSvg.classList.add('hidden');
+      } else if (state.useDefaultLogoPng !== false) {
+        const resolvedLogo = resolveDefaultLogoUrl();
+        if (logoImg.src !== resolvedLogo) {
+          logoImg.src = resolvedLogo;
+        }
+        logoImg.classList.remove('hidden');
+        logoSvg.classList.add('hidden');
+      } else {
+        logoImg.classList.add('hidden');
+        logoSvg.classList.remove('hidden');
+      }
+
+      const sigImg = document.getElementById('previewSignatureImg');
+      const activeSig = state.signatures.find(s => s.id === state.activeSignatureId) || state.signatures[0] || null;
+      if (activeSig && activeSig.dataUrl) {
+        sigImg.src = activeSig.dataUrl;
+        sigImg.classList.remove('hidden');
+      } else {
+        sigImg.src = '';
+        sigImg.classList.add('hidden');
+      }
+
+      document.getElementById('previewCompanyName').textContent = state.companyName || '';
+      document.getElementById('previewCompanyAddress').textContent = state.companyAddress || '';
+
+      const line1Parts = [];
+      if (state.companyPhone) line1Parts.push(`Phone: ${state.companyPhone}`);
+      if (state.companyWebsite) line1Parts.push(`Website: ${state.companyWebsite}`);
+      document.getElementById('previewCompanyLine1').textContent = line1Parts.join(' | ');
+      document.getElementById('previewCompanyLine2').textContent = state.companyEmail ? `Email: ${state.companyEmail}` : '';
+      document.getElementById('previewCompanyLine3').textContent = state.companyInstagram ? `Instagram: ${state.companyInstagram}` : '';
+      document.getElementById('previewCompanyLine4').textContent = state.companyYoutube ? `Youtube: ${state.companyYoutube}` : '';
+      document.getElementById('previewCompanyLine5').textContent = state.companyTiktok ? `Tiktok: ${state.companyTiktok}` : '';
+
+      document.getElementById('previewInvoiceNumber').textContent = state.invoiceNumber || '-';
+
+      const prevClientInput = document.getElementById('previewClientNameInput');
+      if (prevClientInput && document.activeElement !== prevClientInput && prevClientInput.value !== (state.clientName || '')) {
+        prevClientInput.value = state.clientName || '';
+      }
+
+      const prevInvDateInput = document.getElementById('previewInvoiceDateInput');
+      if (prevInvDateInput && document.activeElement !== prevInvDateInput && prevInvDateInput.value !== (state.invoiceDate || '')) {
+        prevInvDateInput.value = state.invoiceDate || '';
+      }
+
+      const prevDueDateInput = document.getElementById('previewDueDateInput');
+      if (prevDueDateInput && document.activeElement !== prevDueDateInput && prevDueDateInput.value !== (state.dueDate || '')) {
+        prevDueDateInput.value = state.dueDate || '';
+      }
+
+      document.getElementById('previewClientPhone').textContent = state.clientPhone || '';
+      document.getElementById('previewClientAddress').textContent = state.clientAddress || '';
+
+      const docTitleEl = document.getElementById('previewDocMainTitle');
+      if (docTitleEl) docTitleEl.textContent = 'INVOICE';
+
+      const stamp = document.getElementById('previewStatusStamp');
+      if (state.paymentStatus === 'PELUNASAN') {
+        stamp.textContent = 'PELUNASAN';
+        stamp.className = 'inline-block px-3.5 py-1 rounded-md text-xs font-extrabold tracking-wider uppercase border-2 border-emerald-500 bg-emerald-50 text-emerald-700';
+      } else {
+        stamp.textContent = 'DOWN PAYMENT';
+        stamp.className = 'inline-block px-3.5 py-1 rounded-md text-xs font-extrabold tracking-wider uppercase border-2 border-amber-500 bg-amber-50 text-amber-700';
+      }
+
+      renderPreviewItemsTable(rebuildItemsTable);
+      updateTotalsAndSummary(false);
+
+      document.getElementById('previewBank1').textContent = state.bank1 || '';
+      document.getElementById('previewBank2').textContent = state.bank2 || '';
+      document.getElementById('previewBank3').textContent = state.bank3 || '';
+      document.getElementById('previewBankHolder').textContent = state.bankHolder || '';
+
+      document.getElementById('previewNotes').textContent = state.notes || '';
+      document.getElementById('previewSignatoryName').textContent = state.signatoryName || '';
+      document.getElementById('previewSignatoryRole').textContent = state.signatoryRole || '';
+
+      if (persist) saveState();
+    }
+
+    function createNewInvoice() {
+      editingHistoryIndex = null;
+      editingDocId = null;
+      const today = getTodayISO();
+      state.paymentStatus = 'DOWN PAYMENT';
+      state.invoiceDate = today;
+      state.dueDate = getPlusDaysISO(7);
+      state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, today);
+      state.clientName = '';
+      state.clientPhone = '';
+      state.clientAddress = '';
+      state.items = [{ desc: '', qty: 1, price: 0 }];
+      state.dpMode = 'amount';
+      state.dpPercent = 0;
+      state.dpAmount = 0;
+      state.discount = 0;
+      fillForm();
+      renderItemsEditor();
+      syncAll(true, true);
+      updateSheetScale();
+    }
+
+    function resetToDefault() {
+      editingHistoryIndex = null;
+      editingDocId = null;
+      const keepLock = state.isLocked;
+      const keepSigs = state.signatures;
+      const keepActiveSig = state.activeSignatureId;
+      state = getDefaultState();
+      state.isLocked = keepLock;
+      state.signatures = keepSigs;
+      state.activeSignatureId = keepActiveSig;
+      fillForm();
+      applyLockState();
+      renderItemsEditor();
+      renderSignatureGallery();
+      syncAll(true, true);
+      preloadBundledAssets();
+      updateSheetScale();
+    }
+
+    function getHistory() {
+      return historyCache;
+    }
+
+    function updateHistoryBadge() {
+      document.getElementById('historyCountBadge').textContent = getHistory().length;
+    }
+
+    async function saveCurrentInvoice() {
+      syncAll(false, false);
+
+      if (!db || !firebase.auth().currentUser) {
+        alert('Belum login ke Firebase / firebaseConfig belum diisi. Riwayat tidak bisa disimpan.');
+        if (db) showLoginModal();
+        return;
+      }
+
+      const cleanNumber = String(state.invoiceNumber || '').trim();
+      if (!cleanNumber) {
+        alert('Nomor invoice tidak boleh kosong.');
+        return;
+      }
+
+      const dup = findDuplicateInHistory(state, editingHistoryIndex);
+      if (dup) {
+        alert(`DITOLAK! Data invoice kembar (penerima, item, harga, dan status/tanggal sama dengan ${dup.invoiceNumber}). Ubah data agar tidak duplikat.`);
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveTop');
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+
+      try {
+        const snapshot = JSON.parse(JSON.stringify(state));
+        snapshot.logoDataUrl = '';
+        snapshot.signatures = [];
+
+        const entry = {
+          savedAt: new Date().toISOString(),
+          invoiceNumber: cleanNumber,
+          clientName: state.clientName || 'Tanpa Nama',
+          paymentStatus: state.paymentStatus,
+          data: snapshot
+        };
+
+        const isEdit = editingHistoryIndex !== null && historyCache[editingHistoryIndex];
+
+        if (isEdit) {
+          if (snapshot.invoiceDate !== getTodayISO()) {
+            alert('Invoice hanya bisa di-edit pada hari yang sama saat tanggal terbit.');
+            return;
+          }
+          const docId = historyCache[editingHistoryIndex].docId;
+          await db.collection(FB_COLLECTION).doc(docId).set(entry);
+          editingHistoryIndex = null;
+          editingDocId = null;
+          createNewInvoice();
+          alert(`Invoice ${cleanNumber} berhasil diperbarui.`);
+        } else {
+          const ref = db.collection(FB_COLLECTION).doc(invDocId(cleanNumber));
+          const existing = await ref.get();
+          if (existing.exists) {
+            alert(`DITOLAK! Nomor invoice ${cleanNumber} sudah ada di Firebase. Klik "Auto Urut Hari Ini" untuk nomor berikutnya.`);
+            return;
+          }
+          await ref.set(entry);
+          createNewInvoice();
+          alert(`Invoice ${cleanNumber} (${entry.paymentStatus}) berhasil disimpan ke Firebase.`);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Gagal menyimpan ke Firebase: ' + (err && err.message ? err.message : err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = editingHistoryIndex !== null ? 'Update' : 'Simpan'; }
+      }
+    }
+
+    function canEditHistoryItem(h) {
+      const today = getTodayISO();
+      const invDate = String(h?.data?.invoiceDate || '').trim();
+      return invDate === today;
+    }
+
+    function openHistoryModal() {
+      const list = getHistory();
+      const box = document.getElementById('historyListContainer');
+      if (!list.length) {
+        box.innerHTML = '<p class="text-xs text-slate-500 py-8 text-center">Belum ada riwayat invoice tersimpan.</p>';
+      } else {
+        box.innerHTML = list.map((h, i) => {
+          const editableToday = canEditHistoryItem(h);
+          const invDateLabel = h.data?.invoiceDate ? formatDateIndo(h.data.invoiceDate) : '-';
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-mono font-bold text-slate-900 truncate">${escapeHtml(h.invoiceNumber)}</p>
+                <p class="text-xs text-slate-700 truncate">${escapeHtml(h.clientName)} • <span class="font-bold text-indigo-700">${escapeHtml(h.paymentStatus)}</span></p>
+                <p class="text-[10px] text-slate-400">Terbit: ${escapeHtml(invDateLabel)} • ${new Date(h.savedAt).toLocaleString('id-ID')}</p>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" onclick="loadHistoryItem(${i})" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Muat</button>
+                <button type="button" ${editableToday ? `onclick="editHistoryItem(${i})"` : 'disabled'} title="${editableToday ? 'Edit invoice hari ini' : 'Hanya bisa di-edit pada hari tanggal terbit yang sama'}" class="min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-bold ${editableToday ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">Edit</button>
+                <button type="button" onclick="deleteHistoryItem(${i})" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+
+    function loadHistoryItem(idx) {
+      const list = getHistory();
+      if (!list[idx]) return;
+      editingHistoryIndex = null;
+      editingDocId = null;
+      const keepLock = state.isLocked;
+      state = {
+        ...getDefaultState(), ...list[idx].data, isLocked: keepLock,
+        signatures: state.signatures, activeSignatureId: state.activeSignatureId,
+        logoDataUrl: state.logoDataUrl, useDefaultLogoPng: state.useDefaultLogoPng
+      };
+      fillForm();
+      applyLockState();
+      renderItemsEditor();
+      renderSignatureGallery();
+      syncAll(true, true);
+      preloadBundledAssets();
+      closeHistoryModal();
+      updateSheetScale();
+    }
+
+    function editHistoryItem(idx) {
+      const list = getHistory();
+      const item = list[idx];
+      if (!item) return;
+      if (!canEditHistoryItem(item)) {
+        alert('Invoice hanya bisa di-edit pada hari yang sama saat tanggal terbit.');
+        return;
+      }
+      editingHistoryIndex = idx;
+      editingDocId = item.docId;
+      const keepLock = state.isLocked;
+      state = {
+        ...getDefaultState(), ...item.data, isLocked: keepLock,
+        signatures: state.signatures, activeSignatureId: state.activeSignatureId,
+        logoDataUrl: state.logoDataUrl, useDefaultLogoPng: state.useDefaultLogoPng
+      };
+      fillForm();
+      applyLockState();
+      renderItemsEditor();
+      renderSignatureGallery();
+      syncAll(true, true);
+      preloadBundledAssets();
+      closeHistoryModal();
+      setMobileView('form');
+      updateSheetScale();
+    }
+
+    async function deleteHistoryItem(idx) {
+      const item = getHistory()[idx];
+      if (!item) return;
+      if (!confirm(`Hapus invoice ${item.invoiceNumber} dari Firebase? Tindakan ini tidak bisa dibatalkan.`)) return;
+      try {
+        await db.collection(FB_COLLECTION).doc(item.docId).delete();
+        if (editingDocId === item.docId) {
+          editingHistoryIndex = null;
+          editingDocId = null;
+        }
+      } catch (err) {
+        alert('Gagal menghapus: ' + (err && err.message ? err.message : err));
+      }
+    }
+
+    function buildCleanCaptureElement() {
+      syncAll(false, false);
+
+      const sourceArea = document.getElementById('invoiceCaptureArea');
+      const host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '-99999px';
+      host.style.top = '0';
+      host.style.width = '210mm';
+      host.style.height = '296mm';
+      host.style.background = '#ffffff';
+      host.style.zIndex = '-1';
+      host.style.pointerEvents = 'none';
+
+      const clone = sourceArea.cloneNode(true);
+      clone.id = 'invoiceCaptureAreaClone';
+      clone.style.transform = 'none';
+      clone.style.boxShadow = 'none';
+      clone.style.width = '210mm';
+      clone.style.height = '296mm';
+      clone.style.maxHeight = '296mm';
+      clone.style.margin = '0';
+
+      const sourceControls = sourceArea.querySelectorAll('input, textarea, select');
+      const cloneControls = clone.querySelectorAll('input, textarea, select');
+
+      cloneControls.forEach((ctrl, i) => {
+        const src = sourceControls[i];
+        if (!src) return;
+
+        if (ctrl.tagName === 'SELECT') {
+          const span = document.createElement('span');
+          span.className = ctrl.className;
+          span.textContent = src.options[src.selectedIndex]?.text || src.value || '';
+          ctrl.replaceWith(span);
+          return;
+        }
+
+        const isDate = src.type === 'date';
+        const rawVal = src.value ?? '';
+        const displayVal = isDate ? formatDateShortSlash(rawVal) : rawVal;
+
+        const div = document.createElement(ctrl.tagName === 'TEXTAREA' ? 'div' : 'span');
+        div.className = ctrl.className;
+        div.style.display = ctrl.tagName === 'TEXTAREA' ? 'block' : 'inline-block';
+        div.style.border = 'none';
+        div.style.background = 'transparent';
+        div.style.padding = '0';
+        div.style.minHeight = '0';
+        div.style.whiteSpace = ctrl.tagName === 'TEXTAREA' ? 'pre-line' : 'nowrap';
+
+        const finalVal = (src.id === 'previewClientNameInput')
+          ? String(displayVal).toUpperCase()
+          : displayVal;
+        if (!finalVal && src.placeholder) {
+          div.textContent = src.placeholder;
+          div.style.color = '#94a3b8';
+        } else {
+          div.textContent = finalVal;
+        }
+
+        ctrl.replaceWith(div);
+      });
+
+      host.appendChild(clone);
+      document.body.appendChild(host);
+
+      return {
+        target: clone,
+        cleanup: () => host.remove()
+      };
+    }
+
+    async function renderInvoiceCanvas() {
+      const { target, cleanup } = buildCleanCaptureElement();
+      try {
+        return await html2canvas(target, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#ffffff',
+          scrollX: 0,
+          scrollY: 0
+        });
+      } finally {
+        cleanup();
+      }
+    }
+
+    async function exportJPEG() {
+      const canvas = await renderInvoiceCanvas();
+      const link = document.createElement('a');
+      const safeName = (state.invoiceNumber || 'invoice').replace(/[\\/:*?"<>|]/g, '-');
+      link.download = `${safeName}-${state.paymentStatus.replace(/\s+/g, '_')}.jpg`;
+      link.href = canvas.toDataURL('image/jpeg', 0.94);
+      link.click();
+    }
+
+    async function exportPDF() {
+      const canvas = await renderInvoiceCanvas();
+      const imgData = canvas.toDataURL('image/jpeg', 0.97);
+      const { jsPDF } = window.jspdf;
+
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+        compress: true
+      });
+
+      const pageW = 210;
+      const pageH = 297;
+      const scale = Math.min(pageW / canvas.width, pageH / canvas.height);
+      const renderW = canvas.width * scale;
+      const renderH = canvas.height * scale;
+      const offsetX = (pageW - renderW) / 2;
+      const offsetY = Math.max(0, (pageH - renderH) / 2);
+
+      pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderW, renderH, undefined, 'SLOW');
+
+      const safeName = (state.invoiceNumber || 'invoice').replace(/[\\/:*?"<>|]/g, '-');
+      pdf.save(`${safeName}-${state.paymentStatus.replace(/\s+/g, '_')}.pdf`);
+    }
+
+    function printCleanInvoice() {
+      syncAll(false, false);
+      window.print();
+    }
+
+    function normalizePhoneForWA(rawPhone) {
+      const digits = String(rawPhone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) return '62' + digits.slice(1);
+      if (digits.startsWith('8')) return '62' + digits;
+      return digits;
+    }
+
+    function buildWhatsAppMessageText() {
+      syncAll(false, false);
+
+      let subtotal = 0;
+      const itemLines = state.items.map((it, idx) => {
+        const desc = String(it.desc || '').trim() || `Item #${idx + 1}`;
+        const qty = Math.max(0, Number(it.qty) || 0);
+        const price = Math.max(0, Number(it.price) || 0);
+        const sub = qty * price;
+        subtotal += sub;
+        return `${idx + 1}. ${desc} (${qty} x ${formatIDR(price)}) = ${formatIDR(sub)}`;
+      });
+
+      const discount = Math.max(0, Number(state.discount) || 0);
+      const grandTotal = Math.max(0, subtotal - discount);
+      const dpNominal = Math.min(grandTotal, Math.max(0, Number(state.dpAmount) || 0));
+      const sisaTagihan = Math.max(0, grandTotal - dpNominal);
+      const tagihanAktif = state.paymentStatus === 'PELUNASAN' ? sisaTagihan : dpNominal;
+
+      const banks = [state.bank1, state.bank2, state.bank3]
+        .map(b => String(b || '').trim())
+        .filter(Boolean);
+
+      const lines = [
+        `*INVOICE — ${state.companyName || 'SENSASI PRODUCTIONS'}*`,
+        `No. Dokumen: *${state.invoiceNumber}*`,
+        `Status: *${state.paymentStatus}*`,
+        `Tanggal: ${formatDateIndo(state.invoiceDate)}`,
+        `Kepada: *${state.clientName || 'Pelanggan'}*`,
+        ``,
+        `*Rincian Pesanan:*`,
+        ...itemLines,
+        ``,
+        `Total Tagihan: *${formatIDR(grandTotal)}*`
+      ];
+
+      if (discount > 0) {
+        lines.push(`Diskon: -${formatIDR(discount)}`);
+      }
+
+      if (state.paymentStatus === 'PELUNASAN') {
+        if (dpNominal > 0) lines.push(`DP Dibayar: -${formatIDR(dpNominal)}`);
+        lines.push(`Tagihan Pelunasan: *${formatIDR(sisaTagihan)}*`);
+      } else {
+        lines.push(`Tagihan DP: *${formatIDR(dpNominal)}*`);
+        lines.push(`Sisa Setelah DP: ${formatIDR(sisaTagihan)}`);
+      }
+
+      lines.push(`Terbilang: _${angkaKeTerbilang(tagihanAktif)} Rupiah_`);
+
+      if (banks.length) {
+        lines.push(``);
+        lines.push(`*Informasi Pembayaran:*`);
+        banks.forEach(b => lines.push(b));
+        if (state.bankHolder) lines.push(state.bankHolder);
+      }
+
+      lines.push(``);
+      lines.push(`Terima kasih 🙏`);
+
+      return lines.join('\n');
+    }
+
+    async function shareWhatsApp() {
+      const message = buildWhatsAppMessageText();
+      const waPhone = normalizePhoneForWA(state.clientPhone);
+      const safeName = (state.invoiceNumber || 'invoice').replace(/[\\/:*?"<>|]/g, '-');
+      const fileName = `${safeName}-${state.paymentStatus.replace(/\s+/g, '_')}.jpg`;
+
+      try {
+        if (navigator.share && navigator.canShare) {
+          const canvas = await renderInvoiceCanvas();
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94));
+          if (blob) {
+            const file = new File([blob], fileName, { type: 'image/jpeg' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: `Invoice ${state.invoiceNumber}`,
+                text: message,
+                files: [file]
+              });
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      await exportJPEG();
+      const encodedText = encodeURIComponent(message);
+      const waUrl = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { loadApp(); initFirebaseAuth(); });
+    window.addEventListener('resize', () => {
+      setMobileView(mobileViewMode);
+      updateSheetScale();
+    });
+  </script>
+</body>
+</html>

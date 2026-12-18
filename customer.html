@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Data Konsumen &amp; Riwayat Order — Portal Operasional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="./sensasipro-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #eef2f6;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, select, input { touch-action: manipulation; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#0f172a] text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" class="w-10 h-10 rounded-xl bg-fuchsia-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0 hover:bg-fuchsia-500 transition">
+          CRM
+        </a>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white truncate">
+            Data Konsumen
+          </h1>
+          <p class="text-[11px] text-slate-400 truncate">
+            Database Pelanggan, Kategori Produk &amp; Tracking Riwayat Order
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700 inline-flex items-center">
+          ← Portal
+        </a>
+        <a href="invoice_generator.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold inline-flex items-center">
+          + Buat Invoice
+        </a>
+        <button id="btnAuth" type="button" onclick="handleAuthClick()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold">
+          Login Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+
+    <!-- Statistik Ringkas -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Total Konsumen</p>
+        <p id="statTotalCust" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Repeat Order (≥ 2x)</p>
+        <p id="statRepeatCust" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Total Invoice Terlacak</p>
+        <p id="statTotalOrders" class="text-2xl font-extrabold text-indigo-700 mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Akumulasi Belanja</p>
+        <p id="statTotalValue" class="text-lg sm:text-xl font-extrabold text-amber-800 mt-1.5 truncate">Rp 0,-</p>
+      </div>
+    </section>
+
+    <!-- Toolbar Aksi & Filter -->
+    <section class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3 shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-col sm:flex-row gap-2 flex-1">
+          <input
+            id="searchInput"
+            type="text"
+            oninput="renderTable()"
+            placeholder="Cari nama, WA, IG, alamat, kategori, atau item yang pernah diorder..."
+            class="flex-1 min-h-[42px] px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <select
+            id="filterCategory"
+            onchange="renderTable()"
+            class="min-h-[42px] px-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900"
+          >
+            <option value="ALL">Semua Kategori</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openCategoryModal()" class="min-h-[42px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold transition">
+            🏷️ Kelola Kategori (<span id="catCountBadge">0</span>)
+          </button>
+          <button type="button" onclick="syncFromInvoices()" class="min-h-[42px] px-3.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-800 text-xs font-bold transition">
+            ↻ Tarik dari Invoice
+          </button>
+          <button type="button" onclick="exportCSV()" class="min-h-[42px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+            Export CSV
+          </button>
+          <button type="button" onclick="openFormModal()" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold transition">
+            + Tambah Konsumen
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabel Data Konsumen -->
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full min-w-[920px] text-left border-collapse text-xs">
+          <thead class="bg-[#0f172a] text-white uppercase text-[10px] tracking-wider">
+            <tr>
+              <th class="py-3 px-3 text-center w-12">No</th>
+              <th class="py-3 px-3">Nama Konsumen</th>
+              <th class="py-3 px-3">WhatsApp</th>
+              <th class="py-3 px-3">Instagram</th>
+              <th class="py-3 px-3">Alamat</th>
+              <th class="py-3 px-3">Kategori</th>
+              <th class="py-3 px-3 text-center">Jml Order</th>
+              <th class="py-3 px-3">Pernah Order Apa Saja</th>
+              <th class="py-3 px-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody" class="divide-y divide-slate-200 bg-white">
+            <tr>
+              <td colspan="9" class="py-10 text-center text-slate-500">Memuat data konsumen...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Tambah / Edit Konsumen -->
+  <div id="formModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 id="formModalTitle" class="text-sm font-extrabold text-slate-900">Tambah Data Konsumen</h3>
+        <button type="button" onclick="closeFormModal()" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveCustomer(event)" class="space-y-3 mt-3">
+        <input id="custId" type="hidden" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Konsumen / Instansi *</label>
+          <input id="custName" type="text" required placeholder="Contoh: DAFFA" class="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs font-bold uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp</label>
+            <input id="custWa" type="text" placeholder="08xxxxxxxxxx" class="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Instagram</label>
+            <input id="custIg" type="text" placeholder="@username" class="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="text-xs font-semibold text-slate-700">Kategori Produk</label>
+            <button type="button" onclick="closeFormModal(); openCategoryModal();" class="text-[11px] font-bold text-indigo-600 hover:underline">+ Tambah Kategori Baru</button>
+          </div>
+          <select id="custCategory" class="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+          <textarea id="custAddress" rows="2" placeholder="Alamat pelanggan..." class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeFormModal()" class="min-h-[40px] px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Batal</button>
+          <button id="btnSaveCust" type="submit" class="min-h-[40px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">Simpan Konsumen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Kelola Master Kategori Produk -->
+  <div id="categoryModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Tabel Master Kategori Produk</h3>
+          <p class="text-[11px] text-slate-500">Kategori yang disimpan di sini akan selalu tersedia saat tambah/edit konsumen.</p>
+        </div>
+        <button type="button" onclick="closeCategoryModal()" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 text-xl font-bold">&times;</button>
+      </div>
+
+      <form onsubmit="addCategory(event)" class="flex gap-2 mt-3">
+        <input
+          id="newCategoryName"
+          type="text"
+          required
+          placeholder="Contoh: Seragam, Frame Photostrip, Kaos, Batik..."
+          class="flex-1 min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <button type="submit" class="min-h-[42px] px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shrink-0">
+          Simpan
+        </button>
+      </form>
+
+      <div class="overflow-y-auto border border-slate-200 rounded-xl mt-3 flex-1">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="py-2 px-3 w-12 text-center">No</th>
+              <th class="py-2 px-3">Nama Kategori</th>
+              <th class="py-2 px-3 text-right w-20">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="categoryTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <div class="flex justify-end pt-3 border-t border-slate-100 mt-3">
+        <button type="button" onclick="closeCategoryModal()" class="min-h-[40px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail Riwayat Order Konsumen -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-start justify-between pb-3 border-b border-slate-100 gap-2">
+        <div>
+          <p class="text-[10px] font-bold uppercase text-indigo-600">Riwayat Order Konsumen</p>
+          <h3 id="histCustName" class="text-base font-extrabold text-slate-900">-</h3>
+          <p id="histCustMeta" class="text-xs text-slate-500 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 text-xl font-bold">&times;</button>
+      </div>
+      <div id="histOrderList" class="overflow-y-auto space-y-2.5 my-3 flex-1 pr-1"></div>
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeHistoryModal()" class="min-h-[40px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Login Firebase -->
+  <div id="loginModal" class="fixed inset-0 z-[60] hidden bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-extrabold text-slate-900">Login Admin (Firebase)</h3>
+        <button type="button" onclick="document.getElementById('loginModal').classList.add('hidden')" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 text-xl font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-3">Login diperlukan untuk membaca riwayat invoice dan menyimpan data konsumen.</p>
+      <form onsubmit="submitLogin(event)" class="space-y-3">
+        <input id="loginEmail" type="email" required placeholder="Email" class="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs text-slate-900" />
+        <input id="loginPassword" type="password" required placeholder="Password" class="w-full min-h-[42px] px-3 rounded-xl bg-white border border-slate-300 text-xs text-slate-900" />
+        <p id="loginErr" class="text-xs text-rose-600 font-semibold hidden"></p>
+        <button type="submit" class="w-full min-h-[42px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="text-center py-4 text-[11px] text-slate-500 border-t border-slate-200 bg-white/60">
+    Portal Operasional — Modul Data Konsumen
+  </footer>
+
+  <script>
+    const cfg = window.SENSASIPRO_DB;
+    if (!cfg) { alert('sensasipro-config.js gagal dimuat. Pastikan file ada satu folder dengan halaman ini.'); throw new Error('SENSASIPRO_DB tidak ditemukan'); }
+    const firebaseConfig = cfg.firebaseConfig;
+
+    const CUSTOMERS_COL = cfg.collections.customers;
+    const CATEGORIES_COL = cfg.collections.categories;
+    const INVOICES_COL = cfg.collections.invoices;
+
+    const DEFAULT_CATEGORIES = [
+      'Seragam',
+      'Frame Photostrip',
+      'Kaos',
+      'Batik',
+      'Jersey',
+      'PDL',
+      'Jaket',
+      'Topi',
+      'Mug / Tumbler',
+      'Photobooth / SPS'
+    ];
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let isLoggedIn = false;
+    let customersCache = [];
+    let categoriesCache = [];
+    let invoicesCache = [];
+    let unsubCust = null;
+    let unsubCat = null;
+    let unsubInv = null;
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const normPhone = p => String(p || '').replace(/\D/g, '').replace(/^62/, '0');
+    const waLink = p => {
+      const d = String(p || '').replace(/\D/g, '');
+      if (!d) return '';
+      return 'https://wa.me/' + (d.startsWith('0') ? '62' + d.slice(1) : (d.startsWith('8') ? '62' + d : d));
+    };
+    const igLink = ig => {
+      const clean = String(ig || '').trim().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/+$/, '');
+      return clean ? `https://instagram.com/${clean}` : '';
+    };
+    const fmtIDR = n => 'Rp ' + (Math.round(Number(n)) || 0).toLocaleString('id-ID') + ',-';
+    const makeKey = name => String(name || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+
+    function getAllCategoryNames() {
+      const set = new Set();
+      categoriesCache.forEach(c => { if (c.name) set.add(c.name.trim()); });
+      customersCache.forEach(c => { if (c.category) set.add(String(c.category).trim()); });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+    }
+
+    function syncCategorySelects(selectedCustCat = '') {
+      const names = getAllCategoryNames();
+      document.getElementById('catCountBadge').textContent = categoriesCache.length;
+
+      const filterEl = document.getElementById('filterCategory');
+      const prevFilter = filterEl.value || 'ALL';
+      filterEl.innerHTML = '<option value="ALL">Semua Kategori</option>' +
+        names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      filterEl.value = Array.from(filterEl.options).some(o => o.value === prevFilter) ? prevFilter : 'ALL';
+
+      const formEl = document.getElementById('custCategory');
+      const target = selectedCustCat || formEl.value || names[0] || 'Kaos';
+      const options = names.length ? names : DEFAULT_CATEGORIES;
+      formEl.innerHTML = options.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+      if (target && !options.includes(target)) {
+        const opt = document.createElement('option');
+        opt.value = target;
+        opt.textContent = target;
+        formEl.appendChild(opt);
+      }
+      formEl.value = target;
+    }
+
+    function renderCategoryTable() {
+      const tbody = document.getElementById('categoryTableBody');
+      if (!categoriesCache.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada kategori tersimpan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = categoriesCache.map((c, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 text-center text-slate-500 font-mono">${idx + 1}</td>
+          <td class="py-2 px-3 font-bold text-slate-900">${esc(c.name)}</td>
+          <td class="py-2 px-3 text-right">
+            <button type="button" onclick="deleteCategory('${esc(c.docId)}')" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function seedDefaultCategoriesIfEmpty() {
+      const snap = await db.collection(CATEGORIES_COL).limit(1).get();
+      if (!snap.empty) return;
+      const batch = db.batch();
+      DEFAULT_CATEGORIES.forEach(name => {
+        const ref = db.collection(CATEGORIES_COL).doc(makeKey(name));
+        batch.set(ref, { name, createdAt: new Date().toISOString() }, { merge: true });
+      });
+      await batch.commit();
+    }
+
+    function openCategoryModal() {
+      if (!isLoggedIn) return document.getElementById('loginModal').classList.remove('hidden');
+      document.getElementById('newCategoryName').value = '';
+      renderCategoryTable();
+      document.getElementById('categoryModal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.add('hidden');
+    }
+
+    async function addCategory(e) {
+      e.preventDefault();
+      if (!isLoggedIn) return;
+      const input = document.getElementById('newCategoryName');
+      const name = input.value.trim();
+      if (!name) return;
+      await db.collection(CATEGORIES_COL).doc(makeKey(name)).set({
+        name,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+      input.value = '';
+    }
+
+    async function deleteCategory(docId) {
+      if (!isLoggedIn) return;
+      if (!confirm('Hapus kategori ini dari tabel master?')) return;
+      await db.collection(CATEGORIES_COL).doc(docId).delete();
+    }
+
+    function guessCategoryFromItems(orders) {
+      const text = orders.flatMap(o => (o.data?.items || []).map(i => i.desc || '')).join(' ').toLowerCase();
+      if (/photostrip|frame|polaroid/.test(text)) return 'Frame Photostrip';
+      if (/seragam|sekolah|kantor/.test(text)) return 'Seragam';
+      if (/batik/.test(text)) return 'Batik';
+      if (/jersey/.test(text)) return 'Jersey';
+      if (/pdl/.test(text)) return 'PDL';
+      if (/jaket|hoodie/.test(text)) return 'Jaket';
+      if (/topi/.test(text)) return 'Topi';
+      if (/mug|tumbler/.test(text)) return 'Mug / Tumbler';
+      if (/kaos|t-shirt|tee/.test(text)) return 'Kaos';
+      return categoriesCache[0]?.name || 'Kaos';
+    }
+
+    function calcInvoiceTotal(inv) {
+      const d = inv.data || {};
+      const items = Array.isArray(d.items) ? d.items : [];
+      const sub = items.reduce((a, it) => a + (Math.max(0, Number(it.qty) || 0) * Math.max(0, Number(it.price) || 0)), 0);
+      return Math.max(0, sub - (Math.max(0, Number(d.discount) || 0)));
+    }
+
+    function getOrdersForCustomer(cust) {
+      const targetName = String(cust.name || '').trim().toUpperCase();
+      const targetPhone = normPhone(cust.wa);
+      return invoicesCache.filter(inv => {
+        const invName = String(inv.clientName || inv.data?.clientName || '').trim().toUpperCase();
+        const invPhone = normPhone(inv.data?.clientPhone || '');
+        if (targetName && invName === targetName) return true;
+        if (targetPhone && targetPhone.length >= 8 && invPhone === targetPhone) return true;
+        return false;
+      });
+    }
+
+    function getUniqueItemsFromOrders(orders) {
+      const set = new Set();
+      orders.forEach(o => {
+        const items = Array.isArray(o.data?.items) ? o.data.items : [];
+        items.forEach(it => {
+          const desc = String(it.desc || '').trim();
+          if (desc) set.add(desc);
+        });
+      });
+      return Array.from(set);
+    }
+
+    function renderTable() {
+      syncCategorySelects();
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('filterCategory').value;
+
+      let totalOrdersAll = 0;
+      let totalRepeat = 0;
+      let totalValueAll = 0;
+
+      const enriched = customersCache.map(c => {
+        const orders = getOrdersForCustomer(c);
+        const orderCount = orders.length;
+        const itemNames = getUniqueItemsFromOrders(orders);
+        const totalSpend = orders.reduce((acc, o) => acc + calcInvoiceTotal(o), 0);
+        if (orderCount >= 2) totalRepeat++;
+        totalOrdersAll += orderCount;
+        totalValueAll += totalSpend;
+        return { ...c, orders, orderCount, itemNames, totalSpend };
+      });
+
+      document.getElementById('statTotalCust').textContent = customersCache.length;
+      document.getElementById('statRepeatCust').textContent = totalRepeat;
+      document.getElementById('statTotalOrders').textContent = totalOrdersAll;
+      document.getElementById('statTotalValue').textContent = fmtIDR(totalValueAll);
+
+      const filtered = enriched.filter(c => {
+        if (cat !== 'ALL' && (c.category || '') !== cat) return false;
+        if (!q) return true;
+        const hay = `${c.name} ${c.wa} ${c.ig} ${c.address} ${c.category} ${c.itemNames.join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const tbody = document.getElementById('customerTableBody');
+      if (!isLoggedIn) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-slate-500">Silakan klik <strong>Login Admin</strong> di kanan atas untuk memuat data konsumen &amp; riwayat order.</td></tr>';
+        return;
+      }
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-slate-500">Belum ada data konsumen. Klik <strong>+ Tambah Konsumen</strong> atau <strong>↻ Tarik dari Invoice</strong>.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((c, idx) => {
+        const waUrl = waLink(c.wa);
+        const igUrl = igLink(c.ig);
+        const itemsPreview = c.itemNames.length
+          ? c.itemNames.slice(0, 3).map(x => `<span class="inline-block px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] text-slate-700 mr-1 mb-1">${esc(x)}</span>`).join('') + (c.itemNames.length > 3 ? `<span class="text-[10px] text-slate-500">+${c.itemNames.length - 3} lainnya</span>` : '')
+          : '<span class="text-slate-400 italic text-[11px]">Belum ada transaksi</span>';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 text-center text-slate-500 font-mono">${idx + 1}</td>
+            <td class="py-3 px-3">
+              <p class="font-bold text-slate-900 uppercase">${esc(c.name)}</p>
+              ${c.totalSpend > 0 ? `<p class="text-[10px] text-emerald-700 font-semibold mt-0.5">${fmtIDR(c.totalSpend)}</p>` : ''}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              ${c.wa ? `<a href="${waUrl}" target="_blank" rel="noopener" class="text-emerald-700 hover:underline font-mono font-semibold">${esc(c.wa)}</a>` : '<span class="text-slate-400">-</span>'}
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              ${c.ig ? `<a href="${igUrl}" target="_blank" rel="noopener" class="text-pink-700 hover:underline font-medium">${esc(c.ig.startsWith('@') ? c.ig : '@' + c.ig)}</a>` : '<span class="text-slate-400">-</span>'}
+            </td>
+            <td class="py-3 px-3 max-w-[180px] text-slate-600 truncate" title="${esc(c.address)}">${esc(c.address || '-')}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">${esc(c.category || '-')}</span>
+            </td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg font-extrabold text-xs ${c.orderCount >= 2 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (c.orderCount === 1 ? 'bg-cyan-50 text-cyan-800 border border-cyan-200' : 'bg-slate-100 text-slate-500')}">
+                ${c.orderCount}x
+              </span>
+            </td>
+            <td class="py-3 px-3 max-w-[240px]">${itemsPreview}</td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="openHistoryModal('${esc(c.docId)}')" class="px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 text-[11px] font-bold">Detail</button>
+              <button type="button" onclick="editCustomer('${esc(c.docId)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">Edit</button>
+              <button type="button" onclick="deleteCustomer('${esc(c.docId)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openFormModal() {
+      if (!isLoggedIn) return document.getElementById('loginModal').classList.remove('hidden');
+      document.getElementById('formModalTitle').textContent = 'Tambah Data Konsumen';
+      document.getElementById('custId').value = '';
+      document.getElementById('custName').value = '';
+      document.getElementById('custWa').value = '';
+      document.getElementById('custIg').value = '';
+      syncCategorySelects(categoriesCache[0]?.name || 'Kaos');
+      document.getElementById('custAddress').value = '';
+      document.getElementById('formModal').classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      document.getElementById('formModal').classList.add('hidden');
+    }
+
+    function editCustomer(docId) {
+      const c = customersCache.find(x => x.docId === docId);
+      if (!c) return;
+      document.getElementById('formModalTitle').textContent = 'Edit Data Konsumen';
+      document.getElementById('custId').value = c.docId;
+      document.getElementById('custName').value = c.name || '';
+      document.getElementById('custWa').value = c.wa || '';
+      document.getElementById('custIg').value = c.ig || '';
+      syncCategorySelects(c.category || 'Kaos');
+      document.getElementById('custAddress').value = c.address || '';
+      document.getElementById('formModal').classList.remove('hidden');
+    }
+
+    async function saveCustomer(e) {
+      e.preventDefault();
+      if (!isLoggedIn) return;
+      const id = document.getElementById('custId').value.trim();
+      const name = document.getElementById('custName').value.trim().toUpperCase();
+      const category = document.getElementById('custCategory').value.trim() || 'Kaos';
+      if (!name) return;
+
+      const payload = {
+        name,
+        wa: document.getElementById('custWa').value.trim(),
+        ig: document.getElementById('custIg').value.trim(),
+        category,
+        address: document.getElementById('custAddress').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+
+      const docId = id || makeKey(name);
+      if (!id) payload.createdAt = new Date().toISOString();
+
+      await db.collection(CUSTOMERS_COL).doc(docId).set(payload, { merge: true });
+      await db.collection(CATEGORIES_COL).doc(makeKey(category)).set({ name: category, updatedAt: new Date().toISOString() }, { merge: true });
+      closeFormModal();
+    }
+
+    async function deleteCustomer(docId) {
+      if (!isLoggedIn) return;
+      if (!confirm('Hapus data konsumen ini? (Riwayat invoice tidak akan terhapus)')) return;
+      await db.collection(CUSTOMERS_COL).doc(docId).delete();
+    }
+
+    async function syncFromInvoices() {
+      if (!isLoggedIn) return document.getElementById('loginModal').classList.remove('hidden');
+      if (!invoicesCache.length) return alert('Belum ada data di riwayat invoice.');
+
+      let added = 0;
+      const batch = db.batch();
+      const existingNames = new Set(customersCache.map(c => String(c.name || '').trim().toUpperCase()));
+
+      invoicesCache.forEach(inv => {
+        const name = String(inv.clientName || inv.data?.clientName || '').trim().toUpperCase();
+        if (!name || name === 'TANPA NAMA' || existingNames.has(name)) return;
+        existingNames.add(name);
+        const docId = makeKey(name);
+        const orders = invoicesCache.filter(x => String(x.clientName || x.data?.clientName || '').trim().toUpperCase() === name);
+        const ref = db.collection(CUSTOMERS_COL).doc(docId);
+        batch.set(ref, {
+          name,
+          wa: String(inv.data?.clientPhone || '').trim(),
+          ig: '',
+          address: String(inv.data?.clientAddress || '').trim(),
+          category: guessCategoryFromItems(orders),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        added++;
+      });
+
+      if (added > 0) {
+        await batch.commit();
+        alert(`Berhasil menarik ${added} konsumen baru dari riwayat invoice!`);
+      } else {
+        alert('Semua konsumen dari riwayat invoice sudah ada di database.');
+      }
+    }
+
+    function openHistoryModal(docId) {
+      const c = customersCache.find(x => x.docId === docId);
+      if (!c) return;
+      const orders = getOrdersForCustomer(c);
+      const totalSpend = orders.reduce((acc, o) => acc + calcInvoiceTotal(o), 0);
+
+      document.getElementById('histCustName').textContent = c.name;
+      document.getElementById('histCustMeta').textContent = `${orders.length}x Order • Total Belanja: ${fmtIDR(totalSpend)} • Kategori: ${c.category || '-'}`;
+
+      const listEl = document.getElementById('histOrderList');
+      if (!orders.length) {
+        listEl.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Belum ada riwayat invoice yang cocok dengan nama/WA konsumen ini.</p>';
+      } else {
+        listEl.innerHTML = orders.map(o => {
+          const items = Array.isArray(o.data?.items) ? o.data.items : [];
+          const itemsHtml = items.map(it => `<li class="text-slate-700">• ${esc(it.desc || 'Item')} <span class="text-slate-500">(${it.qty || 1}x ${fmtIDR(it.price || 0)})</span></li>`).join('');
+          const invDate = o.data?.invoiceDate || '-';
+          const total = calcInvoiceTotal(o);
+          const st = String(o.paymentStatus || o.data?.paymentStatus || '').toUpperCase();
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-mono font-bold text-indigo-700 text-xs">${esc(o.invoiceNumber)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${st === 'PELUNASAN' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(st)}</span>
+              </div>
+              <p class="text-[11px] text-slate-600">Tanggal: ${esc(invDate)} • Total: <strong class="text-slate-900">${fmtIDR(total)}</strong></p>
+              <ul class="text-[11px] space-y-0.5 pt-1 border-t border-slate-200">${itemsHtml}</ul>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+
+    function exportCSV() {
+      const header = ['No', 'Nama', 'WA', 'IG', 'Alamat', 'Kategori', 'Jumlah Order', 'Total Belanja', 'Pernah Order Apa Saja'];
+      const lines = [header.join(';')];
+      customersCache.forEach((c, idx) => {
+        const orders = getOrdersForCustomer(c);
+        const items = getUniqueItemsFromOrders(orders).join(', ');
+        const spend = orders.reduce((acc, o) => acc + calcInvoiceTotal(o), 0);
+        lines.push([
+          idx + 1, c.name || '', c.wa || '', c.ig || '', c.address || '', c.category || '', orders.length, spend, items
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `data-konsumen-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function handleAuthClick() {
+      if (isLoggedIn) firebase.auth().signOut();
+      else document.getElementById('loginModal').classList.remove('hidden');
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const err = document.getElementById('loginErr');
+      err.classList.add('hidden');
+      try {
+        await firebase.auth().signInWithEmailAndPassword(
+          document.getElementById('loginEmail').value.trim(),
+          document.getElementById('loginPassword').value
+        );
+        document.getElementById('loginModal').classList.add('hidden');
+      } catch (ex) {
+        err.textContent = 'Login gagal: ' + (ex.message || ex.code);
+        err.classList.remove('hidden');
+      }
+    }
+
+    firebase.auth().onAuthStateChanged(async user => {
+      isLoggedIn = Boolean(user);
+      document.getElementById('btnAuth').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
+      if (isLoggedIn) {
+        await seedDefaultCategoriesIfEmpty();
+        if (!unsubCat) {
+          unsubCat = db.collection(CATEGORIES_COL).orderBy('name', 'asc').onSnapshot(snap => {
+            categoriesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+            syncCategorySelects();
+            renderCategoryTable();
+            renderTable();
+          });
+        }
+        if (!unsubCust) {
+          unsubCust = db.collection(CUSTOMERS_COL).orderBy('name', 'asc').onSnapshot(snap => {
+            customersCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+            renderTable();
+          });
+        }
+        if (!unsubInv) {
+          unsubInv = db.collection(INVOICES_COL).orderBy('savedAt', 'desc').limit(1000).onSnapshot(snap => {
+            invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+            renderTable();
+          });
+        }
+      } else {
+        if (unsubCat) { unsubCat(); unsubCat = null; }
+        if (unsubCust) { unsubCust(); unsubCust = null; }
+        if (unsubInv) { unsubInv(); unsubInv = null; }
+        categoriesCache = [];
+        customersCache = [];
+        invoicesCache = [];
+        syncCategorySelects();
+        renderTable();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1222" />
+  <title>Portal Operasional — SENSASIPRO.COM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./sensasipro-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#94a3b8 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-card {
+      animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .module-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .module-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0b1222 0%, #16294a 55%, #991b1b 100%);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.24s ease;
+    }
+    .module-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 36px -20px rgba(11, 18, 34, 0.42);
+    }
+    .module-card:hover::before {
+      transform: scaleX(1);
+    }
+    .module-card:hover .arrow-move {
+      transform: translateX(4px);
+    }
+    .arrow-move {
+      transition: transform 0.18s ease;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .live-dot {
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="logo.png"
+          alt="Sensasi Productions"
+          onerror="this.classList.add('hidden'); document.getElementById('logoFallback').classList.remove('hidden');"
+          class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm"
+        />
+        <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-[#991b1b] text-white font-extrabold text-sm flex items-center justify-center shrink-0">SP</span>
+        <div class="min-w-0">
+          <h1 id="brandTitle" class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white truncate">
+            SENSASIPRO.COM
+          </h1>
+          <p class="text-[11px] text-slate-400 truncate">
+            Pusat Invoice, Tracking Order, Resi &amp; Data Customer
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <a href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700 inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          Cek Resi
+        </a>
+        <a href="invoice_generator.html" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-extrabold inline-flex items-center gap-1.5 shadow-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Buat Invoice
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 space-y-6">
+    <!-- Hero Dinamis -->
+    <section class="anim-card rounded-2xl bg-gradient-to-br from-[#0b1222] via-[#16294a] to-[#0f172a] text-white border border-slate-700 p-5 sm:p-6 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-extrabold uppercase tracking-wider text-slate-200">
+            <span class="w-2 h-2 rounded-full bg-[#ef4444] live-dot"></span>
+            Workspace Aktif · <span id="dbNamespaceLabel">db_sensasipro</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Portal Operasional Produksi
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+            Akses cepat generator invoice A4, panel admin progres produksi, tracking pelanggan, label resi 4-in-1 A4, dan CRM customer.
+          </p>
+        </div>
+
+        <!-- Pencarian Cepat Invoice -->
+        <form onsubmit="goTracking(event)" class="flex flex-col sm:flex-row gap-2 w-full md:w-auto md:min-w-[330px]">
+          <input
+            id="quickInvInput"
+            type="text"
+            placeholder="No. Invoice / Nama Klien..."
+            class="flex-1 min-h-[42px] px-3.5 rounded-xl bg-white text-[#0b1222] border border-slate-300 text-xs sm:text-sm font-mono uppercase placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#991b1b]"
+          />
+          <button
+            type="submit"
+            class="min-h-[42px] px-4 rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] text-white text-xs font-extrabold whitespace-nowrap inline-flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            Lacak
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Grid Modul -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- 1. Invoice Generator -->
+      <a
+        href="invoice_generator.html"
+        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        style="animation-delay: 40ms;"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-[#0b1222] text-white flex items-center justify-center shadow-xs group-hover:bg-[#16294a] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[10px] font-extrabold">
+              Aktif
+            </span>
+          </div>
+          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition">
+            Invoice Generator
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Buat invoice DP &amp; pelunasan A4, terbilang otomatis, export PDF/JPEG, share WA, dan riwayat Firestore.
+          </p>
+        </div>
+        <div class="text-xs font-bold text-[#16294a] flex items-center justify-between pt-2.5 border-t border-slate-200">
+          <span class="font-mono text-[11px] text-slate-500">invoice_generator.html</span>
+          <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 2. Tracking Admin -->
+      <a
+        href="tracking_admin.html"
+        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        style="animation-delay: 80ms;"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-xs group-hover:bg-[#7f1d1d] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/></svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-[#991b1b] border border-red-200 text-[10px] font-extrabold">
+              Admin
+            </span>
+          </div>
+          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition">
+            Tracking Admin
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Update tahap cetak, cutting, packing, input ekspedisi/resi, riwayat log, dan kirim link ke klien.
+          </p>
+        </div>
+        <div class="text-xs font-bold text-[#991b1b] flex items-center justify-between pt-2.5 border-t border-slate-200">
+          <span class="font-mono text-[11px] text-slate-500">tracking_admin.html</span>
+          <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 3. Tracking Order (User) -->
+      <a
+        href="tracking_order.html"
+        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        style="animation-delay: 120ms;"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[10px] font-extrabold">
+              Publik
+            </span>
+          </div>
+          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition">
+            Tracking Order
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Halaman pantau progres pesanan real-time dengan tahapan visual jelas dan salin nomor resi cepat.
+          </p>
+        </div>
+        <div class="text-xs font-bold text-[#16294a] flex items-center justify-between pt-2.5 border-t border-slate-200">
+          <span class="font-mono text-[11px] text-slate-500">tracking_order.html</span>
+          <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 4. Cetak Resi (4-in-1 A4) -->
+      <a
+        href="resi.html"
+        class="module-card anim-card group rounded-2xl bg-white border-2 border-dashed border-slate-400 hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        style="animation-delay: 160ms;"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs group-hover:bg-[#991b1b] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#0b1222] text-white text-[10px] font-extrabold">
+              4 / A4
+            </span>
+          </div>
+          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition">
+            Cetak Label Resi
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Live editor label alamat &amp; barang 4-in-1 A4, mode Database &amp; Manual, buku alamat auto-update, WA utuh.
+          </p>
+        </div>
+        <div class="text-xs font-bold text-[#991b1b] flex items-center justify-between pt-2.5 border-t border-slate-200">
+          <span class="font-mono text-[11px] text-slate-500">resi.html</span>
+          <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 5. Data Customer -->
+      <a
+        href="customer.html"
+        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm sm:col-span-2 lg:col-span-2"
+        style="animation-delay: 200ms;"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[10px] font-extrabold">
+              CRM Aktif
+            </span>
+          </div>
+          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition">
+            Data Customer &amp; Riwayat Order
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Kelola kontak, WA, IG, alamat, kategori klien, serta rekap otomatis frekuensi order dan item yang pernah dipesan dari riwayat invoice.
+          </p>
+        </div>
+        <div class="text-xs font-bold text-[#16294a] flex items-center justify-between pt-2.5 border-t border-slate-200">
+          <span class="font-mono text-[11px] text-slate-500">customer.html</span>
+          <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer id="footerBrand" class="text-center py-4 text-[11px] text-slate-600 border-t border-slate-300 bg-white/80">
+    &copy; SENSASIPRO.COM — Portal Operasional
+  </footer>
+
+  <script>
+    (function applyConfig() {
+      const cfg = window.SENSASIPRO_DB;
+      if (!cfg) return;
+      document.title = `Portal Operasional — ${cfg.brand}`;
+      const brandEl = document.getElementById('brandTitle');
+      const nsEl = document.getElementById('dbNamespaceLabel');
+      const footerEl = document.getElementById('footerBrand');
+      if (brandEl) brandEl.textContent = cfg.brand.toUpperCase();
+      if (nsEl) nsEl.textContent = cfg.namespace;
+      if (footerEl) footerEl.innerHTML = `&copy; ${cfg.brand} — Portal Operasional`;
+    })();
+
+    function goTracking(e) {
+      e.preventDefault();
+      const cfg = window.SENSASIPRO_DB;
+      const raw = document.getElementById('quickInvInput').value.trim();
+      const q = cfg ? cfg.normInv(raw) : raw.toUpperCase();
+      const target = q
+        ? `tracking_order.html?inv=${encodeURIComponent(q)}`
+        : 'tracking_order.html';
+      window.location.href = target;
+    }
+  </script>
+</body>
+</html>

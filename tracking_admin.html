@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0d1424" />
+  <title>Admin Tracking Order — SENSASIPRO ORDER TRACKING</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="./sensasipro-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #eef2f6; color: #0f172a; }
+    button, a, select, input { touch-action: manipulation; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Navbar Selaras dengan tracking_order.html -->
+  <header class="sticky top-0 z-30 bg-[#0d1424]/95 backdrop-blur text-white border-b border-slate-800/80 shadow-md">
+    <div class="max-w-[1280px] mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3 min-w-0">
+        <img
+          src="logo.png"
+          alt="Sensasi Productions"
+          onerror="this.classList.add('hidden'); document.getElementById('logoFallback').classList.remove('hidden');"
+          class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm"
+        />
+        <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0">SP</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <h1 class="font-extrabold text-sm sm:text-base tracking-wide uppercase leading-tight text-white truncate">
+              SENSASIPRO ORDER TRACKING
+            </h1>
+            <span class="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase shrink-0">
+              Admin
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">
+            Cek progres pesanan Anda dari cetak sampai kirim
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 inline-flex items-center">
+          Invoice
+        </a>
+        <a id="navUserTrackingLink" href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center">
+          Halaman User
+        </a>
+        <button id="btnAuthAction" type="button" onclick="handleAuthButton()" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+          Login Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Kiri: Form Update -->
+    <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3.5">
+      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">Form Update Status</h2>
+          <p id="adminRoleHint" class="text-[11px] text-slate-500">Login admin diperlukan untuk menyimpan perubahan.</p>
+        </div>
+        <button type="button" onclick="resetAdminForm()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+          + Order Baru
+        </button>
+      </div>
+
+      <form id="trackingForm" onsubmit="saveTrackingUpdate(event)" class="space-y-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label class="text-xs font-semibold text-slate-600">Nomor Invoice</label>
+            <span id="invHistoryCountLabel" class="text-[10px] font-bold text-indigo-700">Riwayat Inv: 0</span>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="trkInvoiceNumber" list="invoiceDatalist" type="text" required
+              placeholder="INV/SP/261218/001"
+              oninput="onAdminInvoiceInput(this.value)"
+              onchange="onAdminInvoiceSelected(this.value)"
+              class="flex-1 min-h-[42px] px-3 py-2 text-xs font-mono font-bold uppercase border border-slate-300 rounded-lg" />
+            <datalist id="invoiceDatalist"></datalist>
+            <button type="button" onclick="fillFromSelectedInvoice()" class="min-h-[42px] px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 shrink-0">
+              Ambil Inv
+            </button>
+          </div>
+          <div id="quickInvoiceListBox" class="mt-2 flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Klien</label>
+            <input id="trkClientName" type="text" placeholder="Nama klien" class="w-full min-h-[42px] px-3 py-2 text-xs font-bold uppercase border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">No. WA Klien</label>
+            <input id="trkClientPhone" type="text" placeholder="08xxxxxxxxxx" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Ringkasan Item</label>
+          <input id="trkItemSummary" type="text" placeholder="Contoh: Banner Flexi 3x1m (2x), Kaos (24x)" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahap Status</label>
+            <select id="trkStage" onchange="toggleCourierFields()" class="w-full min-h-[42px] px-3 py-2 text-xs font-extrabold border border-slate-300 rounded-lg bg-white">
+              <option value="ANTRIAN_CETAK">1. Antrian Cetak</option>
+              <option value="PROSES_CETAK">2. Proses Cetak</option>
+              <option value="ANTRIAN_CUTTING">3. Antrian Cutting</option>
+              <option value="PROSES_CUTTING">4. Proses Cutting</option>
+              <option value="SIAP_PACKING">5. Proses Packing</option>
+              <option value="DIKIRIM_EKSPEDISI">6. Telah Dikirim ke Ekspedisi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu Update</label>
+            <input id="trkStageTime" type="datetime-local" class="w-full min-h-[42px] px-2.5 py-2 text-xs border border-slate-300 rounded-lg bg-white" />
+          </div>
+        </div>
+
+        <div id="courierBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <p class="text-[11px] font-bold text-slate-700">Informasi Ekspedisi / Pengiriman</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ekspedisi</label>
+              <select id="trkCourierName" class="w-full min-h-[40px] px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+                <option value="">-- Pilih --</option>
+                <option value="J&T Express">J&T Express</option>
+                <option value="JNE">JNE</option>
+                <option value="Wahana">Wahana</option>
+                <option value="SiCepat">SiCepat</option>
+                <option value="POS Indonesia">POS Indonesia</option>
+                <option value="GoSend / GrabExpress">GoSend / GrabExpress</option>
+                <option value="Ambil Sendiri / Kurir Toko">Ambil Sendiri / Kurir Toko</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. Resi / Sopir</label>
+              <input id="trkResi" type="text" placeholder="Contoh: JP1234567890" class="w-full min-h-[40px] px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Tahap</label>
+          <textarea id="trkNote" rows="2" placeholder="Catatan produksi atau serah terima ekspedisi" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="btnSaveTracking" type="submit" class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+            Simpan & Catat Waktu
+          </button>
+          <button type="button" onclick="copyCustomerLink()" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            Salin Link
+          </button>
+          <button type="button" onclick="shareTrackingWA()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 text-xs font-extrabold">
+            WA
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Kanan: Daftar Order + Preview Log Admin -->
+    <section class="lg:col-span-7 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-slate-900">Daftar Order Terpantau (<span id="trkListCount">0</span>)</h2>
+          <div class="flex flex-wrap gap-2">
+            <input id="adminFilterSearch" type="text" placeholder="Cari invoice / klien..." oninput="renderTrackedOrdersList()"
+              class="min-h-[38px] px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            <select id="adminFilterStage" onchange="renderTrackedOrdersList()" class="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+              <option value="ALL">Semua Tahap</option>
+              <option value="ANTRIAN_CETAK">Antrian Cetak</option>
+              <option value="PROSES_CETAK">Proses Cetak</option>
+              <option value="ANTRIAN_CUTTING">Antrian Cutting</option>
+              <option value="PROSES_CUTTING">Proses Cutting</option>
+              <option value="SIAP_PACKING">Proses Packing</option>
+              <option value="DIKIRIM_EKSPEDISI">Dikirim Ekspedisi</option>
+            </select>
+          </div>
+        </div>
+        <div id="trackedOrdersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <p class="text-[10px] font-bold uppercase text-slate-400">Detail & Riwayat Log</p>
+            <h3 id="adminDetailTitle" class="text-base font-extrabold font-mono text-slate-900">Pilih order di atas</h3>
+          </div>
+          <button id="btnDeleteOrder" type="button" onclick="deleteActiveOrder()" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+            Hapus Order
+          </button>
+        </div>
+        <div id="adminLogsBox" class="mt-3 space-y-2 text-xs text-slate-500">
+          Belum ada order yang dipilih.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Login -->
+  <div id="loginModal" class="fixed inset-0 z-[60] hidden bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-1">
+        <h3 class="font-bold text-sm text-slate-900">Login Admin</h3>
+        <button type="button" onclick="closeLoginModal()" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitFirebaseLogin(event)" class="space-y-3 mt-2">
+        <input id="loginEmail" type="email" placeholder="Email" required class="w-full min-h-[42px] px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        <input id="loginPassword" type="password" placeholder="Password" required class="w-full min-h-[42px] px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+        <p id="loginErrorMsg" class="text-xs text-rose-600 font-semibold hidden"></p>
+        <button id="loginSubmitBtn" type="submit" class="w-full min-h-[42px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const cfg = window.SENSASIPRO_DB;
+    if (!cfg) { alert('sensasipro-config.js gagal dimuat. Pastikan file ada satu folder dengan halaman ini.'); throw new Error('SENSASIPRO_DB tidak ditemukan'); }
+    const firebaseConfig = cfg.firebaseConfig;
+    const INVOICES_COLLECTION = cfg.collections.invoices;
+    const TRACKING_COLLECTION = cfg.collections.tracking;
+    const STAGES = [
+      { key: 'ANTRIAN_CETAK', label: 'Antrian Cetak', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
+      { key: 'PROSES_CETAK', label: 'Proses Cetak', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
+      { key: 'ANTRIAN_CUTTING', label: 'Antrian Cutting', badge: 'bg-orange-100 text-orange-900 border-orange-300' },
+      { key: 'PROSES_CUTTING', label: 'Proses Cutting', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
+      { key: 'SIAP_PACKING', label: 'Proses Packing', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
+      { key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
+    ];
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    let isLoggedIn = false;
+    let invoicesCache = [];
+    let trackingCache = [];
+    let activeDocId = null;
+    let unsubTracking = null;
+    let unsubInvoices = null;
+
+    const makeDocId = v => cfg.invDocId(v);
+    const normInv = v => cfg.normInv(v);
+    const getStage = k => STAGES.find(s => s.key === k) || STAGES[0];
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const toLocalDt = (d = new Date()) => {
+      const p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+    };
+    const fmtDt = iso => {
+      const d = new Date(iso);
+      return isNaN(d) ? '-' : d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    };
+
+    function getCustomerUrl(invNo) {
+      const base = new URL('tracking_order.html', window.location.href).href;
+      return invNo ? `${base}?inv=${encodeURIComponent(invNo)}` : base;
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById('btnAuthAction');
+      const hint = document.getElementById('adminRoleHint');
+      const saveBtn = document.getElementById('btnSaveTracking');
+      if (isLoggedIn) {
+        btn.textContent = 'Logout';
+        hint.textContent = 'Admin aktif. Bisa ambil invoice & update status.';
+        saveBtn.disabled = false;
+        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      } else {
+        btn.textContent = 'Login Admin';
+        hint.textContent = 'Login admin diperlukan untuk menyimpan perubahan.';
+        saveBtn.disabled = true;
+        saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function handleAuthButton() {
+      if (isLoggedIn) firebase.auth().signOut();
+      else document.getElementById('loginModal').classList.remove('hidden');
+    }
+    function closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); }
+
+    async function submitFirebaseLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('loginErrorMsg');
+      errEl.classList.add('hidden');
+      try {
+        await firebase.auth().signInWithEmailAndPassword(
+          document.getElementById('loginEmail').value.trim(),
+          document.getElementById('loginPassword').value
+        );
+        closeLoginModal();
+      } catch (err) {
+        errEl.textContent = 'Login gagal: ' + (err.message || err.code);
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function resetAdminForm() {
+      activeDocId = null;
+      document.getElementById('trkInvoiceNumber').value = '';
+      document.getElementById('trkClientName').value = '';
+      document.getElementById('trkClientPhone').value = '';
+      document.getElementById('trkItemSummary').value = '';
+      document.getElementById('trkStage').value = 'ANTRIAN_CETAK';
+      document.getElementById('trkStageTime').value = toLocalDt();
+      document.getElementById('trkCourierName').value = '';
+      document.getElementById('trkResi').value = '';
+      document.getElementById('trkNote').value = '';
+      toggleCourierFields();
+      renderTrackedOrdersList();
+      renderAdminDetail();
+    }
+
+    function toggleCourierFields() {
+      const box = document.getElementById('courierBox');
+      const isShip = document.getElementById('trkStage').value === 'DIKIRIM_EKSPEDISI';
+      box.className = isShip
+        ? 'p-3 rounded-xl bg-emerald-50/70 border border-emerald-300 space-y-2.5'
+        : 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
+    }
+
+    function renderInvoiceDatalist() {
+      const map = new Map();
+      invoicesCache.forEach(i => { const k = normInv(i.invoiceNumber || i.data?.invoiceNumber); if (k) map.set(k, i.clientName || i.data?.clientName || ''); });
+      trackingCache.forEach(t => { const k = normInv(t.invoiceNumber); if (k && !map.has(k)) map.set(k, t.clientName || ''); });
+      const entries = Array.from(map.entries());
+      document.getElementById('invoiceDatalist').innerHTML = entries.map(([no]) => `<option value="${esc(no)}"></option>`).join('');
+      document.getElementById('invHistoryCountLabel').textContent = `Riwayat Inv: ${invoicesCache.length}`;
+      document.getElementById('quickInvoiceListBox').innerHTML = isLoggedIn
+        ? entries.slice(0, 12).map(([no, cl]) => `<button type="button" title="${esc(cl)}" onclick="pickInv('${esc(no)}')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-indigo-100 text-[10px] font-mono font-bold border border-slate-200">${esc(no)}</button>`).join('')
+        : '';
+    }
+
+    function pickInv(no) {
+      document.getElementById('trkInvoiceNumber').value = no;
+      applyInvoiceData(no, true);
+    }
+
+    function applyInvoiceData(raw, alertIfMissing = false) {
+      const clean = normInv(raw);
+      if (!clean) return false;
+      const existing = trackingCache.find(t => t.docId === makeDocId(clean) || normInv(t.invoiceNumber) === clean);
+      if (existing) {
+        selectTrackedOrder(existing.docId);
+        return true;
+      }
+      const inv = invoicesCache.find(i => normInv(i.invoiceNumber || i.data?.invoiceNumber) === clean);
+      if (!inv) {
+        if (alertIfMissing) alert(`Invoice "${clean}" tidak ditemukan di riwayat.`);
+        return false;
+      }
+      const d = inv.data || {};
+      document.getElementById('trkInvoiceNumber').value = clean;
+      document.getElementById('trkClientName').value = inv.clientName || d.clientName || '';
+      document.getElementById('trkClientPhone').value = d.clientPhone || '';
+      document.getElementById('trkItemSummary').value = (d.items || []).map(it => it.desc ? `${it.desc} (${it.qty || 1}x)` : '').filter(Boolean).join(', ');
+      return true;
+    }
+
+    function fillFromSelectedInvoice() {
+      const v = document.getElementById('trkInvoiceNumber').value;
+      if (!normInv(v)) return alert('Isi nomor invoice dulu.');
+      applyInvoiceData(v, true);
+    }
+    function onAdminInvoiceInput(v) { if (normInv(v).length >= 6) applyInvoiceData(v, false); }
+    function onAdminInvoiceSelected(v) { applyInvoiceData(v, false); }
+
+    async function saveTrackingUpdate(e) {
+      e.preventDefault();
+      if (!isLoggedIn) return handleAuthButton();
+      const invNo = normInv(document.getElementById('trkInvoiceNumber').value);
+      if (!invNo) return;
+      const docId = makeDocId(invNo);
+      const stage = document.getElementById('trkStage').value;
+      const meta = getStage(stage);
+      const ts = new Date(document.getElementById('trkStageTime').value || toLocalDt()).toISOString();
+      const existing = trackingCache.find(t => t.docId === docId) || {};
+      const logs = [...(existing.logs || []), {
+        stage,
+        stageLabel: meta.label,
+        timestamp: ts,
+        courierName: document.getElementById('trkCourierName').value.trim(),
+        resi: document.getElementById('trkResi').value.trim(),
+        note: document.getElementById('trkNote').value.trim()
+      }].sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+      const payload = {
+        invoiceNumber: invNo,
+        clientName: document.getElementById('trkClientName').value.trim().toUpperCase() || 'PELANGGAN',
+        clientPhone: document.getElementById('trkClientPhone').value.trim(),
+        itemSummary: document.getElementById('trkItemSummary').value.trim(),
+        currentStage: stage,
+        currentStageLabel: meta.label,
+        courierName: document.getElementById('trkCourierName').value.trim(),
+        resi: document.getElementById('trkResi').value.trim(),
+        updatedAt: ts,
+        logs
+      };
+
+      await db.collection(TRACKING_COLLECTION).doc(docId).set(payload, { merge: true });
+      activeDocId = docId;
+      document.getElementById('trkNote').value = '';
+      document.getElementById('trkStageTime').value = toLocalDt();
+      document.getElementById('navUserTrackingLink').href = getCustomerUrl(invNo);
+      alert(`Status ${invNo} tersimpan: ${meta.label}`);
+    }
+
+    async function deleteActiveOrder() {
+      if (!isLoggedIn || !activeDocId) return;
+      if (!confirm('Hapus data tracking order ini?')) return;
+      await db.collection(TRACKING_COLLECTION).doc(activeDocId).delete();
+      resetAdminForm();
+    }
+
+    function renderTrackedOrdersList() {
+      const q = document.getElementById('adminFilterSearch').value.trim().toLowerCase();
+      const st = document.getElementById('adminFilterStage').value;
+      const list = trackingCache.filter(t => {
+        if (st !== 'ALL' && t.currentStage !== st) return false;
+        if (!q) return true;
+        return `${t.invoiceNumber} ${t.clientName}`.toLowerCase().includes(q);
+      });
+      document.getElementById('trkListCount').textContent = list.length;
+      document.getElementById('trackedOrdersList').innerHTML = list.length ? list.map(t => {
+        const meta = getStage(t.currentStage);
+        const sel = t.docId === activeDocId;
+        return `<button type="button" onclick="selectTrackedOrder('${esc(t.docId)}')" class="text-left p-2.5 rounded-xl border ${sel ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 hover:bg-slate-50'}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-mono font-extrabold">${esc(t.invoiceNumber)}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${meta.badge}">${esc(meta.label)}</span>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-700 truncate mt-0.5">${esc(t.clientName || '-')}</p>
+          <p class="text-[10px] text-slate-400">${esc(fmtDt(t.updatedAt))}</p>
+        </button>`;
+      }).join('') : '<p class="text-xs text-slate-400 col-span-2 py-4 text-center">Tidak ada order cocok.</p>';
+    }
+
+    function selectTrackedOrder(docId) {
+      activeDocId = docId;
+      const t = trackingCache.find(x => x.docId === docId);
+      if (!t) return;
+      document.getElementById('trkInvoiceNumber').value = t.invoiceNumber;
+      document.getElementById('trkClientName').value = t.clientName || '';
+      document.getElementById('trkClientPhone').value = t.clientPhone || '';
+      document.getElementById('trkItemSummary').value = t.itemSummary || '';
+      document.getElementById('trkStage').value = t.currentStage || 'ANTRIAN_CETAK';
+      document.getElementById('trkCourierName').value = t.courierName || '';
+      document.getElementById('trkResi').value = t.resi || '';
+      document.getElementById('navUserTrackingLink').href = getCustomerUrl(t.invoiceNumber);
+      toggleCourierFields();
+      renderTrackedOrdersList();
+      renderAdminDetail();
+    }
+
+    function renderAdminDetail() {
+      const t = trackingCache.find(x => x.docId === activeDocId);
+      const delBtn = document.getElementById('btnDeleteOrder');
+      const title = document.getElementById('adminDetailTitle');
+      const box = document.getElementById('adminLogsBox');
+      if (!t) {
+        delBtn.classList.add('hidden');
+        title.textContent = 'Pilih order di atas';
+        box.innerHTML = 'Belum ada order yang dipilih.';
+        return;
+      }
+      delBtn.classList.toggle('hidden', !isLoggedIn);
+      title.textContent = `${t.invoiceNumber} — ${t.clientName || '-'}`;
+      const logs = Array.isArray(t.logs) ? t.logs : [];
+      box.innerHTML = logs.length ? logs.map(l => `
+        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
+          <div class="flex justify-between gap-2">
+            <span class="font-extrabold text-slate-900">${esc(l.stageLabel || l.stage)}</span>
+            <span class="font-mono text-[11px] text-indigo-700">${esc(fmtDt(l.timestamp))}</span>
+          </div>
+          ${(l.courierName || l.resi) ? `<p class="text-[11px] text-emerald-800 mt-0.5">${esc([l.courierName, l.resi].filter(Boolean).join(' • '))}</p>` : ''}
+          ${l.note ? `<p class="text-slate-600 mt-0.5">${esc(l.note)}</p>` : ''}
+        </div>
+      `).join('') : 'Belum ada log.';
+    }
+
+    function copyCustomerLink() {
+      const inv = normInv(document.getElementById('trkInvoiceNumber').value);
+      if (!inv) return alert('Pilih atau isi nomor invoice dulu.');
+      const url = getCustomerUrl(inv);
+      navigator.clipboard?.writeText(url);
+      alert('Link tracking user disalin:\n' + url);
+    }
+
+    function shareTrackingWA() {
+      const t = trackingCache.find(x => x.docId === activeDocId);
+      const inv = t?.invoiceNumber || normInv(document.getElementById('trkInvoiceNumber').value);
+      if (!inv) return alert('Pilih atau isi nomor invoice dulu.');
+      const url = getCustomerUrl(inv);
+      const phone = (t?.clientPhone || document.getElementById('trkClientPhone').value || '').replace(/\D/g, '').replace(/^0/, '62');
+      const text = [
+        '*SENSASI PRODUCTIONS TRACKING ORDER*',
+        `No. Invoice: *${inv}*`,
+        `Status: *${t?.currentStageLabel || getStage(document.getElementById('trkStage').value).label}*`,
+        t?.courierName ? `Ekspedisi: *${t.courierName}*` : '',
+        t?.resi ? `No. Resi: *${t.resi}*` : '',
+        `Pantau di: ${url}`
+      ].filter(Boolean).join('\n');
+      window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('trkStageTime').value = toLocalDt();
+      toggleCourierFields();
+      updateAuthUI();
+
+      unsubTracking = db.collection(TRACKING_COLLECTION).limit(300).onSnapshot(snap => {
+        trackingCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }))
+          .sort((a,b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+        renderInvoiceDatalist();
+        renderTrackedOrdersList();
+        renderAdminDetail();
+      });
+
+      firebase.auth().onAuthStateChanged(user => {
+        isLoggedIn = Boolean(user);
+        updateAuthUI();
+        renderInvoiceDatalist();
+        renderAdminDetail();
+        if (isLoggedIn && !unsubInvoices) {
+          unsubInvoices = db.collection(INVOICES_COLLECTION).limit(300).onSnapshot(snap => {
+            invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+            renderInvoiceDatalist();
+          });
+        } else if (!isLoggedIn && unsubInvoices) {
+          unsubInvoices(); unsubInvoices = null; invoicesCache = []; renderInvoiceDatalist();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
