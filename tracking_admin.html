@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b1222" />
+  <meta name="theme-color" content="#0d1424" />
   <title>Admin Tracking Order — SENSASIPRO ORDER TRACKING</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -12,21 +12,14 @@
   <script src="./sensasipro-config.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #e2e8f0;
-      background-image: radial-gradient(#94a3b8 0.75px, transparent 0.75px);
-      background-size: 20px 20px;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
-    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #eef2f6; color: #0f172a; }
     button, a, select, input { touch-action: manipulation; }
   </style>
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
-  <!-- Navbar Selaras dengan data_transaksi.html -->
-  <header class="sticky top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-lg">
+  <!-- Navbar Selaras dengan tracking_order.html -->
+  <header class="sticky top-0 z-30 bg-[#0d1424]/95 backdrop-blur text-white border-b border-slate-800/80 shadow-md">
     <div class="max-w-[1280px] mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-3 min-w-0">
         <img
@@ -35,7 +28,7 @@
           onerror="this.classList.add('hidden'); document.getElementById('logoFallback').classList.remove('hidden');"
           class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm"
         />
-        <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-[#991b1b] text-white font-extrabold text-sm flex items-center justify-center shrink-0">SP</span>
+        <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0">SP</span>
         <div class="min-w-0">
           <div class="flex items-center gap-2 min-w-0">
             <h1 class="font-extrabold text-sm sm:text-base tracking-wide uppercase leading-tight text-white truncate">
@@ -52,13 +45,16 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 inline-flex items-center">
-          &larr; Portal
+        <button type="button" onclick="goBack()" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 inline-flex items-center gap-1">
+          &larr; Kembali
+        </button>
+        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700 inline-flex items-center">
+          Portal
         </a>
-        <a id="navUserTrackingLink" href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] text-white text-xs font-extrabold inline-flex items-center">
+        <a id="navUserTrackingLink" href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center">
           Halaman User
         </a>
-        <button id="btnAuthAction" type="button" onclick="handleAuthButton()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#0b1222] text-xs font-extrabold">
+        <button id="btnAuthAction" type="button" onclick="handleAuthButton()" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
           Login Admin
         </button>
       </div>
@@ -74,7 +70,7 @@
           <h2 class="text-sm font-extrabold text-slate-900">Form Update Status</h2>
           <p id="adminRoleHint" class="text-[11px] text-slate-500">Login admin diperlukan untuk menyimpan perubahan.</p>
         </div>
-        <button type="button" onclick="resetAdminForm()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
+        <button type="button" onclick="resetAdminForm()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">
           + Order Baru
         </button>
       </div>
@@ -82,8 +78,8 @@
       <form id="trackingForm" onsubmit="saveTrackingUpdate(event)" class="space-y-3">
         <div>
           <div class="flex items-center justify-between gap-2 mb-1">
-            <label class="text-xs font-semibold text-slate-600">Nomor Invoice</label>
-            <span id="invHistoryCountLabel" class="text-[10px] font-bold text-[#16294a]">Riwayat Inv: 0</span>
+            <label class="text-xs font-semibold text-slate-600">Nomor Invoice / Referensi Order</label>
+            <span id="invHistoryCountLabel" class="text-[10px] font-bold text-indigo-700">Inv: 0 · Transaksi: 0 · Opsi: 0</span>
           </div>
           <div class="flex gap-1.5">
             <input id="trkInvoiceNumber" list="invoiceDatalist" type="text" required
@@ -92,11 +88,34 @@
               onchange="onAdminInvoiceSelected(this.value)"
               class="flex-1 min-h-[42px] px-3 py-2 text-xs font-mono font-bold uppercase border border-slate-300 rounded-lg" />
             <datalist id="invoiceDatalist"></datalist>
-            <button type="button" onclick="fillFromSelectedInvoice()" class="min-h-[42px] px-3 py-2 rounded-xl bg-[#16294a] hover:bg-[#0b1222] text-white text-xs font-bold shrink-0 transition">
+            <button type="button" onclick="fillFromSelectedInvoice()" class="min-h-[42px] px-3 py-2 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 shrink-0">
               Ambil Inv
             </button>
           </div>
-          <div id="quickInvoiceListBox" class="mt-2 flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+
+          <!-- Dropdown Searchable Terintegrasi (INV + TRX + TRK) -->
+          <div id="orderDropdownWrap" class="relative mt-2">
+            <button id="btnToggleOrderDropdown" type="button" onclick="toggleOrderDropdown()"
+              class="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-700 flex items-center justify-between gap-2">
+              <span id="orderDropdownLabel" class="truncate">Pilih Invoice / Data Transaksi (Dropdown)...</span>
+              <span class="text-[10px] text-slate-500">&#9662;</span>
+            </button>
+            <div id="orderDropdownPanel" class="hidden absolute left-0 right-0 z-20 mt-1 bg-white border border-slate-300 rounded-xl shadow-xl overflow-hidden">
+              <div class="p-2 border-b border-slate-200 bg-slate-50 flex gap-1.5">
+                <input id="orderDropdownSearch" type="text" placeholder="Ketik no. invoice, nama klien, atau WA..."
+                  oninput="renderOrderDropdown()"
+                  class="flex-1 min-h-[36px] px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white" />
+                <select id="orderDropdownSource" onchange="renderOrderDropdown()"
+                  class="min-h-[36px] px-2 py-1 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+                  <option value="ALL">Semua</option>
+                  <option value="INV">INV</option>
+                  <option value="TRX">TRX</option>
+                  <option value="TRK">TRK</option>
+                </select>
+              </div>
+              <div id="orderDropdownList" class="max-h-60 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -133,6 +152,11 @@
           </div>
         </div>
 
+        <label class="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer">
+          <input id="trkBackfillOnly" type="checkbox" class="mt-0.5" />
+          <span>Hanya catat waktu tahap ini (<strong>status saat ini tidak berubah</strong>). Pakai untuk melengkapi tanggal &amp; jam tahap yang sudah terlewati.</span>
+        </label>
+
         <div id="courierBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
           <p class="text-[11px] font-bold text-slate-700">Informasi Ekspedisi / Pengiriman</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -162,13 +186,13 @@
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
-          <button id="btnSaveTracking" type="submit" class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition">
-            Simpan & Catat Waktu
+          <button id="btnSaveTracking" type="submit" class="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+            Simpan &amp; Catat Waktu
           </button>
-          <button type="button" onclick="copyCustomerLink()" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">
+          <button type="button" onclick="copyCustomerLink()" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
             Salin Link
           </button>
-          <button type="button" onclick="shareTrackingWA()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+          <button type="button" onclick="shareTrackingWA()" class="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 text-xs font-extrabold">
             WA
           </button>
         </div>
@@ -179,9 +203,19 @@
     <section class="lg:col-span-7 space-y-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h2 class="text-sm font-extrabold text-slate-900">Daftar Order Terpantau (<span id="trkListCount">0</span>)</h2>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-extrabold text-slate-900">Daftar Order Terpantau (<span id="trkListCount">0</span>)</h2>
+            <button id="btnSyncCustomersToTracking" type="button" onclick="syncCustomersToTracking()"
+              class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200">
+              Sync Data Transaksi
+            </button>
+            <button id="btnSyncInvoicesToTracking" type="button" onclick="syncInvoicesToTracking()"
+              class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold border border-indigo-200">
+              Sync Riwayat Inv
+            </button>
+          </div>
           <div class="flex flex-wrap gap-2">
-            <input id="adminFilterSearch" type="text" placeholder="Cari invoice / klien..." oninput="renderTrackedOrdersList()"
+            <input id="adminFilterSearch" type="text" placeholder="Cari invoice / klien / WA..." oninput="renderTrackedOrdersList()"
               class="min-h-[38px] px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
             <select id="adminFilterStage" onchange="renderTrackedOrdersList()" class="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
               <option value="ALL">Semua Tahap</option>
@@ -199,11 +233,11 @@
 
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div>
-            <p class="text-[10px] font-bold uppercase text-slate-400">Detail & Riwayat Log</p>
-            <h3 id="adminDetailTitle" class="text-base font-extrabold font-mono text-slate-900">Pilih order di atas</h3>
-          </div>
-          <button id="btnDeleteOrder" type="button" onclick="deleteActiveOrder()" class="hidden px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-[#991b1b] text-xs font-bold">
+          <a id="adminDetailLink" class="group block min-w-0 pointer-events-none" title="Buka halaman konsumen">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Detail &amp; Riwayat Log <span id="adminDetailHint" class="hidden text-indigo-600">&bull; buka halaman konsumen &rarr;</span></p>
+            <h3 id="adminDetailTitle" class="text-base font-extrabold font-mono text-slate-900 group-hover:underline">Pilih order di atas</h3>
+          </a>
+          <button id="btnDeleteOrder" type="button" onclick="deleteActiveOrder()" class="hidden px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
             Hapus Order
           </button>
         </div>
@@ -224,8 +258,8 @@
       <form onsubmit="submitFirebaseLogin(event)" class="space-y-3 mt-2">
         <input id="loginEmail" type="email" placeholder="Email" required class="w-full min-h-[42px] px-3 py-2 text-sm border border-slate-300 rounded-lg" />
         <input id="loginPassword" type="password" placeholder="Password" required class="w-full min-h-[42px] px-3 py-2 text-sm border border-slate-300 rounded-lg" />
-        <p id="loginErrorMsg" class="text-xs text-[#991b1b] font-semibold hidden"></p>
-        <button id="loginSubmitBtn" type="submit" class="w-full min-h-[42px] rounded-xl bg-[#0b1222] hover:bg-[#16294a] text-white text-xs font-extrabold">Masuk</button>
+        <p id="loginErrorMsg" class="text-xs text-rose-600 font-semibold hidden"></p>
+        <button id="loginSubmitBtn" type="submit" class="w-full min-h-[42px] rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Masuk</button>
       </form>
     </div>
   </div>
@@ -234,8 +268,11 @@
     const cfg = window.SENSASIPRO_DB;
     if (!cfg) { alert('sensasipro-config.js gagal dimuat. Pastikan file ada satu folder dengan halaman ini.'); throw new Error('SENSASIPRO_DB tidak ditemukan'); }
     const firebaseConfig = cfg.firebaseConfig;
-    const INVOICES_COLLECTION = cfg.collections.invoices;
-    const TRACKING_COLLECTION = cfg.collections.tracking;
+    const INVOICES_COLLECTION = cfg.collections?.invoices || 'invoices_history';
+    const TRACKING_COLLECTION = cfg.collections?.tracking || 'tracking_orders';
+    const CUSTOMERS_COLLECTION = cfg.collections?.customers || 'customers_db';
+    const LOCAL_CUST_KEY = 'sensasi_crm_customers_v3';
+
     const STAGES = [
       { key: 'ANTRIAN_CETAK', label: 'Antrian Cetak', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
       { key: 'PROSES_CETAK', label: 'Proses Cetak', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
@@ -250,12 +287,15 @@
     let isLoggedIn = false;
     let invoicesCache = [];
     let trackingCache = [];
+    let customersCache = [];
+    let pendingInvFromUrl = new URLSearchParams(location.search).get('inv') || '';
     let activeDocId = null;
     let unsubTracking = null;
     let unsubInvoices = null;
+    let unsubCustomers = null;
 
-    const makeDocId = v => cfg.invDocId(v);
-    const normInv = v => cfg.normInv(v);
+    const makeDocId = v => cfg.invDocId ? cfg.invDocId(v) : String(v || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+    const normInv = v => cfg.normInv ? cfg.normInv(v) : String(v || '').trim().toUpperCase();
     const getStage = k => STAGES.find(s => s.key === k) || STAGES[0];
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const toLocalDt = (d = new Date()) => {
@@ -267,6 +307,28 @@
       return isNaN(d) ? '-' : d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
     };
 
+    function loadLocalCustomersCache() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_CUST_KEY) || '[]');
+        if (Array.isArray(raw)) {
+          customersCache = raw.map(c => ({ ...c, docId: c.docId || makeDocId(c.invoiceNumber || c.name || Date.now()) }));
+        }
+      } catch {}
+    }
+
+    function getCustomerRefKey(c) {
+      const inv = normInv(c.invoiceNumber);
+      if (inv && inv !== '00/01/1900' && inv !== '-') return inv;
+      const name = String(c.name || '').trim().toUpperCase();
+      return name ? normInv(name) : '';
+    }
+
+    function goBack() {
+      let sameSite = false;
+      try { sameSite = document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+      if (sameSite && history.length > 1) history.back(); else location.href = 'index.html';
+    }
+
     function getCustomerUrl(invNo) {
       const base = new URL('tracking_order.html', window.location.href).href;
       return invNo ? `${base}?inv=${encodeURIComponent(invNo)}` : base;
@@ -276,16 +338,26 @@
       const btn = document.getElementById('btnAuthAction');
       const hint = document.getElementById('adminRoleHint');
       const saveBtn = document.getElementById('btnSaveTracking');
+      const syncInvBtn = document.getElementById('btnSyncInvoicesToTracking');
+      const syncCustBtn = document.getElementById('btnSyncCustomersToTracking');
       if (isLoggedIn) {
         btn.textContent = 'Logout';
-        hint.textContent = 'Admin aktif. Bisa ambil invoice & update status.';
+        hint.textContent = 'Admin aktif. Data terintegrasi dengan Data Transaksi & Invoice.';
         saveBtn.disabled = false;
         saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        syncInvBtn.disabled = false;
+        syncInvBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        syncCustBtn.disabled = false;
+        syncCustBtn.classList.remove('opacity-50', 'cursor-not-allowed');
       } else {
         btn.textContent = 'Login Admin';
-        hint.textContent = 'Login admin diperlukan untuk menyimpan perubahan.';
+        hint.textContent = 'Login admin diperlukan untuk menyimpan perubahan & sync Firestore.';
         saveBtn.disabled = true;
         saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        syncInvBtn.disabled = true;
+        syncInvBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        syncCustBtn.disabled = true;
+        syncCustBtn.classList.add('opacity-50', 'cursor-not-allowed');
       }
     }
 
@@ -314,6 +386,7 @@
     function resetAdminForm() {
       activeDocId = null;
       document.getElementById('trkInvoiceNumber').value = '';
+      document.getElementById('orderDropdownLabel').textContent = 'Pilih Invoice / Data Transaksi (Dropdown)...';
       document.getElementById('trkClientName').value = '';
       document.getElementById('trkClientPhone').value = '';
       document.getElementById('trkItemSummary').value = '';
@@ -335,20 +408,100 @@
         : 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
     }
 
-    function renderInvoiceDatalist() {
+    function buildOrderOptions() {
       const map = new Map();
-      invoicesCache.forEach(i => { const k = normInv(i.invoiceNumber || i.data?.invoiceNumber); if (k) map.set(k, i.clientName || i.data?.clientName || ''); });
-      trackingCache.forEach(t => { const k = normInv(t.invoiceNumber); if (k && !map.has(k)) map.set(k, t.clientName || ''); });
-      const entries = Array.from(map.entries());
-      document.getElementById('invoiceDatalist').innerHTML = entries.map(([no]) => `<option value="${esc(no)}"></option>`).join('');
-      document.getElementById('invHistoryCountLabel').textContent = `Riwayat Inv: ${invoicesCache.length}`;
-      document.getElementById('quickInvoiceListBox').innerHTML = isLoggedIn
-        ? entries.slice(0, 12).map(([no, cl]) => `<button type="button" title="${esc(cl)}" onclick="pickInv('${esc(no)}')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-mono font-bold border border-slate-200">${esc(no)}</button>`).join('')
-        : '';
+      const put = (key, meta) => {
+        if (!key) return;
+        const prev = map.get(key);
+        const sources = new Set([...(prev?.sources || []), meta.source]);
+        map.set(key, {
+          key,
+          name: meta.name || prev?.name || '',
+          phone: meta.phone || prev?.phone || '',
+          sources,
+          sourceLabel: Array.from(sources).join('+')
+        });
+      };
+
+      invoicesCache.forEach(i => {
+        const k = normInv(i.invoiceNumber || i.data?.invoiceNumber);
+        put(k, { name: i.clientName || i.data?.clientName || '', phone: i.data?.clientPhone || '', source: 'INV' });
+      });
+      customersCache.forEach(c => {
+        const k = getCustomerRefKey(c);
+        put(k, { name: c.name || '', phone: c.wa || '', source: 'TRX' });
+      });
+      trackingCache.forEach(t => {
+        const k = normInv(t.invoiceNumber);
+        put(k, { name: t.clientName || '', phone: t.clientPhone || '', source: 'TRK' });
+      });
+      return Array.from(map.values());
+    }
+
+    function toggleOrderDropdown(forceState) {
+      const panel = document.getElementById('orderDropdownPanel');
+      const nextOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !nextOpen);
+      if (nextOpen) {
+        const inp = document.getElementById('orderDropdownSearch');
+        inp.value = '';
+        renderOrderDropdown();
+        inp.focus();
+      }
+    }
+
+    function renderOrderDropdown() {
+      const q = (document.getElementById('orderDropdownSearch')?.value || '').trim().toLowerCase();
+      const srcFilter = document.getElementById('orderDropdownSource')?.value || 'ALL';
+      const all = buildOrderOptions();
+      const filtered = all.filter(o => {
+        if (srcFilter !== 'ALL' && !o.sources.has(srcFilter)) return false;
+        if (!q) return true;
+        return `${o.key} ${o.name} ${o.phone} ${o.sourceLabel}`.toLowerCase().includes(q);
+      });
+      const shown = filtered.slice(0, 60);
+
+      document.getElementById('invHistoryCountLabel').textContent =
+        `Inv: ${invoicesCache.length} · Transaksi: ${customersCache.length} · Opsi: ${all.length}`;
+
+      const listEl = document.getElementById('orderDropdownList');
+      if (!shown.length) {
+        listEl.innerHTML = '<div class="p-3 text-center text-slate-400">Tidak ada data cocok.</div>';
+        return;
+      }
+
+      listEl.innerHTML = shown.map(o => `
+        <button type="button" onclick="pickInvFromDropdown('${esc(o.key)}')"
+          class="w-full text-left px-3 py-2 hover:bg-indigo-50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-mono font-bold text-slate-900 truncate">${esc(o.key)}</p>
+            <p class="text-[11px] text-slate-600 truncate">${esc(o.name || '-')} ${o.phone ? `· ${esc(o.phone)}` : ''}</p>
+          </div>
+          <span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">${esc(o.sourceLabel)}</span>
+        </button>
+      `).join('') + (filtered.length > 60
+        ? `<div class="px-3 py-1.5 bg-slate-50 text-[10px] text-slate-500 text-center">Menampilkan 60 dari ${filtered.length} hasil — ketik untuk menyaring.</div>`
+        : '');
+    }
+
+    function pickInvFromDropdown(no) {
+      document.getElementById('orderDropdownLabel').textContent = no;
+      toggleOrderDropdown(false);
+      pickInv(no);
+    }
+
+    function renderInvoiceDatalist() {
+      const entries = buildOrderOptions();
+      document.getElementById('invoiceDatalist').innerHTML = entries
+        .slice(0, 200)
+        .map(o => `<option value="${esc(o.key)}">${esc(o.name || '')}</option>`)
+        .join('');
+      renderOrderDropdown();
     }
 
     function pickInv(no) {
       document.getElementById('trkInvoiceNumber').value = no;
+      document.getElementById('orderDropdownLabel').textContent = no;
       applyInvoiceData(no, true);
     }
 
@@ -361,25 +514,129 @@
         return true;
       }
       const inv = invoicesCache.find(i => normInv(i.invoiceNumber || i.data?.invoiceNumber) === clean);
-      if (!inv) {
-        if (alertIfMissing) alert(`Invoice "${clean}" tidak ditemukan di riwayat.`);
-        return false;
+      if (inv) {
+        const d = inv.data || {};
+        document.getElementById('trkInvoiceNumber').value = clean;
+        document.getElementById('orderDropdownLabel').textContent = clean;
+        document.getElementById('trkClientName').value = inv.clientName || d.clientName || '';
+        document.getElementById('trkClientPhone').value = d.clientPhone || '';
+        document.getElementById('trkItemSummary').value = (d.items || []).map(it => it.desc ? `${it.desc} (${it.qty || 1}x)` : '').filter(Boolean).join(', ');
+        return true;
       }
-      const d = inv.data || {};
-      document.getElementById('trkInvoiceNumber').value = clean;
-      document.getElementById('trkClientName').value = inv.clientName || d.clientName || '';
-      document.getElementById('trkClientPhone').value = d.clientPhone || '';
-      document.getElementById('trkItemSummary').value = (d.items || []).map(it => it.desc ? `${it.desc} (${it.qty || 1}x)` : '').filter(Boolean).join(', ');
-      return true;
+      const cust = customersCache.find(c => getCustomerRefKey(c) === clean || normInv(c.invoiceNumber) === clean || String(c.name || '').trim().toUpperCase() === clean);
+      if (cust) {
+        document.getElementById('trkInvoiceNumber').value = clean;
+        document.getElementById('orderDropdownLabel').textContent = clean;
+        document.getElementById('trkClientName').value = cust.name || '';
+        document.getElementById('trkClientPhone').value = cust.wa || '';
+        document.getElementById('trkItemSummary').value = [cust.category, cust.channel].filter(Boolean).join(' • ');
+        return true;
+      }
+      if (alertIfMissing) alert(`Invoice / transaksi "${clean}" tidak ditemukan.`);
+      return false;
+    }
+
+    function tryApplyUrlInvoice() {
+      if (!pendingInvFromUrl) return;
+      if (applyInvoiceData(pendingInvFromUrl, false)) pendingInvFromUrl = '';
     }
 
     function fillFromSelectedInvoice() {
       const v = document.getElementById('trkInvoiceNumber').value;
-      if (!normInv(v)) return alert('Isi nomor invoice dulu.');
+      if (!normInv(v)) return alert('Isi nomor invoice / referensi dulu.');
       applyInvoiceData(v, true);
     }
-    function onAdminInvoiceInput(v) { if (normInv(v).length >= 6) applyInvoiceData(v, false); }
+    function onAdminInvoiceInput(v) {
+      document.getElementById('orderDropdownLabel').textContent = v.trim() || 'Pilih Invoice / Data Transaksi (Dropdown)...';
+      if (normInv(v).length >= 6) applyInvoiceData(v, false);
+    }
     function onAdminInvoiceSelected(v) { applyInvoiceData(v, false); }
+
+    async function syncCustomersToTracking() {
+      if (!isLoggedIn) return handleAuthButton();
+      if (!customersCache.length) return alert('Belum ada data transaksi yang termuat.');
+      const existingIds = new Set(trackingCache.map(t => t.docId));
+      const toSeed = customersCache.filter(c => {
+        const refNo = getCustomerRefKey(c);
+        if (!refNo) return false;
+        return !existingIds.has(makeDocId(refNo));
+      });
+      if (!toSeed.length) return alert('Semua data transaksi sudah ada di Daftar Order Terpantau.');
+      if (!confirm(`Tambahkan ${toSeed.length} data transaksi ke koleksi tracking (tahap awal: Antrian Cetak)?`)) return;
+
+      const stageMeta = STAGES[0];
+      const nowIso = new Date().toISOString();
+      const batch = db.batch();
+      toSeed.forEach(c => {
+        const refNo = getCustomerRefKey(c);
+        const docId = makeDocId(refNo);
+        batch.set(db.collection(TRACKING_COLLECTION).doc(docId), {
+          invoiceNumber: refNo,
+          clientName: String(c.name || 'PELANGGAN').trim().toUpperCase(),
+          clientPhone: String(c.wa || '').trim(),
+          itemSummary: [c.category, c.channel].filter(Boolean).join(' • '),
+          currentStage: stageMeta.key,
+          currentStageLabel: stageMeta.label,
+          courierName: '',
+          resi: '',
+          updatedAt: nowIso,
+          logs: [{
+            stage: stageMeta.key,
+            stageLabel: stageMeta.label,
+            timestamp: nowIso,
+            courierName: '',
+            resi: '',
+            note: 'Diimpor otomatis dari Data Transaksi'
+          }]
+        }, { merge: true });
+      });
+      await batch.commit();
+      alert(`Berhasil menambahkan ${toSeed.length} data transaksi ke tracking.`);
+    }
+
+    async function syncInvoicesToTracking() {
+      if (!isLoggedIn) return handleAuthButton();
+      if (!invoicesCache.length) return alert('Belum ada riwayat invoice yang termuat.');
+      const existingIds = new Set(trackingCache.map(t => t.docId));
+      const toSeed = invoicesCache.filter(inv => {
+        const invNo = normInv(inv.invoiceNumber || inv.data?.invoiceNumber || inv.docId);
+        if (!invNo) return false;
+        return !existingIds.has(makeDocId(invNo));
+      });
+      if (!toSeed.length) return alert('Semua riwayat invoice sudah ada di Daftar Order Terpantau.');
+      if (!confirm(`Tambahkan ${toSeed.length} invoice ke koleksi tracking (tahap awal: Antrian Cetak)?`)) return;
+
+      const stageMeta = STAGES[0];
+      const nowIso = new Date().toISOString();
+      const batch = db.batch();
+      toSeed.forEach(inv => {
+        const d = inv.data || {};
+        const invNo = normInv(inv.invoiceNumber || d.invoiceNumber || inv.docId);
+        const docId = makeDocId(invNo);
+        const itemSummary = (d.items || []).map(it => it.desc ? `${it.desc} (${it.qty || 1}x)` : '').filter(Boolean).join(', ');
+        batch.set(db.collection(TRACKING_COLLECTION).doc(docId), {
+          invoiceNumber: invNo,
+          clientName: String(inv.clientName || d.clientName || 'PELANGGAN').trim().toUpperCase(),
+          clientPhone: String(d.clientPhone || '').trim(),
+          itemSummary,
+          currentStage: stageMeta.key,
+          currentStageLabel: stageMeta.label,
+          courierName: '',
+          resi: '',
+          updatedAt: nowIso,
+          logs: [{
+            stage: stageMeta.key,
+            stageLabel: stageMeta.label,
+            timestamp: nowIso,
+            courierName: '',
+            resi: '',
+            note: 'Diimpor otomatis dari riwayat invoice'
+          }]
+        }, { merge: true });
+      });
+      await batch.commit();
+      alert(`Berhasil menambahkan ${toSeed.length} order ke tracking.`);
+    }
 
     async function saveTrackingUpdate(e) {
       e.preventDefault();
@@ -391,6 +648,8 @@
       const meta = getStage(stage);
       const ts = new Date(document.getElementById('trkStageTime').value || toLocalDt()).toISOString();
       const existing = trackingCache.find(t => t.docId === docId) || {};
+      const backfillOnly = document.getElementById('trkBackfillOnly').checked;
+      if (backfillOnly && !existing.currentStage) return alert('Order ini belum punya status. Simpan dulu tanpa mencentang "Hanya catat waktu".');
       const logs = [...(existing.logs || []), {
         stage,
         stageLabel: meta.label,
@@ -413,12 +672,17 @@
         logs
       };
 
+      if (backfillOnly) {
+        delete payload.currentStage; delete payload.currentStageLabel;
+        delete payload.courierName; delete payload.resi; delete payload.updatedAt;
+      }
       await db.collection(TRACKING_COLLECTION).doc(docId).set(payload, { merge: true });
       activeDocId = docId;
+      document.getElementById('trkBackfillOnly').checked = false;
       document.getElementById('trkNote').value = '';
       document.getElementById('trkStageTime').value = toLocalDt();
       document.getElementById('navUserTrackingLink').href = getCustomerUrl(invNo);
-      alert(`Status ${invNo} tersimpan: ${meta.label}`);
+      alert(backfillOnly ? `Waktu tahap "${meta.label}" untuk ${invNo} dicatat. Status saat ini tetap: ${existing.currentStageLabel || existing.currentStage}.` : `Status ${invNo} tersimpan: ${meta.label}`);
     }
 
     async function deleteActiveOrder() {
@@ -434,13 +698,13 @@
       const list = trackingCache.filter(t => {
         if (st !== 'ALL' && t.currentStage !== st) return false;
         if (!q) return true;
-        return `${t.invoiceNumber} ${t.clientName}`.toLowerCase().includes(q);
+        return `${t.invoiceNumber} ${t.clientName} ${t.clientPhone || ''}`.toLowerCase().includes(q);
       });
       document.getElementById('trkListCount').textContent = list.length;
       document.getElementById('trackedOrdersList').innerHTML = list.length ? list.map(t => {
         const meta = getStage(t.currentStage);
         const sel = t.docId === activeDocId;
-        return `<button type="button" onclick="selectTrackedOrder('${esc(t.docId)}')" class="text-left p-2.5 rounded-xl border ${sel ? 'border-[#991b1b] bg-red-50/70' : 'border-slate-200 hover:bg-slate-50'}">
+        return `<button type="button" onclick="selectTrackedOrder('${esc(t.docId)}')" class="text-left p-2.5 rounded-xl border ${sel ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 hover:bg-slate-50'}">
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs font-mono font-extrabold">${esc(t.invoiceNumber)}</span>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${meta.badge}">${esc(meta.label)}</span>
@@ -456,12 +720,14 @@
       const t = trackingCache.find(x => x.docId === docId);
       if (!t) return;
       document.getElementById('trkInvoiceNumber').value = t.invoiceNumber;
+      document.getElementById('orderDropdownLabel').textContent = t.invoiceNumber;
       document.getElementById('trkClientName').value = t.clientName || '';
       document.getElementById('trkClientPhone').value = t.clientPhone || '';
       document.getElementById('trkItemSummary').value = t.itemSummary || '';
       document.getElementById('trkStage').value = t.currentStage || 'ANTRIAN_CETAK';
       document.getElementById('trkCourierName').value = t.courierName || '';
       document.getElementById('trkResi').value = t.resi || '';
+      document.getElementById('trkBackfillOnly').checked = false;
       document.getElementById('navUserTrackingLink').href = getCustomerUrl(t.invoiceNumber);
       toggleCourierFields();
       renderTrackedOrdersList();
@@ -473,20 +739,24 @@
       const delBtn = document.getElementById('btnDeleteOrder');
       const title = document.getElementById('adminDetailTitle');
       const box = document.getElementById('adminLogsBox');
+      const dLink = document.getElementById('adminDetailLink');
+      const dHint = document.getElementById('adminDetailHint');
       if (!t) {
         delBtn.classList.add('hidden');
+        dLink.removeAttribute('href'); dLink.classList.add('pointer-events-none'); dHint.classList.add('hidden');
         title.textContent = 'Pilih order di atas';
         box.innerHTML = 'Belum ada order yang dipilih.';
         return;
       }
       delBtn.classList.toggle('hidden', !isLoggedIn);
+      dLink.href = getCustomerUrl(t.invoiceNumber); dLink.classList.remove('pointer-events-none'); dHint.classList.remove('hidden');
       title.textContent = `${t.invoiceNumber} — ${t.clientName || '-'}`;
       const logs = Array.isArray(t.logs) ? t.logs : [];
       box.innerHTML = logs.length ? logs.map(l => `
         <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
           <div class="flex justify-between gap-2">
             <span class="font-extrabold text-slate-900">${esc(l.stageLabel || l.stage)}</span>
-            <span class="font-mono text-[11px] text-[#16294a]">${esc(fmtDt(l.timestamp))}</span>
+            <span class="font-mono text-[11px] text-indigo-700">${esc(fmtDt(l.timestamp))}</span>
           </div>
           ${(l.courierName || l.resi) ? `<p class="text-[11px] text-emerald-800 mt-0.5">${esc([l.courierName, l.resi].filter(Boolean).join(' • '))}</p>` : ''}
           ${l.note ? `<p class="text-slate-600 mt-0.5">${esc(l.note)}</p>` : ''}
@@ -519,17 +789,33 @@
       window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     }
 
+    document.addEventListener('click', e => {
+      const wrap = document.getElementById('orderDropdownWrap');
+      if (wrap && !wrap.contains(e.target)) toggleOrderDropdown(false);
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('trkStageTime').value = toLocalDt();
       toggleCourierFields();
       updateAuthUI();
+      loadLocalCustomersCache();
+      renderInvoiceDatalist();
+      if (pendingInvFromUrl) {
+        const norm = normInv(pendingInvFromUrl);
+        document.getElementById('trkInvoiceNumber').value = norm;
+        document.getElementById('orderDropdownLabel').textContent = norm;
+      }
 
-      unsubTracking = db.collection(TRACKING_COLLECTION).limit(300).onSnapshot(snap => {
+      unsubTracking = db.collection(TRACKING_COLLECTION).limit(1000).onSnapshot(snap => {
         trackingCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }))
           .sort((a,b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
         renderInvoiceDatalist();
         renderTrackedOrdersList();
         renderAdminDetail();
+        tryApplyUrlInvoice();
+      }, err => {
+        console.warn('Gagal memuat tracking:', err);
+        document.getElementById('trackedOrdersList').innerHTML = `<p class="text-xs text-rose-600 col-span-2 py-4 text-center">Gagal memuat tracking: ${esc(err.message || err.code)}</p>`;
       });
 
       firebase.auth().onAuthStateChanged(user => {
@@ -537,13 +823,34 @@
         updateAuthUI();
         renderInvoiceDatalist();
         renderAdminDetail();
-        if (isLoggedIn && !unsubInvoices) {
-          unsubInvoices = db.collection(INVOICES_COLLECTION).limit(300).onSnapshot(snap => {
-            invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
-            renderInvoiceDatalist();
-          });
-        } else if (!isLoggedIn && unsubInvoices) {
-          unsubInvoices(); unsubInvoices = null; invoicesCache = []; renderInvoiceDatalist();
+        if (isLoggedIn) {
+          if (!unsubCustomers) {
+            unsubCustomers = db.collection(CUSTOMERS_COLLECTION).limit(1000).onSnapshot(snap => {
+              const remote = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+              const remoteIds = new Set(remote.map(r => r.docId));
+              const localOnly = customersCache.filter(c => !remoteIds.has(c.docId));
+              customersCache = [...localOnly, ...remote];
+              renderInvoiceDatalist();
+              tryApplyUrlInvoice();
+            }, err => {
+              console.warn('Gagal memuat data transaksi:', err);
+            });
+          }
+          if (!unsubInvoices) {
+            unsubInvoices = db.collection(INVOICES_COLLECTION).limit(1000).onSnapshot(snap => {
+              invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+              renderInvoiceDatalist();
+              tryApplyUrlInvoice();
+            }, err => {
+              console.warn('Gagal memuat riwayat invoice:', err);
+              document.getElementById('invHistoryCountLabel').textContent = 'Inv: error';
+            });
+          }
+        } else {
+          if (unsubCustomers) { unsubCustomers(); unsubCustomers = null; }
+          if (unsubInvoices) { unsubInvoices(); unsubInvoices = null; invoicesCache = []; }
+          loadLocalCustomersCache();
+          renderInvoiceDatalist();
         }
       });
     });

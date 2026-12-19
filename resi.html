@@ -12,14 +12,7 @@
   <script src="./sensasipro-config.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #e2e8f0;
-      background-image: radial-gradient(#94a3b8 0.75px, transparent 0.75px);
-      background-size: 20px 20px;
-      color: #0f172a;
-      -webkit-tap-highlight-color: transparent;
-    }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #cbd5e1; color: #0f172a; }
     button, a, select, input, textarea { touch-action: manipulation; }
 
     /* 1 A4 = 4 Label (2x2) */
@@ -282,10 +275,11 @@
       <nav class="flex flex-wrap items-center gap-2 text-xs">
         <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">&larr; Portal</a>
         <a href="invoice_generator.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Invoice</a>
+        <a href="data_transaksi.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Data Transaksi</a>
         <a href="tracking_admin.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Admin</a>
         <a href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Tracking</a>
-        <button id="btnAuthResi" type="button" onclick="handleAuth()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-white hover:bg-slate-100 text-[#0b1222] font-extrabold">Login</button>
-        <button type="button" onclick="window.print()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-extrabold transition">Print A4</button>
+        <button type="button" onclick="window.print()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-bold">Print A4</button>
+        <button id="btnAuthResi" type="button" onclick="handleAuth()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-white hover:bg-slate-100 text-[#0b1222] font-extrabold">Login Admin</button>
       </nav>
     </div>
   </header>
@@ -298,13 +292,13 @@
           <h2 id="editorModeTitle" class="text-sm font-extrabold text-[#0b1222]">Live Editor (Draft Baru)</h2>
           <p id="authHint" class="text-[11px] text-slate-500">Memuat database invoice...</p>
         </div>
-        <button type="button" onclick="startNewDraft()" class="px-2.5 py-1.5 rounded-xl bg-[#16294a] hover:bg-[#0b1222] text-xs font-bold text-white transition">+ Draft Baru</button>
+        <button type="button" onclick="startNewDraft()" class="px-2.5 py-1.5 rounded-lg bg-[#16294a] hover:bg-[#0b1222] text-xs font-bold text-white">+ Draft Baru</button>
       </div>
 
       <!-- Switch Sumber Data: Database vs Manual -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-300 text-xs font-extrabold">
-        <button id="tabSourceDb" type="button" onclick="setSourceMode('db')" class="min-h-[36px] rounded-xl bg-[#16294a] text-white">Dari Database</button>
-        <button id="tabSourceManual" type="button" onclick="setSourceMode('manual')" class="min-h-[36px] rounded-xl text-slate-700 hover:bg-white">Input Manual</button>
+        <button id="tabSourceDb" type="button" onclick="setSourceMode('db')" class="min-h-[36px] rounded-lg bg-[#16294a] text-white">Dari Database</button>
+        <button id="tabSourceManual" type="button" onclick="setSourceMode('manual')" class="min-h-[36px] rounded-lg text-slate-700 hover:bg-white">Input Manual</button>
       </div>
 
       <!-- Panel Database Invoice (aktif saat mode db) -->
@@ -322,7 +316,7 @@
         <div class="flex gap-1.5">
           <input id="invPickInput" list="invList" type="text" placeholder="Cari No. Invoice / Klien" class="flex-1 min-h-[36px] px-2.5 text-xs font-mono font-bold uppercase bg-white border border-slate-300 rounded-lg" />
           <datalist id="invList"></datalist>
-          <button type="button" onclick="loadFromInvoice()" class="min-h-[36px] px-3 rounded-xl bg-[#16294a] hover:bg-[#0b1222] text-white text-xs font-bold shrink-0 transition">Tarik</button>
+          <button type="button" onclick="loadFromInvoice()" class="min-h-[36px] px-3 rounded-lg bg-[#16294a] hover:bg-[#0b1222] text-white text-xs font-bold shrink-0">Tarik</button>
         </div>
       </div>
 
@@ -335,6 +329,7 @@
             <button type="button" onclick="deleteSelectedAddress()" class="text-[11px] font-extrabold text-[#991b1b] hover:underline">Hapus</button>
           </div>
         </div>
+        <input id="addrSearch" type="search" oninput="renderAddressSelect()" placeholder="Cari nama / no. HP / alamat..." class="w-full min-h-[34px] px-2.5 text-xs bg-white border border-slate-300 rounded-lg" />
         <select id="savedAddrSelect" onchange="applySavedAddress(this.value)" class="w-full min-h-[36px] px-2.5 text-xs bg-white border border-slate-300 rounded-lg font-semibold">
           <option value="">-- Pilih alamat tersimpan --</option>
         </select>
@@ -414,7 +409,7 @@
         <input id="loginEmail" type="email" required placeholder="Email" class="w-full min-h-[40px] px-3 text-sm border rounded-lg" />
         <input id="loginPass" type="password" required placeholder="Password" class="w-full min-h-[40px] px-3 text-sm border rounded-lg" />
         <p id="loginErr" class="text-xs text-[#991b1b] hidden"></p>
-        <button type="submit" class="w-full min-h-[40px] rounded-xl bg-[#0b1222] hover:bg-[#16294a] text-white text-xs font-extrabold">Masuk</button>
+        <button type="submit" class="w-full min-h-[40px] rounded-xl bg-[#16294a] text-white text-xs font-bold">Masuk</button>
       </form>
     </div>
   </div>
@@ -448,6 +443,9 @@
     let draftItem = { source: 'db', orderNo: '', receiver: '', receiverPhone: '', address: '', items: [{ name: '', note: '', qty: 1 }] };
     let unsubInv = null;
     let unsubAddr = null;
+    let unsubCust = null;
+    let customerAddrs = [];
+    let addrOptions = [];
 
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const showPhone = p => String(p || '').trim();
@@ -456,8 +454,8 @@
     function setSourceMode(mode) {
       sourceMode = mode;
       const isDb = mode === 'db';
-      document.getElementById('tabSourceDb').className = `min-h-[36px] rounded-xl ${isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
-      document.getElementById('tabSourceManual').className = `min-h-[36px] rounded-xl ${!isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('tabSourceDb').className = `min-h-[36px] rounded-lg ${isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('tabSourceManual').className = `min-h-[36px] rounded-lg ${!isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
       document.getElementById('dbPanel').classList.toggle('hidden', !isDb);
 
       const orderInput = document.getElementById('fOrderNo');
@@ -679,6 +677,7 @@
         setSourceMode(sourceMode);
         applyFormData(draftItem);
       }
+      loadLocalCustomerAddrs();
       renderAddressSelect();
       renderAll();
     }
@@ -686,14 +685,45 @@
     function saveLocalBatch() { localStorage.setItem(BATCH_KEY, JSON.stringify(batch)); }
     function saveLocalAddr() { localStorage.setItem(ADDR_KEY, JSON.stringify(addressBook)); }
 
+    const LOCAL_CUST_KEY = 'sensasi_crm_customers_v3';
+
+    function normalizeCustomerAddrs(list) {
+      const map = new Map();
+      (list || []).forEach(c => {
+        const receiver = String(c.name || '').trim().toUpperCase();
+        const address = String(c.address || '').trim();
+        if (!receiver || !address) return;
+        const e = { receiver, receiverPhone: showPhone(c.wa), address, updatedAt: String(c.updatedAt || c.createdAt || c.date || '') };
+        const k = addrKey(e);
+        const prev = map.get(k);
+        if (!prev || e.updatedAt > prev.updatedAt) map.set(k, e);
+      });
+      return [...map.values()].sort((x, y) => x.receiver.localeCompare(y.receiver));
+    }
+
+    function loadLocalCustomerAddrs() {
+      try { customerAddrs = normalizeCustomerAddrs(JSON.parse(localStorage.getItem(LOCAL_CUST_KEY) || '[]')); } catch { customerAddrs = []; }
+    }
+
     function renderAddressSelect() {
       const sel = document.getElementById('savedAddrSelect');
+      const q = (document.getElementById('addrSearch')?.value || '').trim().toLowerCase();
+      const bookKeys = new Set(addressBook.map(addrKey));
+      const match = a => !q || `${a.receiver} ${a.receiverPhone || ''} ${a.address || ''}`.toLowerCase().includes(q);
+      addrOptions = [
+        ...addressBook.filter(match).map(a => ({ ...a, _src: 'book' })),
+        ...customerAddrs.filter(a => !bookKeys.has(addrKey(a)) && match(a)).map(a => ({ ...a, _src: 'tx' }))
+      ];
+      const opt = (a, i) => `<option value="${i}">${esc(a.receiver)}${a.receiverPhone ? ' (' + esc(showPhone(a.receiverPhone)) + ')' : ''} — ${esc(String(a.address || '').slice(0, 32))}</option>`;
+      const book = addrOptions.map((a, i) => a._src === 'book' ? opt(a, i) : '').join('');
+      const tx = addrOptions.map((a, i) => a._src === 'tx' ? opt(a, i) : '').join('');
       sel.innerHTML = '<option value="">-- Pilih alamat tersimpan --</option>' +
-        addressBook.map((a, i) => `<option value="${i}">${esc(a.receiver)}${a.receiverPhone ? ' (' + esc(showPhone(a.receiverPhone)) + ')' : ''} — ${esc(a.address.slice(0, 32))}</option>`).join('');
+        (book ? `<optgroup label="Buku Alamat">${book}</optgroup>` : '') +
+        (tx ? `<optgroup label="Dari Data Transaksi">${tx}</optgroup>` : '');
     }
 
     function applySavedAddress(idxStr) {
-      const a = addressBook[Number(idxStr)];
+      const a = addrOptions[Number(idxStr)];
       if (!a) return;
       document.getElementById('fReceiver').value = a.receiver || '';
       document.getElementById('fReceiverPhone').value = showPhone(a.receiverPhone);
@@ -726,9 +756,12 @@
 
     async function deleteSelectedAddress() {
       const sel = document.getElementById('savedAddrSelect');
-      const idx = Number(sel.value);
+      const picked = addrOptions[Number(sel.value)];
+      if (!picked) return alert('Pilih alamat yang ingin dihapus dulu.');
+      if (picked._src === 'tx') return alert('Alamat ini berasal dari Data Transaksi. Ubah atau hapus lewat halaman Data Transaksi.');
+      const idx = addressBook.findIndex(x => addrKey(x) === addrKey(picked));
       const target = addressBook[idx];
-      if (!target) return alert('Pilih alamat yang ingin dihapus dulu.');
+      if (!target) return;
       if (!confirm(`Hapus alamat ${target.receiver}?`)) return;
       const key = addrKey(target);
       addressBook.splice(idx, 1);
@@ -940,7 +973,7 @@
 
       firebase.auth().onAuthStateChanged(user => {
         isLoggedIn = Boolean(user);
-        document.getElementById('btnAuthResi').textContent = isLoggedIn ? 'Logout' : 'Login';
+        document.getElementById('btnAuthResi').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
         document.getElementById('authHint').textContent = isLoggedIn
           ? 'Firestore aktif: invoice & alamat tersinkron.'
           : 'Mode lokal aktif; login untuk sinkron Firestore invoices_history.';
@@ -961,9 +994,15 @@
               renderAddressSelect();
             }
           }, err => console.warn('Snapshot alamat error:', err));
+
+          unsubCust = db.collection(cfg.collections.customers).onSnapshot(snap => {
+            customerAddrs = normalizeCustomerAddrs(snap.docs.map(d => d.data()));
+            renderAddressSelect();
+          }, err => console.warn('Snapshot konsumen error:', err));
         } else if (!isLoggedIn) {
           if (unsubInv) { unsubInv(); unsubInv = null; }
           if (unsubAddr) { unsubAddr(); unsubAddr = null; }
+          if (unsubCust) { unsubCust(); unsubCust = null; loadLocalCustomerAddrs(); renderAddressSelect(); }
         }
       });
     });
