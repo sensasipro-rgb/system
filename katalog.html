@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1222" />
+  <title>Katalog Produk (Drive Sync) — SENSASIPRO.COM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./sensasipro-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #e2e8f0; color: #0f172a; }
+    button, a, select, input, textarea { touch-action: manipulation; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-lg">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="logo.png" alt="Sensasi Productions" onerror="this.classList.add('hidden');document.getElementById('logoFallback').classList.remove('hidden');" class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0" />
+        <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-[#991b1b] text-white font-extrabold text-xs flex items-center justify-center shrink-0">SP</span>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-sm sm:text-base uppercase tracking-wide truncate">
+            SENSASIPRO.COM <span class="text-slate-300 font-bold text-xs sm:text-sm">— Katalog Drive</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 truncate">Clothing, Printing &amp; Digital Art • Apps Script JSON / Sheet CSV + Cache Lokal</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">&larr; Portal</a>
+        <a href="invoice_generator.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Invoice</a>
+        <a href="resi_2.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Resi A4</a>
+        <button type="button" onclick="syncDriveCatalog(true)" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-bold">Sync Drive</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+    <!-- Config Sumber Drive -->
+    <section class="bg-white rounded-2xl border border-slate-300 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+        <div>
+          <h2 class="text-sm font-extrabold text-[#0b1222] uppercase">Sumber Data Google Drive</h2>
+          <p id="syncStatus" class="text-[11px] text-slate-500">Siap • Cache lokal aktif</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" onclick="toggleConfigPanel()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-[#0b1222] border border-slate-300">Pengaturan Feed</button>
+          <button type="button" onclick="copyAppsScriptTemplate()" class="px-3 py-1.5 rounded-lg bg-[#16294a] hover:bg-[#0b1222] font-bold text-white">Copy Apps Script</button>
+        </div>
+      </div>
+
+      <div id="configPanel" class="grid grid-cols-1 lg:grid-cols-12 gap-3 text-xs">
+        <div class="lg:col-span-5">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Apps Script Web App URL (JSON Folder Drive)</label>
+          <input id="feedJsonUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full min-h-[38px] px-3 border border-slate-300 rounded-xl font-mono" />
+        </div>
+        <div class="lg:col-span-5">
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Google Sheets CSV URL (Alternatif Metadata + Drive ID)</label>
+          <input id="feedCsvUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../export?format=csv" class="w-full min-h-[38px] px-3 border border-slate-300 rounded-xl font-mono" />
+        </div>
+        <div class="lg:col-span-2 flex items-end gap-1.5">
+          <button type="button" onclick="saveFeedConfig()" class="w-full min-h-[38px] rounded-xl bg-[#0b1222] hover:bg-[#16294a] text-white font-extrabold">Simpan</button>
+        </div>
+      </div>
+
+      <!-- Filter & Search -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
+          <button type="button" data-cat="ALL" onclick="setCatFilter('ALL')" class="cat-btn px-3 py-2 rounded-xl bg-[#0b1222] text-white">Semua (<span id="cntAll">0</span>)</button>
+          <button type="button" data-cat="CLOTHING" onclick="setCatFilter('CLOTHING')" class="cat-btn px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Clothing (<span id="cntCloth">0</span>)</button>
+          <button type="button" data-cat="PRINTING" onclick="setCatFilter('PRINTING')" class="cat-btn px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Printing (<span id="cntPrint">0</span>)</button>
+          <button type="button" data-cat="DIGITAL_ART" onclick="setCatFilter('DIGITAL_ART')" class="cat-btn px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Digital Art (<span id="cntArt">0</span>)</button>
+        </div>
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial min-w-[240px]">
+          <input id="searchInput" type="search" oninput="renderCatalog()" placeholder="Cari nama produk / SKU / folder..." class="w-full min-h-[38px] px-3 text-xs border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16294a]" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid Katalog -->
+    <section id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></section>
+  </main>
+
+  <script>
+    const cfg = window.SENSASIPRO_DB || {};
+    const FEED_CFG_KEY = 'sensasipro_catalog_feed_v1';
+    const CACHE_KEY = 'sensasipro_catalog_cache_v1';
+
+    const DEMO_ITEMS = [
+      { id: 'BATIK-01', sku: 'CTH-BATIK-01', name: 'SERAGAM BATIK IDENTITAS', category: 'CLOTHING', price: 135000, unit: 'PCS', driveId: '', img: '', folder: 'BATIK_KLATEN' },
+      { id: 'JERSEY-01', sku: 'CTH-JRS-01', name: 'JERSEY PRINTING FULL SUBLIM', category: 'CLOTHING', price: 95000, unit: 'PCS', driveId: '', img: '', folder: 'SPORTSWEAR' },
+      { id: 'AC310-01', sku: 'PRT-AC310-01', name: 'PHOTOBOOTH HOLDER AC 310 GSM', category: 'PRINTING', price: 2500, unit: 'LBR', driveId: '', img: '', folder: 'ART_CARTON' },
+      { id: 'LOGO-01', sku: 'ART-LOGO-01', name: 'PAKET BRANDING & LOGO VECTOR', category: 'DIGITAL_ART', price: 350000, unit: 'PAKET', driveId: '', img: '', folder: 'DIGITAL_KIT' }
+    ];
+
+    let state = {
+      feedJsonUrl: cfg.catalogFeedUrl || '',
+      feedCsvUrl: cfg.catalogCsvUrl || '',
+      category: 'ALL',
+      items: []
+    };
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const fmtRp = n => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+
+    function extractDriveId(input = '') {
+      const s = String(input || '').trim();
+      if (!s) return '';
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) return s;
+      const m1 = s.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+      if (m1) return m1[1];
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+      return m2 ? m2[1] : '';
+    }
+
+    function resolveImageUrl(item) {
+      if (item.img && /^https?:\/\//i.test(item.img)) return item.img;
+      const id = extractDriveId(item.driveId || item.img || '');
+      return id ? `https://lh3.googleusercontent.com/d/${id}` : '';
+    }
+
+    function normCat(v) {
+      const k = String(v || '').trim().toUpperCase();
+      if (k.includes('CLOTH') || k.includes('BATIK') || k.includes('JERSEY') || k.includes('KONVEK')) return 'CLOTHING';
+      if (k.includes('DIGITAL') || k.includes('ART') || k.includes('DESAIN')) return 'DIGITAL_ART';
+      return 'PRINTING';
+    }
+
+    function normalizeItem(raw, idx = 0) {
+      const name = String(raw.name || raw.title || raw.fileName || `PRODUK ${idx + 1}`).trim().toUpperCase();
+      const driveId = extractDriveId(raw.driveId || raw.fileId || raw.id || raw.url || raw.img || '');
+      return {
+        id: String(raw.id || driveId || `ITEM-${idx + 1}`).trim(),
+        sku: String(raw.sku || raw.code || `SP-${String(idx + 1).padStart(3, '0')}`).trim().toUpperCase(),
+        name,
+        category: normCat(raw.category || raw.folder || name),
+        price: Number(String(raw.price || 0).replace(/[^\d]/g, '')) || 0,
+        unit: String(raw.unit || 'PCS').trim().toUpperCase(),
+        driveId,
+        img: String(raw.img || raw.thumbnail || raw.url || '').trim(),
+        folder: String(raw.folder || 'DRIVE').trim().toUpperCase()
+      };
+    }
+
+    function parseCsv(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/^"|"$/g, ''));
+      return lines.slice(1).map((line, i) => {
+        const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+        const row = {};
+        headers.forEach((h, idx) => { row[h] = String(cols[idx] || '').replace(/^"|"$/g, '').trim(); });
+        return normalizeItem(row, i);
+      });
+    }
+
+    function loadFeedConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FEED_CFG_KEY) || '{}');
+        if (saved.feedJsonUrl) state.feedJsonUrl = saved.feedJsonUrl;
+        if (saved.feedCsvUrl) state.feedCsvUrl = saved.feedCsvUrl;
+      } catch {}
+      document.getElementById('feedJsonUrl').value = state.feedJsonUrl;
+      document.getElementById('feedCsvUrl').value = state.feedCsvUrl;
+
+      try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        state.items = Array.isArray(cached) && cached.length ? cached : DEMO_ITEMS;
+      } catch {
+        state.items = DEMO_ITEMS;
+      }
+    }
+
+    function saveFeedConfig() {
+      state.feedJsonUrl = document.getElementById('feedJsonUrl').value.trim();
+      state.feedCsvUrl = document.getElementById('feedCsvUrl').value.trim();
+      localStorage.setItem(FEED_CFG_KEY, JSON.stringify({ feedJsonUrl: state.feedJsonUrl, feedCsvUrl: state.feedCsvUrl }));
+      syncDriveCatalog(true);
+    }
+
+    function toggleConfigPanel() {
+      document.getElementById('configPanel').classList.toggle('hidden');
+    }
+
+    async function syncDriveCatalog(showMsg = false) {
+      const statusEl = document.getElementById('syncStatus');
+      let loaded = [];
+      try {
+        if (state.feedJsonUrl) {
+          statusEl.textContent = 'Mengambil JSON dari Apps Script...';
+          const res = await fetch(state.feedJsonUrl, { cache: 'no-store' });
+          const data = await res.json();
+          const arr = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
+          loaded = arr.map((x, i) => normalizeItem(x, i));
+        } else if (state.feedCsvUrl) {
+          statusEl.textContent = 'Mengambil CSV dari Google Sheets...';
+          const res = await fetch(state.feedCsvUrl, { cache: 'no-store' });
+          const csv = await res.text();
+          loaded = parseCsv(csv);
+        }
+        if (loaded.length) {
+          state.items = loaded;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(loaded));
+          statusEl.textContent = `Sinkron Drive sukses: ${loaded.length} produk`;
+        } else if (showMsg) {
+          statusEl.textContent = 'Feed belum diisi / kosong — menampilkan cache/demo.';
+        }
+      } catch (err) {
+        statusEl.textContent = `Gagal sync Drive (${err.message}) — memakai cache lokal.`;
+      }
+      renderCatalog();
+    }
+
+    function setCatFilter(cat) {
+      state.category = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = `cat-btn px-3 py-2 rounded-xl ${active ? 'bg-[#0b1222] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+      });
+      renderCatalog();
+    }
+
+    function sendToInvoice(item) {
+      const payload = {
+        sku: item.sku,
+        name: item.name,
+        category: item.category,
+        price: item.price,
+        unit: item.unit,
+        driveId: item.driveId
+      };
+      localStorage.setItem('sensasipro_catalog_draft_item_v1', JSON.stringify(payload));
+      window.location.href = `invoice_generator.html?sku=${encodeURIComponent(item.sku)}`;
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const items = state.items;
+
+      document.getElementById('cntAll').textContent = items.length;
+      document.getElementById('cntCloth').textContent = items.filter(x => x.category === 'CLOTHING').length;
+      document.getElementById('cntPrint').textContent = items.filter(x => x.category === 'PRINTING').length;
+      document.getElementById('cntArt').textContent = items.filter(x => x.category === 'DIGITAL_ART').length;
+
+      const filtered = items.filter(x => {
+        const catOk = state.category === 'ALL' || x.category === state.category;
+        const qOk = !q || `${x.sku} ${x.name} ${x.folder} ${x.category}`.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      const grid = document.getElementById('catalogGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-slate-300 p-8 text-center text-sm text-slate-500">Tidak ada produk yang cocok.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((it, idx) => {
+        const imgUrl = resolveImageUrl(it);
+        return `
+          <article class="bg-white rounded-2xl border border-slate-300 overflow-hidden shadow-sm flex flex-col">
+            <div class="aspect-[4/3] bg-slate-100 border-b border-slate-200 flex items-center justify-center overflow-hidden relative">
+              ${imgUrl
+                ? `<img src="${esc(imgUrl)}" alt="${esc(it.name)}" loading="lazy" onerror="this.remove();" class="w-full h-full object-cover" />`
+                : `<span class="text-xs font-extrabold text-slate-400 uppercase px-3 text-center">${esc(it.folder)} • NO DRIVE IMAGE</span>`
+              }
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#0b1222]/90 text-white text-[10px] font-extrabold uppercase">${esc(it.category.replace('_', ' '))}</span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-mono font-bold text-[#991b1b]">${esc(it.sku)}</div>
+                <h3 class="font-extrabold text-sm text-[#0b1222] leading-snug mt-0.5">${esc(it.name)}</h3>
+                <div class="text-[11px] text-slate-500 mt-1">Folder: ${esc(it.folder)} • Satuan: ${esc(it.unit)}</div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <div class="font-extrabold text-sm text-[#16294a]">${fmtRp(it.price)}</div>
+                <div class="flex items-center gap-1.5">
+                  ${it.driveId ? `<a href="https://drive.google.com/file/d/${encodeURIComponent(it.driveId)}/view" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">Drive</a>` : ''}
+                  <button type="button" onclick='sendToInvoice(${JSON.stringify(it).replace(/'/g, "&#39;")})' class="px-2.5 py-1.5 rounded-lg bg-[#991b1b] hover:bg-[#7f1d1d] text-[11px] font-bold text-white">Ke Invoice</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function copyAppsScriptTemplate() {
+      const code = `function doGet(e) {
+  const folderId = 'MASUKKAN_FOLDER_ID_DRIVE';
+  const folder = DriveApp.getFolderById(folderId);
+  const files = folder.getFiles();
+  const items = [];
+  while (files.hasNext()) {
+    const f = files.next();
+    if (!/^image\\//i.test(f.getMimeType())) continue;
+    items.push({
+      id: f.getId(),
+      driveId: f.getId(),
+      sku: f.getName().split('.')[0].toUpperCase(),
+      name: f.getName().replace(/\\.[^.]+$/, '').replace(/[_-]+/g, ' ').toUpperCase(),
+      category: 'PRINTING',
+      folder: folder.getName().toUpperCase(),
+      price: 0,
+      unit: 'PCS'
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ items }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+      navigator.clipboard?.writeText(code).then(() => alert('Template Apps Script disalin ke clipboard.')).catch(() => alert('Gagal menyalin otomatis.'));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFeedConfig();
+      renderCatalog();
+      if (state.feedJsonUrl || state.feedCsvUrl) syncDriveCatalog(false);
+    });
+  </script>
+</body>
+</html>

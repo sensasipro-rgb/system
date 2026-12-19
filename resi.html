@@ -59,7 +59,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       padding: 7px 11px;
       background: linear-gradient(90deg, #0b1222 0%, #16294a 100%);
       color: #ffffff;
@@ -89,6 +89,25 @@
       letter-spacing: 0.7px;
       text-transform: uppercase;
       color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .label-meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .label-cat {
+      font-size: 8.2px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #0b1222;
+      background: #e2e8f0;
+      padding: 2px 5.5px;
+      border-radius: 4px;
       white-space: nowrap;
     }
 
@@ -268,7 +287,7 @@
           <h1 class="font-extrabold text-sm sm:text-base uppercase tracking-wide truncate text-white">
             SENSASIPRO.COM <span class="text-slate-300 font-bold text-xs sm:text-sm">— Label Alamat &amp; Barang (4/A4)</span>
           </h1>
-          <p class="text-[11px] text-slate-400 truncate">Mode Database &amp; Manual • Live editing aktif • Pengirim tetap di bawah</p>
+          <p class="text-[11px] text-slate-400 truncate">Clothing, Printing &amp; Digital Art • Mode Database &amp; Manual • Live editing aktif</p>
         </div>
       </div>
 
@@ -276,7 +295,7 @@
         <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">&larr; Portal</a>
         <a href="invoice_generator.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Invoice</a>
         <a href="data_transaksi.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Data Transaksi</a>
-        <a href="tracking_admin.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Admin</a>
+        <a href="tracking_admin_2.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Admin</a>
         <a href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Tracking</a>
         <button type="button" onclick="window.print()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-bold">Print A4</button>
         <button id="btnAuthResi" type="button" onclick="handleAuth()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-white hover:bg-slate-100 text-[#0b1222] font-extrabold">Login Admin</button>
@@ -304,17 +323,17 @@
       <!-- Panel Database Invoice (aktif saat mode db) -->
       <div id="dbPanel" class="p-3 rounded-xl bg-slate-50 border border-[#16294a]/30 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
-          <label class="text-[11px] font-extrabold text-[#16294a] uppercase">Database Invoice (Invoice Terkunci)</label>
+          <label class="text-[11px] font-extrabold text-[#16294a] uppercase">Database Order (INV + TX + TRK)</label>
           <div class="flex items-center gap-2">
-            <span id="invDbCount" class="text-[10px] font-bold text-slate-600">0 inv</span>
+            <span id="invDbCount" class="text-[10px] font-bold text-slate-600">0 data</span>
             <button type="button" onclick="refreshInvoicesOnce()" class="text-[10px] font-extrabold text-[#991b1b] hover:underline">Refresh</button>
           </div>
         </div>
         <select id="invSelect" onchange="pickInvoiceFromSelect(this.value)" class="w-full min-h-[36px] px-2 text-xs bg-white border border-slate-300 rounded-lg font-semibold">
-          <option value="">-- Pilih invoice tersimpan --</option>
+          <option value="">-- Pilih invoice / order tersimpan --</option>
         </select>
         <div class="flex gap-1.5">
-          <input id="invPickInput" list="invList" type="text" placeholder="Cari No. Invoice / Klien" class="flex-1 min-h-[36px] px-2.5 text-xs font-mono font-bold uppercase bg-white border border-slate-300 rounded-lg" />
+          <input id="invPickInput" list="invList" type="text" placeholder="Cari No. Invoice / Order / Klien" class="flex-1 min-h-[36px] px-2.5 text-xs font-mono font-bold uppercase bg-white border border-slate-300 rounded-lg" />
           <datalist id="invList"></datalist>
           <button type="button" onclick="loadFromInvoice()" class="min-h-[36px] px-3 rounded-lg bg-[#16294a] hover:bg-[#0b1222] text-white text-xs font-bold shrink-0">Tarik</button>
         </div>
@@ -349,14 +368,24 @@
             <input id="fOrderNo" type="text" required placeholder="INV/SP/..." class="w-full min-h-[36px] px-2.5 font-mono font-bold uppercase border border-slate-300 rounded-lg" />
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">No. WA / HP Penerima</label>
-            <input id="fReceiverPhone" type="text" autocomplete="off" data-lpignore="true" placeholder="08xxxxxxxxxx" class="w-full min-h-[36px] px-2.5 font-mono border border-slate-300 rounded-lg" />
+            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Kategori Produk</label>
+            <select id="fCategory" onchange="syncLiveFromForm()" class="w-full min-h-[36px] px-2 bg-white font-bold border border-slate-300 rounded-lg">
+              <option value="PRINTING">Printing</option>
+              <option value="CLOTHING">Clothing</option>
+              <option value="DIGITAL_ART">Digital Art</option>
+            </select>
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Nama Penerima (live edit)</label>
-          <input id="fReceiver" type="text" required placeholder="Nama penerima" class="w-full min-h-[36px] px-2.5 font-bold uppercase border border-slate-300 rounded-lg" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">Nama Penerima (live edit)</label>
+            <input id="fReceiver" type="text" required placeholder="Nama penerima" class="w-full min-h-[36px] px-2.5 font-bold uppercase border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">No. WA / HP Penerima</label>
+            <input id="fReceiverPhone" type="text" autocomplete="off" data-lpignore="true" placeholder="08xxxxxxxxxx" class="w-full min-h-[36px] px-2.5 font-mono border border-slate-300 rounded-lg" />
+          </div>
         </div>
 
         <div>
@@ -374,6 +403,11 @@
           </div>
           <div id="itemRows" class="space-y-1.5"></div>
         </div>
+
+        <label class="flex items-center gap-2 text-[11px] text-slate-700 cursor-pointer">
+          <input id="showCatBadgeCheck" type="checkbox" checked onchange="renderAll()" class="rounded border-slate-400 text-[#16294a]" />
+          <span>Tampilkan badge kategori di label</span>
+        </label>
 
         <div class="p-2.5 rounded-lg bg-slate-100 border-l-4 border-[#991b1b] text-[10.5px] text-slate-700 leading-snug">
           <strong class="text-[#0b1222]">Pengirim Tetap:</strong> SENSASIPRO.COM (08994177359) — Bentakan, Danguran, RT 02 / RW 13, Kec. Klaten Selatan, Kab. Klaten, Kode Pos 57425.
@@ -420,7 +454,18 @@
     const firebaseConfig = cfg.firebaseConfig;
     const ADDR_KEY = 'sensasi_label_addresses_v2';
     const BATCH_KEY = 'sensasi_label_batch_v2';
-    const INV_LOCAL_KEYS = ['sensasi_invoices_history_v1', 'invoices_history', 'sensasi_invoices_v1'];
+    const ACTIVE_KEY = 'sensasi_label_active_v2';
+    const RECENT_KEY = 'sensasipro_recent_orders_v1';
+    const LOCAL_CUST_KEY = 'sensasi_crm_customers_v3';
+    const INV_LOCAL_KEYS = ['sensasi_invoices_history_v1', 'invoices_history', 'sensasi_invoices_v1', 'sensasi_invoices_v2'];
+    const TRACK_LOCAL_KEYS = ['sensasi_tracking_orders_v1', 'tracking_orders', 'sensasipro_tracking_v1'];
+    const isBlankLabel = b => !b || (!b.receiver && !b.address && !b.orderNo);
+
+    const CATEGORY_LABELS = {
+      CLOTHING: 'CLOTHING',
+      PRINTING: 'PRINTING',
+      DIGITAL_ART: 'DIGITAL ART'
+    };
 
     const FIXED_SENDER = {
       name: 'SENSASIPRO.COM',
@@ -440,8 +485,10 @@
     let addressBook = [];
     let batch = [];
     let activeIndex = -1;
-    let draftItem = { source: 'db', orderNo: '', receiver: '', receiverPhone: '', address: '', items: [{ name: '', note: '', qty: 1 }] };
+    let draftItem = { source: 'db', category: 'PRINTING', orderNo: '', receiver: '', receiverPhone: '', address: '', items: [{ name: '', note: '', qty: 1 }] };
     let unsubInv = null;
+    let unsubTx = null;
+    let unsubTrk = null;
     let unsubAddr = null;
     let unsubCust = null;
     let customerAddrs = [];
@@ -450,6 +497,32 @@
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const showPhone = p => String(p || '').trim();
     const addrKey = a => `${String(a.receiver || '').trim().toLowerCase()}|${showPhone(a.receiverPhone || a.phone)}`;
+
+    const normCategory = v => {
+      const k = String(v || '').trim().toUpperCase();
+      if (CATEGORY_LABELS[k]) return k;
+      if (k.includes('CLOTH') || k.includes('KONVEK') || k.includes('BATIK') || k.includes('JERSEY')) return 'CLOTHING';
+      if (k.includes('DIGITAL') || k.includes('DESAIN') || k.includes('ART')) return 'DIGITAL_ART';
+      return 'PRINTING';
+    };
+
+    const detectCategoryFromItems = (items, fallback = 'PRINTING') => {
+      const txt = (items || []).map(it => `${it.name || ''} ${it.note || ''}`).join(' ').toLowerCase();
+      if (/\b(kaos|kemeja|batik|jersey|jaket|hoodie|polo|celana|rok|seragam|konveksi|bordir|gamis|koko|almamater)\b/.test(txt)) return 'CLOTHING';
+      if (/\b(logo|desain|design|mockup|vektor|ilustrasi|cover|feed|banner digital|digital art)\b/.test(txt)) return 'DIGITAL_ART';
+      return normCategory(fallback);
+    };
+
+    function pushRecentOrder(inv, name = '') {
+      const clean = String(inv || '').trim().toUpperCase();
+      if (!clean) return;
+      try {
+        const prev = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+        const list = (Array.isArray(prev) ? prev : []).filter(x => x.inv !== clean);
+        list.unshift({ inv: clean, name: String(name || '').trim().toUpperCase(), at: Date.now() });
+        localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6)));
+      } catch {}
+    }
 
     function setSourceMode(mode) {
       sourceMode = mode;
@@ -474,27 +547,58 @@
       syncLiveFromForm();
     }
 
-    function normalizeInvoiceDoc(raw, fallbackId = '') {
+    function normalizeOrderDoc(raw, fallbackId = '', origin = 'INV') {
       const d = raw && typeof raw.data === 'object' ? raw.data : (raw || {});
-      const invoiceNumber = String(raw?.invoiceNumber || d.invoiceNumber || raw?.number || d.number || fallbackId || '').trim().toUpperCase();
-      const clientName = String(raw?.clientName || d.clientName || d.customerName || d.client || '').trim();
-      const clientPhone = showPhone(d.clientPhone || d.phone || d.whatsapp || raw?.clientPhone || '');
-      const clientAddress = String(d.clientAddress || d.address || d.shippingAddress || raw?.clientAddress || '').trim();
+      const invoiceNumber = String(
+        raw?.invoiceNumber || d.invoiceNumber || raw?.orderNo || d.orderNo ||
+        raw?.inv || d.inv || raw?.number || d.number || raw?.code || fallbackId || ''
+      ).trim().toUpperCase();
+      const clientName = String(
+        raw?.clientName || d.clientName || d.customerName || d.client || d.name || d.receiver || ''
+      ).trim();
+      const clientPhone = showPhone(d.clientPhone || d.phone || d.whatsapp || d.wa || raw?.clientPhone || raw?.wa || '');
+      const clientAddress = String(d.clientAddress || d.address || d.shippingAddress || raw?.clientAddress || raw?.address || '').trim();
       const rawItems = Array.isArray(d.items) ? d.items : (Array.isArray(raw?.items) ? raw.items : []);
       const items = rawItems.map(it => ({
         name: String(it.desc || it.name || it.item || it.product || 'Barang Pesanan').trim(),
         note: String(it.note || it.unit || it.size || '-').trim(),
         qty: Number(it.qty || it.quantity || 1) || 1
       }));
-      return { invoiceNumber, clientName, clientPhone, clientAddress, items: items.length ? items : [{ name: 'Barang Pesanan', note: '-', qty: 1 }] };
+      if (!items.length && (raw?.item || d.item || raw?.product || d.product)) {
+        items.push({
+          name: String(raw?.item || d.item || raw?.product || d.product).trim(),
+          note: String(raw?.note || d.note || '-').trim(),
+          qty: Number(raw?.qty || d.qty || 1) || 1
+        });
+      }
+      const normalizedItems = items.length ? items : [{ name: 'Barang Pesanan', note: '-', qty: 1 }];
+      const category = detectCategoryFromItems(normalizedItems, raw?.category || d.category || 'PRINTING');
+      const src = String(raw?._origin || origin || 'INV').toUpperCase();
+      return { invoiceNumber, clientName, clientPhone, clientAddress, category, items: normalizedItems, _origin: src };
     }
 
-    function mergeInvoices(list) {
+    function mergeOrders(list) {
+      const priority = { INV: 3, TRK: 2, TX: 1 };
       const map = new Map();
       [...invoicesCache, ...list].forEach(item => {
-        const n = normalizeInvoiceDoc(item);
+        const n = normalizeOrderDoc(item, '', item?._origin || 'INV');
         if (!n.invoiceNumber && !n.clientName) return;
-        map.set(n.invoiceNumber || n.clientName.toUpperCase(), n);
+        const key = n.invoiceNumber || `NAME:${n.clientName.toUpperCase()}`;
+        const prev = map.get(key);
+        if (!prev) {
+          map.set(key, n);
+        } else {
+          const keepNew = (priority[n._origin] || 0) > (priority[prev._origin] || 0);
+          map.set(key, {
+            invoiceNumber: prev.invoiceNumber || n.invoiceNumber,
+            clientName: (keepNew ? n.clientName : prev.clientName) || prev.clientName || n.clientName,
+            clientPhone: (keepNew ? n.clientPhone : prev.clientPhone) || prev.clientPhone || n.clientPhone,
+            clientAddress: (keepNew ? n.clientAddress : prev.clientAddress) || prev.clientAddress || n.clientAddress,
+            category: keepNew ? n.category : prev.category,
+            items: (prev.items?.[0]?.name && prev.items[0].name !== 'Barang Pesanan') ? prev.items : n.items,
+            _origin: keepNew ? n._origin : prev._origin
+          });
+        }
       });
       invoicesCache = Array.from(map.values()).sort((a, b) => b.invoiceNumber.localeCompare(a.invoiceNumber));
       renderInvoiceControls();
@@ -505,35 +609,72 @@
       INV_LOCAL_KEYS.forEach(k => {
         try {
           const parsed = JSON.parse(localStorage.getItem(k) || 'null');
-          if (Array.isArray(parsed)) parsed.forEach(x => found.push(normalizeInvoiceDoc(x)));
-          else if (parsed && typeof parsed === 'object') Object.entries(parsed).forEach(([id, v]) => found.push(normalizeInvoiceDoc(v, id)));
+          if (Array.isArray(parsed)) parsed.forEach(x => found.push(normalizeOrderDoc(x, '', 'INV')));
+          else if (parsed && typeof parsed === 'object') Object.entries(parsed).forEach(([id, v]) => found.push(normalizeOrderDoc(v, id, 'INV')));
         } catch {}
       });
-      if (found.length) mergeInvoices(found);
+      TRACK_LOCAL_KEYS.forEach(k => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+          if (Array.isArray(parsed)) parsed.forEach(x => found.push(normalizeOrderDoc(x, '', 'TRK')));
+          else if (parsed && typeof parsed === 'object') Object.entries(parsed).forEach(([id, v]) => found.push(normalizeOrderDoc(v, id, 'TRK')));
+        } catch {}
+      });
+      try {
+        const cust = JSON.parse(localStorage.getItem(LOCAL_CUST_KEY) || '[]');
+        if (Array.isArray(cust)) {
+          cust.forEach((c, idx) => {
+            const ref = c.invoiceNumber || c.orderNo || c.inv || c.code || (c.name ? `TX/${String(idx + 1).padStart(3, '0')}` : '');
+            if (ref || c.name) found.push(normalizeOrderDoc({ ...c, invoiceNumber: ref }, '', 'TX'));
+          });
+        }
+      } catch {}
+      if (found.length) mergeOrders(found);
     }
 
-    async function refreshInvoicesOnce() {
-      loadLocalInvoices();
-      if (!isLoggedIn) return;
+    async function safeCollectionGet(colName, origin) {
+      if (!colName) return [];
       try {
-        const snap = await db.collection(cfg.collections.invoices).limit(400).get();
-        const remote = snap.docs.map(doc => normalizeInvoiceDoc(doc.data(), doc.id));
-        invoicesCache = [];
-        loadLocalInvoices();
-        mergeInvoices(remote);
-      } catch (err) {
-        console.warn('Refresh invoice gagal:', err);
+        const snap = await db.collection(colName).limit(500).get();
+        return snap.docs.map(doc => normalizeOrderDoc(doc.data(), doc.id, origin));
+      } catch {
+        return [];
       }
     }
 
+    async function refreshInvoicesOnce() {
+      invoicesCache = [];
+      loadLocalInvoices();
+      if (isLoggedIn) {
+        const cols = cfg.collections || {};
+        const results = await Promise.all([
+          safeCollectionGet(cols.invoices || 'invoices_history', 'INV'),
+          safeCollectionGet('invoices', 'INV'),
+          safeCollectionGet(cols.tracking || 'tracking_orders', 'TRK'),
+          safeCollectionGet(cols.customers || 'customers_db', 'TX')
+        ]);
+        mergeOrders(results.flat());
+      }
+      renderInvoiceControls();
+    }
+
     function renderInvoiceControls() {
-      document.getElementById('invDbCount').textContent = `${invoicesCache.length} inv`;
+      const counts = invoicesCache.reduce((acc, x) => {
+        acc[x._origin || 'INV'] = (acc[x._origin || 'INV'] || 0) + 1;
+        return acc;
+      }, {});
+      const parts = [];
+      if (counts.INV) parts.push(`${counts.INV} inv`);
+      if (counts.TX) parts.push(`${counts.TX} tx`);
+      if (counts.TRK) parts.push(`${counts.TRK} trk`);
+      document.getElementById('invDbCount').textContent = parts.length ? `${invoicesCache.length} (${parts.join('·')})` : '0 data';
+
       document.getElementById('invList').innerHTML = invoicesCache
-        .map(i => `<option value="${esc(i.invoiceNumber)}">${esc(i.clientName)}</option>`).join('');
+        .map(i => `<option value="${esc(i.invoiceNumber)}">[${esc(i._origin || 'INV')}] ${esc(i.clientName)}</option>`).join('');
       const sel = document.getElementById('invSelect');
       const prev = sel.value;
-      sel.innerHTML = '<option value="">-- Pilih invoice tersimpan --</option>' +
-        invoicesCache.map(i => `<option value="${esc(i.invoiceNumber)}">${esc(i.invoiceNumber)} — ${esc(i.clientName || 'Tanpa Nama')}</option>`).join('');
+      sel.innerHTML = '<option value="">-- Pilih invoice / order tersimpan --</option>' +
+        invoicesCache.map(i => `<option value="${esc(i.invoiceNumber)}">[${esc(i._origin || 'INV')}] ${esc(i.invoiceNumber)} — ${esc(i.clientName || 'Tanpa Nama')}</option>`).join('');
       if (prev) sel.value = prev;
     }
 
@@ -545,7 +686,7 @@
 
     function loadFromInvoice() {
       const rawQ = document.getElementById('invPickInput').value.trim().toUpperCase();
-      if (!rawQ) return alert('Pilih atau ketik nomor invoice / nama klien dulu.');
+      if (!rawQ) return alert('Pilih atau ketik nomor invoice / order / nama klien dulu.');
       const found = invoicesCache.find(i =>
         i.invoiceNumber.toUpperCase() === rawQ ||
         i.invoiceNumber.toUpperCase().includes(rawQ) ||
@@ -553,18 +694,20 @@
       );
       if (!found) {
         return alert(isLoggedIn
-          ? 'Invoice tidak ditemukan di database.'
-          : 'Invoice tidak ditemukan di lokal. Coba klik Login untuk tarik dari Firestore.');
+          ? 'Data tidak ditemukan di Invoice, Data Transaksi, maupun Tracking.'
+          : 'Data tidak ditemukan di lokal. Coba klik Login Admin untuk tarik dari Firestore.');
       }
       setSourceMode('db');
       applyFormData({
         source: 'db',
+        category: found.category || detectCategoryFromItems(found.items),
         orderNo: found.invoiceNumber,
         receiver: found.clientName.toUpperCase(),
         receiverPhone: showPhone(found.clientPhone),
         address: found.clientAddress,
         items: found.items.map(it => ({ ...it }))
       });
+      pushRecentOrder(found.invoiceNumber, found.clientName);
       syncLiveFromForm();
     }
 
@@ -603,6 +746,7 @@
         <button type="button" onclick="removeItemRow(this)" class="col-span-1 text-[#991b1b] font-bold text-center">&times;</button>
       `;
       wrap.appendChild(div);
+      syncLiveFromForm();
     }
 
     function getItemRows() {
@@ -617,6 +761,7 @@
     function readFormData() {
       return {
         source: sourceMode,
+        category: normCategory(document.getElementById('fCategory').value),
         orderNo: document.getElementById('fOrderNo').value.trim().toUpperCase(),
         receiver: document.getElementById('fReceiver').value.trim().toUpperCase(),
         receiverPhone: showPhone(document.getElementById('fReceiverPhone').value),
@@ -627,6 +772,7 @@
 
     function applyFormData(item) {
       document.getElementById('fOrderNo').value = item.orderNo || '';
+      document.getElementById('fCategory').value = normCategory(item.category || detectCategoryFromItems(item.items));
       document.getElementById('fReceiver').value = item.receiver || '';
       document.getElementById('fReceiverPhone').value = showPhone(item.receiverPhone);
       document.getElementById('fAddr').value = item.address || '';
@@ -659,7 +805,8 @@
 
     function startNewDraft() {
       activeIndex = -1;
-      draftItem = { source: sourceMode, orderNo: '', receiver: '', receiverPhone: '', address: '', items: [{ name: '', note: '', qty: 1 }] };
+      localStorage.setItem(ACTIVE_KEY, '-1');
+      draftItem = { source: sourceMode, category: 'PRINTING', orderNo: '', receiver: '', receiverPhone: '', address: '', items: [{ name: '', note: '', qty: 1 }] };
       applyFormData(draftItem);
       if (sourceMode === 'manual') setSourceMode('manual');
       renderAll();
@@ -668,24 +815,27 @@
     function loadLocalState() {
       try { addressBook = JSON.parse(localStorage.getItem(ADDR_KEY) || '[]'); } catch { addressBook = []; }
       try { batch = JSON.parse(localStorage.getItem(BATCH_KEY) || '[]'); } catch { batch = []; }
-      activeIndex = batch.length ? 0 : -1;
+      if (!Array.isArray(batch)) batch = [];
+      const ai = parseInt(localStorage.getItem(ACTIVE_KEY) || '', 10);
+      activeIndex = batch.length ? ((ai >= 0 && ai < batch.length) ? ai : 0) : -1;
       if (activeIndex >= 0) {
-        sourceMode = batch[0].source === 'manual' ? 'manual' : 'db';
+        sourceMode = batch[activeIndex].source === 'manual' ? 'manual' : 'db';
+        applyFormData(batch[activeIndex]);
         setSourceMode(sourceMode);
-        applyFormData(batch[0]);
       } else {
-        setSourceMode(sourceMode);
         applyFormData(draftItem);
+        setSourceMode(sourceMode);
       }
       loadLocalCustomerAddrs();
       renderAddressSelect();
       renderAll();
     }
 
-    function saveLocalBatch() { localStorage.setItem(BATCH_KEY, JSON.stringify(batch)); }
+    function saveLocalBatch() {
+      localStorage.setItem(BATCH_KEY, JSON.stringify(batch));
+      localStorage.setItem(ACTIVE_KEY, String(activeIndex));
+    }
     function saveLocalAddr() { localStorage.setItem(ADDR_KEY, JSON.stringify(addressBook)); }
-
-    const LOCAL_CUST_KEY = 'sensasi_crm_customers_v3';
 
     function normalizeCustomerAddrs(list) {
       const map = new Map();
@@ -693,7 +843,7 @@
         const receiver = String(c.name || '').trim().toUpperCase();
         const address = String(c.address || '').trim();
         if (!receiver || !address) return;
-        const e = { receiver, receiverPhone: showPhone(c.wa), address, updatedAt: String(c.updatedAt || c.createdAt || c.date || '') };
+        const e = { receiver, receiverPhone: showPhone(c.wa || c.phone), address, updatedAt: String(c.updatedAt || c.createdAt || c.date || '') };
         const k = addrKey(e);
         const prev = map.get(k);
         if (!prev || e.updatedAt > prev.updatedAt) map.set(k, e);
@@ -777,14 +927,15 @@
       e.preventDefault();
       const data = readFormData();
       if (sourceMode === 'db' && !data.orderNo) {
-        return alert('Mode Database: pilih/tarik invoice terlebih dahulu.');
+        return alert('Mode Database: pilih/tarik invoice atau order terlebih dahulu.');
       }
       if (document.getElementById('autoSaveAddrCheck').checked) {
-        saveAddressToBook(false);
+        await saveAddressToBook(false);
       }
       batch.push(data);
       activeIndex = batch.length - 1;
       saveLocalBatch();
+      pushRecentOrder(data.orderNo, data.receiver);
       updateEditorHeader();
       renderAll();
     }
@@ -793,35 +944,39 @@
       if (activeIndex < 0 || !batch[activeIndex]) return;
       const data = readFormData();
       if (document.getElementById('autoSaveAddrCheck').checked) {
-        saveAddressToBook(false);
+        await saveAddressToBook(false);
       }
       batch[activeIndex] = data;
       saveLocalBatch();
+      pushRecentOrder(data.orderNo, data.receiver);
       renderAll();
     }
 
     function loadBatchItemToForm(idx) {
       if (!batch[idx]) return;
       activeIndex = idx;
+      localStorage.setItem(ACTIVE_KEY, String(activeIndex));
       const item = batch[idx];
       setSourceMode(item.source === 'manual' ? 'manual' : 'db');
       applyFormData(item);
+      pushRecentOrder(item.orderNo, item.receiver);
       renderAll();
     }
 
     function removeBatchItem(idx) {
       batch.splice(idx, 1);
-      saveLocalBatch();
       if (activeIndex === idx) {
         activeIndex = batch.length ? Math.min(idx, batch.length - 1) : -1;
+        saveLocalBatch();
         if (activeIndex >= 0) {
           setSourceMode(batch[activeIndex].source === 'manual' ? 'manual' : 'db');
           applyFormData(batch[activeIndex]);
         } else {
           applyFormData(draftItem);
         }
-      } else if (activeIndex > idx) {
-        activeIndex -= 1;
+      } else {
+        if (activeIndex > idx) activeIndex -= 1;
+        saveLocalBatch();
         updateEditorHeader();
       }
       renderAll();
@@ -839,6 +994,8 @@
 
     function renderLabelCard(item, idx, isActive) {
       const receiverPhone = showPhone(item.receiverPhone);
+      const showCat = document.getElementById('showCatBadgeCheck')?.checked !== false;
+      const catKey = normCategory(item.category || detectCategoryFromItems(item.items));
       const rowsHtml = (item.items || []).slice(0, 6).map((it, i) => `
         <tr>
           <td class="w-6 font-semibold">${i + 1}</td>
@@ -856,7 +1013,10 @@
                 <img src="logo.png" alt="Sensasi Productions" onerror="this.style.display='none'" class="label-logo" />
                 <span class="label-brand">${esc(FIXED_SENDER.name)}</span>
               </div>
-              <span class="label-order">${esc(item.orderNo || 'DRAFT')}</span>
+              <div class="label-meta-badges">
+                ${showCat ? `<span class="label-cat">${esc(CATEGORY_LABELS[catKey])}</span>` : ''}
+                <span class="label-order">${esc(item.orderNo || 'DRAFT')}</span>
+              </div>
             </div>
 
             <div class="label-receiver">
@@ -903,14 +1063,17 @@
       document.getElementById('sheetTotalInfo').textContent = `${batch.length ? Math.ceil(batch.length / 4) : 0} lembar A4`;
 
       document.getElementById('batchList').innerHTML = batch.length
-        ? batch.map((b, i) => `
+        ? batch.map((b, i) => {
+            const catKey = normCategory(b.category || detectCategoryFromItems(b.items));
+            return `
             <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${i === activeIndex ? 'bg-slate-100 border-[#991b1b]' : 'bg-slate-50 border-slate-200'}">
               <button type="button" onclick="loadBatchItemToForm(${i})" class="truncate font-bold text-left hover:text-[#16294a]">
-                #${i + 1} [${b.source === 'manual' ? 'MAN' : 'DB'}] ${esc(b.receiver || 'Tanpa Nama')} — <span class="font-mono text-slate-500">${esc(b.orderNo || '-')}</span>
+                #${i + 1} [${b.source === 'manual' ? 'MAN' : 'DB'}·${CATEGORY_LABELS[catKey]}] ${isBlankLabel(b) ? '<span class="text-slate-400">(slot kosong)</span>' : esc(b.receiver || 'Tanpa Nama')} — <span class="font-mono text-slate-500">${esc(b.orderNo || '-')}</span>
               </button>
               <button type="button" onclick="removeBatchItem(${i})" class="text-[#991b1b] font-bold shrink-0">Hapus</button>
             </div>
-          `).join('')
+          `;
+          }).join('')
         : '<div class="text-[11px] text-slate-400 py-2 text-center">Antrian kosong. Pilih DB/Manual lalu klik + Tambah Resi Baru.</div>';
 
       const pages = [];
@@ -928,7 +1091,8 @@
           const slots = [];
           for (let j = 0; j < 4; j++) {
             const idx = i + j;
-            if (idx < batch.length) slots.push(renderLabelCard(batch[idx], idx, idx === activeIndex));
+            if (idx < batch.length && !isBlankLabel(batch[idx])) slots.push(renderLabelCard(batch[idx], idx, idx === activeIndex));
+            else if (idx < batch.length) slots.push(`<div class="label-slot" onclick="loadBatchItemToForm(${idx})"></div>`);
             else slots.push('<div class="label-slot"></div>');
           }
           pages.push(`<div class="a4-sheet">${slots.join('')}</div>`);
@@ -957,6 +1121,28 @@
       }
     }
 
+    window.addEventListener('storage', e => {
+      if (e.key !== BATCH_KEY && e.key !== ACTIVE_KEY) return;
+      try { batch = JSON.parse(localStorage.getItem(BATCH_KEY) || '[]'); } catch { batch = []; }
+      if (!Array.isArray(batch)) batch = [];
+      const ai = parseInt(localStorage.getItem(ACTIVE_KEY) || '', 10);
+      activeIndex = batch.length ? ((ai >= 0 && ai < batch.length) ? ai : 0) : -1;
+      if (activeIndex >= 0) {
+        const item = batch[activeIndex];
+        applyFormData(item);
+        setSourceMode(item.source === 'manual' ? 'manual' : 'db');
+      }
+      renderAll();
+    });
+
+    function rebuildMergedOrders(remoteInv = null, remoteTrk = null, remoteTx = null) {
+      invoicesCache = [];
+      loadLocalInvoices();
+      if (Array.isArray(remoteInv)) mergeOrders(remoteInv);
+      if (Array.isArray(remoteTrk)) mergeOrders(remoteTrk);
+      if (Array.isArray(remoteTx)) mergeOrders(remoteTx);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalState();
       loadLocalInvoices();
@@ -975,18 +1161,38 @@
         isLoggedIn = Boolean(user);
         document.getElementById('btnAuthResi').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
         document.getElementById('authHint').textContent = isLoggedIn
-          ? 'Firestore aktif: invoice & alamat tersinkron.'
-          : 'Mode lokal aktif; login untuk sinkron Firestore invoices_history.';
+          ? 'Firestore aktif: Invoice, Tracking & Transaksi tersinkron.'
+          : 'Mode lokal aktif; login untuk sinkron Firestore.';
+
         if (isLoggedIn && !unsubInv) {
-          unsubInv = db.collection(cfg.collections.invoices).limit(400).onSnapshot(snap => {
-            const remote = snap.docs.map(doc => normalizeInvoiceDoc(doc.data(), doc.id));
-            invoicesCache = [];
-            loadLocalInvoices();
-            mergeInvoices(remote);
+          const cols = cfg.collections || {};
+          let latestInv = [];
+          let latestTrk = [];
+          let latestTx = [];
+
+          unsubInv = db.collection(cols.invoices || 'invoices_history').limit(500).onSnapshot(snap => {
+            latestInv = snap.docs.map(doc => normalizeOrderDoc(doc.data(), doc.id, 'INV'));
+            rebuildMergedOrders(latestInv, latestTrk, latestTx);
             if (qInv && !document.getElementById('fReceiver').value) loadFromInvoice();
           }, err => console.warn('Snapshot invoice error:', err));
 
-          unsubAddr = db.collection(cfg.collections.addresses).limit(200).onSnapshot(snap => {
+          unsubTrk = db.collection(cols.tracking || 'tracking_orders').limit(500).onSnapshot(snap => {
+            latestTrk = snap.docs.map(doc => normalizeOrderDoc(doc.data(), doc.id, 'TRK'));
+            rebuildMergedOrders(latestInv, latestTrk, latestTx);
+          }, () => {});
+
+          unsubTx = db.collection(cols.customers || 'customers_db').limit(500).onSnapshot(snap => {
+            const rawDocs = snap.docs.map(d => d.data());
+            customerAddrs = normalizeCustomerAddrs(rawDocs);
+            renderAddressSelect();
+            latestTx = rawDocs.map((c, idx) => {
+              const ref = c.invoiceNumber || c.orderNo || c.inv || c.code || (c.name ? `TX/${String(idx + 1).padStart(3, '0')}` : '');
+              return normalizeOrderDoc({ ...c, invoiceNumber: ref }, '', 'TX');
+            });
+            rebuildMergedOrders(latestInv, latestTrk, latestTx);
+          }, err => console.warn('Snapshot konsumen error:', err));
+
+          unsubAddr = db.collection(cols.addresses).limit(200).onSnapshot(snap => {
             const remote = snap.docs.map(d => d.data());
             if (remote.length) {
               addressBook = remote;
@@ -994,15 +1200,15 @@
               renderAddressSelect();
             }
           }, err => console.warn('Snapshot alamat error:', err));
-
-          unsubCust = db.collection(cfg.collections.customers).onSnapshot(snap => {
-            customerAddrs = normalizeCustomerAddrs(snap.docs.map(d => d.data()));
-            renderAddressSelect();
-          }, err => console.warn('Snapshot konsumen error:', err));
         } else if (!isLoggedIn) {
           if (unsubInv) { unsubInv(); unsubInv = null; }
+          if (unsubTrk) { unsubTrk(); unsubTrk = null; }
+          if (unsubTx) { unsubTx(); unsubTx = null; }
           if (unsubAddr) { unsubAddr(); unsubAddr = null; }
-          if (unsubCust) { unsubCust(); unsubCust = null; loadLocalCustomerAddrs(); renderAddressSelect(); }
+          if (unsubCust) { unsubCust(); unsubCust = null; }
+          loadLocalCustomerAddrs();
+          renderAddressSelect();
+          rebuildMergedOrders();
         }
       });
     });

@@ -81,15 +81,29 @@
             SENSASIPRO.COM
           </h1>
           <p class="text-[11px] text-slate-400 truncate">
-            Pusat Invoice, Tracking Order, Resi &amp; Data Customer
+            Pusat Invoice, Katalog Drive, Tracking Order, Resi &amp; Monitoring Data Customer
           </p>
         </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="openCommandPalette()"
+          class="min-h-[36px] px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-100 inline-flex items-center gap-2"
+        >
+          <span>Cari Cepat</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] font-mono text-slate-300">Ctrl+K</kbd>
+        </button>
+        <span id="netStatusBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-extrabold uppercase text-slate-200">
+          Lokal Ready
+        </span>
       </div>
     </div>
   </header>
 
   <!-- Konten Utama -->
-  <main class="max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 space-y-6">
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex-1 space-y-5">
     <!-- Hero Dinamis -->
     <section class="anim-card rounded-2xl bg-gradient-to-br from-[#0b1222] via-[#16294a] to-[#0f172a] text-white border border-slate-700 p-5 sm:p-6 shadow-xl">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
@@ -102,7 +116,7 @@
             Portal Operasional Produksi
           </h2>
           <p class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-            Akses cepat generator invoice A4, panel admin progres produksi, tracking pelanggan, label resi 4-in-1 A4, dan CRM data_transaksi.
+            Monitoring terpusat untuk <strong class="text-white">Clothing</strong>, <strong class="text-white">Printing</strong>, dan <strong class="text-white">Digital Art</strong> — katalog Drive, invoice A4, progres produksi, label resi 4-in-1, CRM transaksi, dan loyalitas.
           </p>
         </div>
 
@@ -123,15 +137,132 @@
           </button>
         </form>
       </div>
+
+      <!-- Recent Orders Strip (1-Click Handoff) -->
+      <div id="recentOrdersBar" class="mt-4 pt-3.5 border-t border-white/15 flex flex-wrap items-center gap-2 text-[11px]">
+        <span class="font-extrabold uppercase tracking-wider text-slate-400 mr-1">Terakhir Diakses:</span>
+        <div id="recentOrdersChips" class="flex flex-wrap gap-1.5">
+          <span class="text-slate-400">Belum ada riwayat lokal</span>
+        </div>
+      </div>
     </section>
 
-    <!-- Grid Modul -->
+    <!-- Live KPI Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <a href="data_transaksi.html" class="rounded-xl bg-white border border-slate-300 hover:border-[#16294a] px-4 py-3 shadow-xs transition">
+        <p class="text-[10px] font-extrabold uppercase text-slate-500">Data Transaksi (Cache)</p>
+        <p id="kpiCustomers" class="text-xl font-extrabold text-[#0b1222] mt-0.5">0</p>
+      </a>
+      <a href="data_transaksi.html?filter=repeat" class="rounded-xl bg-white border border-slate-300 hover:border-[#991b1b] px-4 py-3 shadow-xs transition">
+        <p class="text-[10px] font-extrabold uppercase text-slate-500">Repeat Klien</p>
+        <p id="kpiRepeat" class="text-xl font-extrabold text-[#991b1b] mt-0.5">0</p>
+      </a>
+      <a href="katalog.html" class="rounded-xl bg-white border border-slate-300 hover:border-[#16294a] px-4 py-3 shadow-xs transition">
+        <p class="text-[10px] font-extrabold uppercase text-slate-500">Produk Katalog Drive</p>
+        <p id="kpiCatalog" class="text-xl font-extrabold text-[#16294a] mt-0.5">0</p>
+      </a>
+      <a href="resi_2.html" class="rounded-xl bg-white border border-slate-300 hover:border-[#0b1222] px-4 py-3 shadow-xs transition">
+        <p class="text-[10px] font-extrabold uppercase text-slate-500">Antrian Resi A4</p>
+        <p id="kpiResiReady" class="text-xl font-extrabold text-slate-800 mt-0.5">0</p>
+      </a>
+    </section>
+
+    <!-- Grid Modul: Data Transaksi 2 Kolom (Monitoring), Lainnya 1 Kolom -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <!-- 1. Invoice Generator -->
+      <!-- 1. Data Transaksi (2 Kolom — Pusat Monitoring) -->
+      <div
+        class="module-card anim-card lg:col-span-2 group rounded-2xl bg-white border-2 border-[#0b1222] hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-md"
+        style="animation-delay: 20ms;"
+      >
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <span class="w-12 h-12 rounded-xl bg-[#0b1222] text-white flex items-center justify-center shadow-xs group-hover:bg-[#991b1b] transition shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-lg font-extrabold text-[#0b1222]">
+                    Data Transaksi &amp; Monitoring Order
+                  </h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#0b1222] text-white text-[10px] font-extrabold uppercase">
+                    Monitoring Utama
+                  </span>
+                </div>
+                <p class="text-[11px] font-mono text-slate-500">data_transaksi.html · CRM &amp; Riwayat Invoice</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[10px] font-extrabold">
+              2 Kolom
+            </span>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Pusat pantau kontak, WA, IG, alamat, kategori produk (<strong>Clothing / Printing / Digital Art</strong>), frekuensi order berulang, dan rekap item dari riwayat invoice sebelum masuk ke produksi atau pengiriman.
+          </p>
+
+          <!-- Mini Preview Monitoring dari Cache Lokal -->
+          <div id="monitoringPreviewList" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-500">
+              Memuat ringkasan transaksi lokal...
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <div class="flex flex-wrap gap-1.5">
+            <a href="invoice_generator.html" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0b1222] text-[11px] font-bold">
+              + Invoice
+            </a>
+            <a href="katalog.html" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0b1222] text-[11px] font-bold">
+              Katalog Drive
+            </a>
+            <a href="tracking_admin_2.html" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0b1222] text-[11px] font-bold">
+              Update Status
+            </a>
+            <a href="resi_2.html" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0b1222] text-[11px] font-bold">
+              Cetak Resi
+            </a>
+          </div>
+          <a href="data_transaksi.html" class="text-xs font-extrabold text-[#991b1b] inline-flex items-center gap-1">
+            Buka Monitoring <span class="arrow-move">&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2. Katalog Produk (Google Drive Sync) -->
+      <a
+        href="katalog.html"
+        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        style="animation-delay: 50ms;"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[10px] font-extrabold">
+              Drive Sync
+            </span>
+          </div>
+          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition">
+            Katalog Produk Drive
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Ambil katalog foto &amp; SKU dari Apps Script JSON / Sheet CSV Drive, filter kategori, cache lokal, lempar ke Invoice.
+          </p>
+        </div>
+        <div class="text-xs font-bold text-[#16294a] flex items-center justify-between pt-2.5 border-t border-slate-200">
+          <span class="font-mono text-[11px] text-slate-500">katalog.html</span>
+          <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 3. Invoice Generator (1 Kolom) -->
       <a
         href="invoice_generator.html"
         class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
-        style="animation-delay: 40ms;"
+        style="animation-delay: 80ms;"
       >
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -155,11 +286,11 @@
         </div>
       </a>
 
-      <!-- 2. Tracking Admin -->
+      <!-- 4. Tracking Admin (1 Kolom) -->
       <a
-        href="tracking_admin.html"
+        href="tracking_admin_2.html"
         class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-sm"
-        style="animation-delay: 80ms;"
+        style="animation-delay: 110ms;"
       >
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -174,20 +305,20 @@
             Tracking Admin
           </h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Update tahap cetak, cutting, packing, input ekspedisi/resi, riwayat log, dan kirim link ke klien.
+            Tahap dinamis Clothing, Printing &amp; Digital Art, input ekspedisi/resi, riwayat log, dan share WA.
           </p>
         </div>
         <div class="text-xs font-bold text-[#991b1b] flex items-center justify-between pt-2.5 border-t border-slate-200">
-          <span class="font-mono text-[11px] text-slate-500">tracking_admin.html</span>
+          <span class="font-mono text-[11px] text-slate-500">tracking_admin_2.html</span>
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
 
-      <!-- 3. Tracking Order (User) -->
+      <!-- 5. Tracking Order User (1 Kolom) -->
       <a
         href="tracking_order.html"
         class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
-        style="animation-delay: 120ms;"
+        style="animation-delay: 140ms;"
       >
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -211,11 +342,11 @@
         </div>
       </a>
 
-      <!-- 4. Cetak Resi (4-in-1 A4) -->
+      <!-- 6. Cetak Label Resi (1 Kolom) -->
       <a
-        href="resi.html"
+        href="resi_2.html"
         class="module-card anim-card group rounded-2xl bg-white border-2 border-dashed border-slate-400 hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-sm"
-        style="animation-delay: 160ms;"
+        style="animation-delay: 170ms;"
       >
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -230,50 +361,234 @@
             Cetak Label Resi
           </h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Live editor label alamat &amp; barang 4-in-1 A4, mode Database &amp; Manual, buku alamat auto-update, WA utuh.
+            Live editor label 4-in-1 A4, merge INV + TX + TRK, buku alamat auto-update, WA utuh.
           </p>
         </div>
         <div class="text-xs font-bold text-[#991b1b] flex items-center justify-between pt-2.5 border-t border-slate-200">
-          <span class="font-mono text-[11px] text-slate-500">resi.html</span>
+          <span class="font-mono text-[11px] text-slate-500">resi_2.html</span>
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
 
-      <!-- 5. Data Transaksi -->
+      <!-- 7. Diskon Loyalitas (1 Kolom) -->
       <a
-        href="data_transaksi.html"
-        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm sm:col-span-2 lg:col-span-2"
+        href="loyalty_discount.html"
+        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-sm"
         style="animation-delay: 200ms;"
       >
         <div class="space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="w-11 h-11 rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-xs group-hover:bg-[#7f1d1d] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             </span>
             <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[10px] font-extrabold">
-              CRM Aktif
+              Promo &amp; Klaim
+            </span>
+          </div>
+          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition">
+            Diskon Loyalitas
+          </h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Deteksi pelanggan repeat, klaim tertunda (kelipatan), kalkulator potongan, kirim WA, dan lempar ke Invoice.
+          </p>
+        </div>
+        <div class="text-xs font-bold text-[#991b1b] flex items-center justify-between pt-2.5 border-t border-slate-200">
+          <span class="font-mono text-[11px] text-slate-500">loyalty_discount.html</span>
+          <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 8. AppSheet (1 Kolom) -->
+      <a
+        href="https://www.appsheet.com/start/378f944b-2bea-4988-b926-b603d243a3a9?refresh=1&amp;platform=desktop#appName=SensasiAdm-810608685-26-10-11&amp;vss=H4sIAAAAAAAAA6WOOw7CMBBE7zK1T-AWUSAEDRENpljitWQlsaPYASLLd8fhWwPlzuq9mYSz5csuUt1AHtLnWvMEiaRQTT0rSIWFd3HwrYJQ2FL3CKuBXKAmWIWMfBQvQeQAmb7k5Z_9Alazi9ZYHmbZjBbJEyzvGSvBG0IW6MZIp5bvmwuUc8mMr8fAel_G_DIirNzy2pPTG6-L01AbON8AYQXGd2oBAAA=&amp;view=Transaksi"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        style="animation-delay: 230ms;"
+      >
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="w-11 h-11 rounded-xl bg-[#0b1222] text-white flex items-center justify-center shadow-xs group-hover:bg-[#16294a] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[10px] font-extrabold">
+              AppSheet
             </span>
           </div>
           <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition">
-            Data Transaksi &amp; Riwayat Order
+            Sensasi Cash Flow (AppSheet)
           </h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Kelola kontak, WA, IG, alamat, kategori klien, serta rekap otomatis frekuensi order dan item yang pernah dipesan dari riwayat invoice.
+            Buka aplikasi administrasi AppSheet langsung di tampilan Transaksi. Terbuka di tab baru.
           </p>
         </div>
         <div class="text-xs font-bold text-[#16294a] flex items-center justify-between pt-2.5 border-t border-slate-200">
-          <span class="font-mono text-[11px] text-slate-500">data_transaksi.html</span>
-          <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
+          <span class="font-mono text-[11px] text-slate-500">appsheet.com &bull; Transaksi</span>
+          <span class="arrow-move inline-flex items-center gap-1">Buka &#8599;</span>
         </div>
       </a>
     </section>
   </main>
+
+  <!-- Command Palette Modal -->
+  <div id="cmdModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-start justify-center pt-16 p-4" onclick="if(event.target===this)closeCommandPalette()">
+    <div class="bg-white rounded-2xl w-full max-w-lg border border-slate-300 shadow-2xl overflow-hidden">
+      <div class="p-3 border-b border-slate-200 flex items-center gap-2">
+        <input id="cmdInput" type="text" placeholder="Ketik invoice, nama klien, SKU, atau nama modul..." oninput="renderCmdList()"
+          class="flex-1 min-h-[40px] px-3 text-sm font-semibold text-slate-900 focus:outline-none" />
+        <button type="button" onclick="closeCommandPalette()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-bold text-slate-600">ESC</button>
+      </div>
+      <div id="cmdList" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+    </div>
+  </div>
 
   <footer id="footerBrand" class="text-center py-4 text-[11px] text-slate-600 border-t border-slate-300 bg-white/80">
     &copy; SENSASIPRO.COM — Portal Operasional
   </footer>
 
   <script>
+    const RECENT_KEY = 'sensasipro_recent_orders_v1';
+    const LOCAL_CUST_KEY = 'sensasi_crm_customers_v3';
+    const CATALOG_CACHE_KEY = 'sensasipro_catalog_cache_v1';
+    const BATCH_KEY = 'sensasi_label_batch_v2';
+
+    const MODULES = [
+      { title: 'Data Transaksi & Monitoring', desc: 'CRM, riwayat invoice, repeat klien', href: 'data_transaksi.html' },
+      { title: 'Katalog Produk Drive', desc: 'Sync foto & SKU dari Apps Script / Sheet CSV', href: 'katalog.html' },
+      { title: 'Invoice Generator', desc: 'Buat invoice DP & pelunasan A4', href: 'invoice_generator.html' },
+      { title: 'Tracking Admin', desc: 'Update tahap Clothing, Printing & Digital Art', href: 'tracking_admin_2.html' },
+      { title: 'Tracking Order (User)', desc: 'Halaman pantau progres pelanggan', href: 'tracking_order.html' },
+      { title: 'Cetak Label Resi (4-in-1 A4)', desc: 'Editor label alamat & barang (merge INV+TX+TRK)', href: 'resi_2.html' },
+      { title: 'Diskon Loyalitas', desc: 'Deteksi repeat & klaim potongan', href: 'loyalty_discount.html' }
+    ];
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    function readJsonArray(key) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch { return []; }
+    }
+
+    function getRecentOrders() {
+      return readJsonArray(RECENT_KEY).slice(0, 6);
+    }
+
+    function pushRecentOrder(inv, name = '') {
+      const clean = String(inv || '').trim().toUpperCase();
+      if (!clean) return;
+      const list = getRecentOrders().filter(x => x.inv !== clean);
+      list.unshift({ inv: clean, name: String(name || '').trim().toUpperCase(), at: Date.now() });
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6)));
+    }
+
+    function loadLocalCustomers() {
+      return readJsonArray(LOCAL_CUST_KEY);
+    }
+
+    function renderMonitoringMetrics() {
+      const customers = loadLocalCustomers();
+      const recent = getRecentOrders();
+      const catalog = readJsonArray(CATALOG_CACHE_KEY);
+      const batch = readJsonArray(BATCH_KEY);
+      const repeatCount = customers.filter(c => Number(c.orderCount || c.repeatCount || 0) >= 2).length;
+
+      document.getElementById('kpiCustomers').textContent = customers.length;
+      document.getElementById('kpiRepeat').textContent = repeatCount;
+      document.getElementById('kpiCatalog').textContent = catalog.length;
+      document.getElementById('kpiResiReady').textContent = `${batch.length} label`;
+
+      const chipsEl = document.getElementById('recentOrdersChips');
+      if (recent.length) {
+        chipsEl.innerHTML = recent.map(r => `
+          <a href="tracking_order.html?inv=${encodeURIComponent(r.inv)}"
+            class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 font-mono text-[11px] font-bold text-white">
+            ${esc(r.inv)}
+          </a>
+        `).join('');
+      }
+
+      const previewEl = document.getElementById('monitoringPreviewList');
+      const top = customers.slice(0, 3);
+      if (!top.length) {
+        previewEl.innerHTML = `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5 text-xs text-slate-500 col-span-3">
+            Belum ada cache transaksi lokal. Buka <a href="data_transaksi.html" class="font-bold text-[#0b1222] underline">data_transaksi.html</a> untuk sinkronisasi.
+          </div>`;
+        return;
+      }
+
+      previewEl.innerHTML = top.map(c => {
+        const inv = String(c.invoiceNumber || c.name || '-').toUpperCase();
+        return `
+          <a href="tracking_admin_2.html?inv=${encodeURIComponent(inv)}"
+            class="rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 p-2.5 block transition">
+            <p class="font-mono text-[11px] font-extrabold text-[#0b1222] truncate">${esc(inv)}</p>
+            <p class="text-[11px] font-semibold text-slate-700 truncate">${esc(c.name || '-')}</p>
+            <p class="text-[10px] text-slate-500 truncate">${esc(c.category || 'UMUM')} ${c.wa ? '· ' + esc(c.wa) : ''}</p>
+          </a>
+        `;
+      }).join('');
+    }
+
+    function openCommandPalette() {
+      const modal = document.getElementById('cmdModal');
+      const inp = document.getElementById('cmdInput');
+      modal.classList.remove('hidden');
+      inp.value = '';
+      renderCmdList();
+      inp.focus();
+    }
+
+    function closeCommandPalette() {
+      document.getElementById('cmdModal').classList.add('hidden');
+    }
+
+    function renderCmdList() {
+      const q = (document.getElementById('cmdInput').value || '').trim().toLowerCase();
+      const customers = loadLocalCustomers();
+      const catalog = readJsonArray(CATALOG_CACHE_KEY);
+
+      const matchedCust = customers
+        .filter(c => `${c.invoiceNumber || ''} ${c.name || ''} ${c.wa || ''}`.toLowerCase().includes(q))
+        .slice(0, 3)
+        .map(c => {
+          const inv = String(c.invoiceNumber || c.name || '').toUpperCase();
+          return {
+            title: `${inv} — ${c.name || '-'}`,
+            desc: 'Buka Tracking Admin / Handoff Resi',
+            href: `tracking_admin_2.html?inv=${encodeURIComponent(inv)}`,
+            tag: 'ORDER'
+          };
+        });
+
+      const matchedCat = catalog
+        .filter(it => `${it.sku || ''} ${it.name || ''} ${it.category || ''}`.toLowerCase().includes(q))
+        .slice(0, 3)
+        .map(it => ({
+          title: `${it.sku || 'SKU'} — ${it.name || '-'}`,
+          desc: `Katalog Drive (${it.category || 'PRINTING'})`,
+          href: 'katalog.html',
+          tag: 'KATALOG'
+        }));
+
+      const matchedMod = MODULES
+        .filter(m => `${m.title} ${m.desc} ${m.href}`.toLowerCase().includes(q))
+        .map(m => ({ ...m, tag: 'MODUL' }));
+
+      const rows = [...matchedCust, ...matchedCat, ...matchedMod];
+      document.getElementById('cmdList').innerHTML = rows.length ? rows.map(r => `
+        <a href="${esc(r.href)}" class="px-4 py-2.5 hover:bg-slate-50 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-extrabold text-slate-900 truncate">${esc(r.title)}</p>
+            <p class="text-[11px] text-slate-500 truncate">${esc(r.desc)}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold shrink-0">${esc(r.tag)}</span>
+        </a>
+      `).join('') : '<div class="p-4 text-center text-slate-400">Tidak ada hasil.</div>';
+    }
+
     (function applyConfig() {
       const cfg = window.SENSASIPRO_DB;
       if (!cfg) return;
@@ -291,12 +606,29 @@
       const cfg = window.SENSASIPRO_DB;
       const raw = document.getElementById('quickInvInput').value.trim();
       const q = cfg ? cfg.normInv(raw) : raw.toUpperCase();
-      const target = q
+      if (q) pushRecentOrder(q);
+      window.location.href = q
         ? `tracking_order.html?inv=${encodeURIComponent(q)}`
         : 'tracking_order.html';
-      window.location.href = target;
     }
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCommandPalette();
+      } else if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closeCommandPalette();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const badge = document.getElementById('netStatusBadge');
+      if (badge) badge.textContent = navigator.onLine ? 'Online' : 'Offline Cache';
+      renderMonitoringMetrics();
+    });
   </script>
 </body>
 </html>
-```[cite: 3]

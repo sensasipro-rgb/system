@@ -1767,6 +1767,30 @@
       renderSignatureGallery();
       refreshDatalists();
       syncAll(false, true);
+
+      // Auto-terima draft diskon loyalitas dari loyalty_discount.html
+      try {
+        const rawDraft = localStorage.getItem('sensasi_loyalty_invoice_draft_v1');
+        if (rawDraft) {
+          localStorage.removeItem('sensasi_loyalty_invoice_draft_v1');
+          const draft = JSON.parse(rawDraft);
+          if (draft && (Date.now() - (draft.createdAt || 0)) < 10 * 60 * 1000) {
+            if (draft.clientName) state.clientName = normalizeClientUpper(draft.clientName);
+            if (draft.clientPhone) state.clientPhone = draft.clientPhone;
+            if (Number(draft.discount) > 0) state.discount = Number(draft.discount);
+            if (Number(draft.orderAmount) > 0 && (!state.items[0]?.price || Number(state.items[0].price) === 0)) {
+              state.items[0].price = Number(draft.orderAmount);
+              if (!state.items[0].desc) {
+                state.items[0].desc = `Pesanan (Diskon Loyalitas ${draft.percent || 10}%)`;
+              }
+            }
+            fillForm();
+            renderItemsEditor();
+            syncAll(true, true);
+          }
+        }
+      } catch (e) {}
+
       preloadBundledAssets();
       updateHistoryBadge();
       setMobileView(mobileViewMode);

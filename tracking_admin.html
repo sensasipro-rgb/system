@@ -34,12 +34,12 @@
             <h1 class="font-extrabold text-sm sm:text-base tracking-wide uppercase leading-tight text-white truncate">
               SENSASIPRO ORDER TRACKING
             </h1>
-            <span class="px-2 py-0.5 rounded-md bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase shrink-0">
+            <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-cyan-400/50 text-cyan-300 text-[10px] font-extrabold uppercase shrink-0">
               Admin
             </span>
           </div>
           <p class="text-[11px] text-slate-400 truncate">
-            Cek progres pesanan Anda dari cetak sampai kirim
+            Pantau progres Clothing, Printing &amp; Digital Art
           </p>
         </div>
       </div>
@@ -129,22 +129,27 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Ringkasan Item</label>
-          <input id="trkItemSummary" type="text" placeholder="Contoh: Banner Flexi 3x1m (2x), Kaos (24x)" class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Produk</label>
+            <select id="trkCategory" onchange="onCategoryChanged()" class="w-full min-h-[42px] px-2.5 py-2 text-xs font-extrabold border border-slate-300 rounded-lg bg-white">
+              <option value="PRINTING">Printing</option>
+              <option value="CLOTHING">Clothing</option>
+              <option value="DIGITAL_ART">Digital Art</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ringkasan Item</label>
+            <input id="trkItemSummary" type="text" placeholder="Contoh: Batik Seragam (30x) / Banner 3x1m"
+              oninput="autoDetectCategoryFromSummary()"
+              class="w-full min-h-[42px] px-3 py-2 text-xs border border-slate-300 rounded-lg" />
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Tahap Status</label>
-            <select id="trkStage" onchange="toggleCourierFields()" class="w-full min-h-[42px] px-3 py-2 text-xs font-extrabold border border-slate-300 rounded-lg bg-white">
-              <option value="ANTRIAN_CETAK">1. Antrian Cetak</option>
-              <option value="PROSES_CETAK">2. Proses Cetak</option>
-              <option value="ANTRIAN_CUTTING">3. Antrian Cutting</option>
-              <option value="PROSES_CUTTING">4. Proses Cutting</option>
-              <option value="SIAP_PACKING">5. Proses Packing</option>
-              <option value="DIKIRIM_EKSPEDISI">6. Telah Dikirim ke Ekspedisi</option>
-            </select>
+            <select id="trkStage" onchange="toggleCourierFields()" class="w-full min-h-[42px] px-3 py-2 text-xs font-extrabold border border-slate-300 rounded-lg bg-white"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu Update</label>
@@ -158,10 +163,10 @@
         </label>
 
         <div id="courierBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <p class="text-[11px] font-bold text-slate-700">Informasi Ekspedisi / Pengiriman</p>
+          <p id="courierBoxTitle" class="text-[11px] font-bold text-slate-700">Informasi Ekspedisi / Pengiriman</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ekspedisi</label>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ekspedisi / Kanal Kirim</label>
               <select id="trkCourierName" class="w-full min-h-[40px] px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
                 <option value="">-- Pilih --</option>
                 <option value="J&T Express">J&T Express</option>
@@ -171,10 +176,11 @@
                 <option value="POS Indonesia">POS Indonesia</option>
                 <option value="GoSend / GrabExpress">GoSend / GrabExpress</option>
                 <option value="Ambil Sendiri / Kurir Toko">Ambil Sendiri / Kurir Toko</option>
+                <option value="Google Drive / Email / WA">Google Drive / Email / WA</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. Resi / Sopir</label>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. Resi / Link / Sopir</label>
               <input id="trkResi" type="text" placeholder="Contoh: JP1234567890" class="w-full min-h-[40px] px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
             </div>
           </div>
@@ -182,7 +188,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Tahap</label>
-          <textarea id="trkNote" rows="2" placeholder="Catatan produksi atau serah terima ekspedisi" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+          <textarea id="trkNote" rows="2" placeholder="Catatan produksi, ukuran/bordir, revisi desain, atau serah terima" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
@@ -217,14 +223,14 @@
           <div class="flex flex-wrap gap-2">
             <input id="adminFilterSearch" type="text" placeholder="Cari invoice / klien / WA..." oninput="renderTrackedOrdersList()"
               class="min-h-[38px] px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
+            <select id="adminFilterCategory" onchange="renderTrackedOrdersList()" class="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
+              <option value="ALL">Semua Kategori</option>
+              <option value="CLOTHING">Clothing</option>
+              <option value="PRINTING">Printing</option>
+              <option value="DIGITAL_ART">Digital Art</option>
+            </select>
             <select id="adminFilterStage" onchange="renderTrackedOrdersList()" class="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
               <option value="ALL">Semua Tahap</option>
-              <option value="ANTRIAN_CETAK">Antrian Cetak</option>
-              <option value="PROSES_CETAK">Proses Cetak</option>
-              <option value="ANTRIAN_CUTTING">Antrian Cutting</option>
-              <option value="PROSES_CUTTING">Proses Cutting</option>
-              <option value="SIAP_PACKING">Proses Packing</option>
-              <option value="DIKIRIM_EKSPEDISI">Dikirim Ekspedisi</option>
             </select>
           </div>
         </div>
@@ -273,14 +279,39 @@
     const CUSTOMERS_COLLECTION = cfg.collections?.customers || 'customers_db';
     const LOCAL_CUST_KEY = 'sensasi_crm_customers_v3';
 
-    const STAGES = [
-      { key: 'ANTRIAN_CETAK', label: 'Antrian Cetak', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
-      { key: 'PROSES_CETAK', label: 'Proses Cetak', badge: 'bg-amber-100 text-amber-900 border-amber-300' },
-      { key: 'ANTRIAN_CUTTING', label: 'Antrian Cutting', badge: 'bg-orange-100 text-orange-900 border-orange-300' },
-      { key: 'PROSES_CUTTING', label: 'Proses Cutting', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
-      { key: 'SIAP_PACKING', label: 'Proses Packing', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
-      { key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
-    ];
+    const CATEGORIES = {
+      CLOTHING: { label: 'Clothing', badge: 'bg-indigo-50 text-indigo-800 border-indigo-200', shipKey: 'DIKIRIM_EKSPEDISI' },
+      PRINTING: { label: 'Printing', badge: 'bg-cyan-50 text-cyan-800 border-cyan-200', shipKey: 'DIKIRIM_EKSPEDISI' },
+      DIGITAL_ART: { label: 'Digital Art', badge: 'bg-slate-900 text-white border-slate-700', shipKey: 'TERKIRIM_FILE' }
+    };
+
+    const STAGE_SETS = {
+      PRINTING: [
+        { key: 'ANTRIAN_CETAK', label: 'Antrian Cetak', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
+        { key: 'PROSES_CETAK', label: 'Proses Cetak', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
+        { key: 'ANTRIAN_CUTTING', label: 'Antrian Cutting', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
+        { key: 'PROSES_CUTTING', label: 'Proses Cutting', badge: 'bg-violet-100 text-violet-900 border-violet-300' },
+        { key: 'SIAP_PACKING', label: 'Proses Packing', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
+        { key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
+      ],
+      CLOTHING: [
+        { key: 'ANTRIAN_POLA', label: 'Antrian Pola & Kain', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
+        { key: 'POTONG_BAHAN', label: 'Potong Bahan', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
+        { key: 'JAHIT_KONVEKSI', label: 'Proses Jahit / Konveksi', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
+        { key: 'BORDIR_SABLON', label: 'Bordir / Sablon / Finishing', badge: 'bg-violet-100 text-violet-900 border-violet-300' },
+        { key: 'QC_PACKING', label: 'QC & Packing', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
+        { key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
+      ],
+      DIGITAL_ART: [
+        { key: 'ANTRIAN_DESAIN', label: 'Antrian Desain', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
+        { key: 'PROSES_DRAFT', label: 'Draft & Mockup', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
+        { key: 'REVISI_KLIEN', label: 'Revisi Klien', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
+        { key: 'FINALISASI_FILE', label: 'Finalisasi & Render', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
+        { key: 'TERKIRIM_FILE', label: 'File Terkirim', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
+      ]
+    };
+
+    const ALL_STAGES = Object.values(STAGE_SETS).flat();
 
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
@@ -296,7 +327,23 @@
 
     const makeDocId = v => cfg.invDocId ? cfg.invDocId(v) : String(v || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_');
     const normInv = v => cfg.normInv ? cfg.normInv(v) : String(v || '').trim().toUpperCase();
-    const getStage = k => STAGES.find(s => s.key === k) || STAGES[0];
+    const normCat = v => {
+      const k = String(v || '').trim().toUpperCase();
+      if (CATEGORIES[k]) return k;
+      if (k.includes('CLOTH') || k.includes('KONVEK') || k.includes('BATIK') || k.includes('JERSEY')) return 'CLOTHING';
+      if (k.includes('DIGITAL') || k.includes('DESAIN') || k.includes('ART')) return 'DIGITAL_ART';
+      return 'PRINTING';
+    };
+    const detectCategory = text => {
+      const s = String(text || '').toLowerCase();
+      if (/\b(kaos|kemeja|batik|jersey|jaket|hoodie|polo|celana|rok|seragam|konveksi|bordir|gamis|koko|almamater)\b/.test(s)) return 'CLOTHING';
+      if (/\b(logo|desain|design|mockup|vektor|ilustrasi|cover|feed|banner digital|digital art)\b/.test(s)) return 'DIGITAL_ART';
+      return 'PRINTING';
+    };
+    const getStage = (key, cat = 'PRINTING') => {
+      const set = STAGE_SETS[normCat(cat)] || STAGE_SETS.PRINTING;
+      return set.find(s => s.key === key) || ALL_STAGES.find(s => s.key === key) || set[0];
+    };
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const toLocalDt = (d = new Date()) => {
       const p = n => String(n).padStart(2, '0');
@@ -306,6 +353,41 @@
       const d = new Date(iso);
       return isNaN(d) ? '-' : d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
     };
+
+    function populateStageSelect(cat, selectedKey = '') {
+      const c = normCat(cat);
+      const stages = STAGE_SETS[c] || STAGE_SETS.PRINTING;
+      const sel = document.getElementById('trkStage');
+      sel.innerHTML = stages.map((s, i) => `<option value="${s.key}">${i + 1}. ${esc(s.label)}</option>`).join('');
+      sel.value = stages.some(s => s.key === selectedKey) ? selectedKey : stages[0].key;
+      toggleCourierFields();
+    }
+
+    function populateFilterStageSelect() {
+      const sel = document.getElementById('adminFilterStage');
+      const prev = sel.value || 'ALL';
+      const seen = new Map();
+      ALL_STAGES.forEach(s => { if (!seen.has(s.key)) seen.set(s.key, s.label); });
+      sel.innerHTML = '<option value="ALL">Semua Tahap</option>' +
+        Array.from(seen.entries()).map(([k, lbl]) => `<option value="${k}">${esc(lbl)}</option>`).join('');
+      sel.value = seen.has(prev) ? prev : 'ALL';
+    }
+
+    function onCategoryChanged() {
+      const cat = normCat(document.getElementById('trkCategory').value);
+      populateStageSelect(cat);
+    }
+
+    function autoDetectCategoryFromSummary() {
+      if (activeDocId) return;
+      const summary = document.getElementById('trkItemSummary').value;
+      const detected = detectCategory(summary);
+      const sel = document.getElementById('trkCategory');
+      if (sel.value !== detected) {
+        sel.value = detected;
+        populateStageSelect(detected);
+      }
+    }
 
     function loadLocalCustomersCache() {
       try {
@@ -389,20 +471,26 @@
       document.getElementById('orderDropdownLabel').textContent = 'Pilih Invoice / Data Transaksi (Dropdown)...';
       document.getElementById('trkClientName').value = '';
       document.getElementById('trkClientPhone').value = '';
+      document.getElementById('trkCategory').value = 'PRINTING';
       document.getElementById('trkItemSummary').value = '';
-      document.getElementById('trkStage').value = 'ANTRIAN_CETAK';
+      populateStageSelect('PRINTING');
       document.getElementById('trkStageTime').value = toLocalDt();
       document.getElementById('trkCourierName').value = '';
       document.getElementById('trkResi').value = '';
       document.getElementById('trkNote').value = '';
-      toggleCourierFields();
       renderTrackedOrdersList();
       renderAdminDetail();
     }
 
     function toggleCourierFields() {
+      const cat = normCat(document.getElementById('trkCategory').value);
+      const stage = document.getElementById('trkStage').value;
       const box = document.getElementById('courierBox');
-      const isShip = document.getElementById('trkStage').value === 'DIKIRIM_EKSPEDISI';
+      const title = document.getElementById('courierBoxTitle');
+      const isShip = stage === CATEGORIES[cat].shipKey || stage === 'DIKIRIM_EKSPEDISI';
+      title.textContent = cat === 'DIGITAL_ART'
+        ? 'Informasi Kanal & Link Pengiriman File'
+        : 'Informasi Ekspedisi / Pengiriman';
       box.className = isShip
         ? 'p-3 rounded-xl bg-emerald-50/70 border border-emerald-300 space-y-2.5'
         : 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
@@ -418,6 +506,7 @@
           key,
           name: meta.name || prev?.name || '',
           phone: meta.phone || prev?.phone || '',
+          category: meta.category || prev?.category || '',
           sources,
           sourceLabel: Array.from(sources).join('+')
         });
@@ -429,11 +518,11 @@
       });
       customersCache.forEach(c => {
         const k = getCustomerRefKey(c);
-        put(k, { name: c.name || '', phone: c.wa || '', source: 'TRX' });
+        put(k, { name: c.name || '', phone: c.wa || '', category: c.category || '', source: 'TRX' });
       });
       trackingCache.forEach(t => {
         const k = normInv(t.invoiceNumber);
-        put(k, { name: t.clientName || '', phone: t.clientPhone || '', source: 'TRK' });
+        put(k, { name: t.clientName || '', phone: t.clientPhone || '', category: t.category || '', source: 'TRK' });
       });
       return Array.from(map.values());
     }
@@ -457,7 +546,7 @@
       const filtered = all.filter(o => {
         if (srcFilter !== 'ALL' && !o.sources.has(srcFilter)) return false;
         if (!q) return true;
-        return `${o.key} ${o.name} ${o.phone} ${o.sourceLabel}`.toLowerCase().includes(q);
+        return `${o.key} ${o.name} ${o.phone} ${o.category} ${o.sourceLabel}`.toLowerCase().includes(q);
       });
       const shown = filtered.slice(0, 60);
 
@@ -516,20 +605,28 @@
       const inv = invoicesCache.find(i => normInv(i.invoiceNumber || i.data?.invoiceNumber) === clean);
       if (inv) {
         const d = inv.data || {};
+        const summary = (d.items || []).map(it => it.desc ? `${it.desc} (${it.qty || 1}x)` : '').filter(Boolean).join(', ');
+        const cat = detectCategory(summary);
         document.getElementById('trkInvoiceNumber').value = clean;
         document.getElementById('orderDropdownLabel').textContent = clean;
         document.getElementById('trkClientName').value = inv.clientName || d.clientName || '';
         document.getElementById('trkClientPhone').value = d.clientPhone || '';
-        document.getElementById('trkItemSummary').value = (d.items || []).map(it => it.desc ? `${it.desc} (${it.qty || 1}x)` : '').filter(Boolean).join(', ');
+        document.getElementById('trkCategory').value = cat;
+        document.getElementById('trkItemSummary').value = summary;
+        populateStageSelect(cat);
         return true;
       }
       const cust = customersCache.find(c => getCustomerRefKey(c) === clean || normInv(c.invoiceNumber) === clean || String(c.name || '').trim().toUpperCase() === clean);
       if (cust) {
+        const summary = [cust.category, cust.channel].filter(Boolean).join(' • ');
+        const cat = cust.category ? normCat(cust.category) : detectCategory(summary);
         document.getElementById('trkInvoiceNumber').value = clean;
         document.getElementById('orderDropdownLabel').textContent = clean;
         document.getElementById('trkClientName').value = cust.name || '';
         document.getElementById('trkClientPhone').value = cust.wa || '';
-        document.getElementById('trkItemSummary').value = [cust.category, cust.channel].filter(Boolean).join(' • ');
+        document.getElementById('trkCategory').value = cat;
+        document.getElementById('trkItemSummary').value = summary;
+        populateStageSelect(cat);
         return true;
       }
       if (alertIfMissing) alert(`Invoice / transaksi "${clean}" tidak ditemukan.`);
@@ -558,29 +655,33 @@
       const existingIds = new Set(trackingCache.map(t => t.docId));
       const toSeed = customersCache.filter(c => {
         const refNo = getCustomerRefKey(c);
-        if (!refNo) return false;
-        return !existingIds.has(makeDocId(refNo));
+        return refNo && !existingIds.has(makeDocId(refNo));
       });
       if (!toSeed.length) return alert('Semua data transaksi sudah ada di Daftar Order Terpantau.');
-      if (!confirm(`Tambahkan ${toSeed.length} data transaksi ke koleksi tracking (tahap awal: Antrian Cetak)?`)) return;
+      if (!confirm(`Tambahkan ${toSeed.length} data transaksi ke koleksi tracking?`)) return;
 
-      const stageMeta = STAGES[0];
       const nowIso = new Date().toISOString();
       const batch = db.batch();
       toSeed.forEach(c => {
         const refNo = getCustomerRefKey(c);
         const docId = makeDocId(refNo);
+        const summary = [c.category, c.channel].filter(Boolean).join(' • ');
+        const cat = c.category ? normCat(c.category) : detectCategory(summary);
+        const stageMeta = STAGE_SETS[cat][0];
         batch.set(db.collection(TRACKING_COLLECTION).doc(docId), {
           invoiceNumber: refNo,
           clientName: String(c.name || 'PELANGGAN').trim().toUpperCase(),
           clientPhone: String(c.wa || '').trim(),
-          itemSummary: [c.category, c.channel].filter(Boolean).join(' • '),
+          category: cat,
+          categoryLabel: CATEGORIES[cat].label,
+          itemSummary: summary,
           currentStage: stageMeta.key,
           currentStageLabel: stageMeta.label,
           courierName: '',
           resi: '',
           updatedAt: nowIso,
           logs: [{
+            category: cat,
             stage: stageMeta.key,
             stageLabel: stageMeta.label,
             timestamp: nowIso,
@@ -600,13 +701,11 @@
       const existingIds = new Set(trackingCache.map(t => t.docId));
       const toSeed = invoicesCache.filter(inv => {
         const invNo = normInv(inv.invoiceNumber || inv.data?.invoiceNumber || inv.docId);
-        if (!invNo) return false;
-        return !existingIds.has(makeDocId(invNo));
+        return invNo && !existingIds.has(makeDocId(invNo));
       });
       if (!toSeed.length) return alert('Semua riwayat invoice sudah ada di Daftar Order Terpantau.');
-      if (!confirm(`Tambahkan ${toSeed.length} invoice ke koleksi tracking (tahap awal: Antrian Cetak)?`)) return;
+      if (!confirm(`Tambahkan ${toSeed.length} invoice ke koleksi tracking?`)) return;
 
-      const stageMeta = STAGES[0];
       const nowIso = new Date().toISOString();
       const batch = db.batch();
       toSeed.forEach(inv => {
@@ -614,10 +713,14 @@
         const invNo = normInv(inv.invoiceNumber || d.invoiceNumber || inv.docId);
         const docId = makeDocId(invNo);
         const itemSummary = (d.items || []).map(it => it.desc ? `${it.desc} (${it.qty || 1}x)` : '').filter(Boolean).join(', ');
+        const cat = detectCategory(itemSummary);
+        const stageMeta = STAGE_SETS[cat][0];
         batch.set(db.collection(TRACKING_COLLECTION).doc(docId), {
           invoiceNumber: invNo,
           clientName: String(inv.clientName || d.clientName || 'PELANGGAN').trim().toUpperCase(),
           clientPhone: String(d.clientPhone || '').trim(),
+          category: cat,
+          categoryLabel: CATEGORIES[cat].label,
           itemSummary,
           currentStage: stageMeta.key,
           currentStageLabel: stageMeta.label,
@@ -625,6 +728,7 @@
           resi: '',
           updatedAt: nowIso,
           logs: [{
+            category: cat,
             stage: stageMeta.key,
             stageLabel: stageMeta.label,
             timestamp: nowIso,
@@ -644,13 +748,15 @@
       const invNo = normInv(document.getElementById('trkInvoiceNumber').value);
       if (!invNo) return;
       const docId = makeDocId(invNo);
+      const cat = normCat(document.getElementById('trkCategory').value);
       const stage = document.getElementById('trkStage').value;
-      const meta = getStage(stage);
+      const meta = getStage(stage, cat);
       const ts = new Date(document.getElementById('trkStageTime').value || toLocalDt()).toISOString();
       const existing = trackingCache.find(t => t.docId === docId) || {};
       const backfillOnly = document.getElementById('trkBackfillOnly').checked;
       if (backfillOnly && !existing.currentStage) return alert('Order ini belum punya status. Simpan dulu tanpa mencentang "Hanya catat waktu".');
       const logs = [...(existing.logs || []), {
+        category: cat,
         stage,
         stageLabel: meta.label,
         timestamp: ts,
@@ -663,6 +769,8 @@
         invoiceNumber: invNo,
         clientName: document.getElementById('trkClientName').value.trim().toUpperCase() || 'PELANGGAN',
         clientPhone: document.getElementById('trkClientPhone').value.trim(),
+        category: cat,
+        categoryLabel: CATEGORIES[cat].label,
         itemSummary: document.getElementById('trkItemSummary').value.trim(),
         currentStage: stage,
         currentStageLabel: meta.label,
@@ -682,7 +790,9 @@
       document.getElementById('trkNote').value = '';
       document.getElementById('trkStageTime').value = toLocalDt();
       document.getElementById('navUserTrackingLink').href = getCustomerUrl(invNo);
-      alert(backfillOnly ? `Waktu tahap "${meta.label}" untuk ${invNo} dicatat. Status saat ini tetap: ${existing.currentStageLabel || existing.currentStage}.` : `Status ${invNo} tersimpan: ${meta.label}`);
+      alert(backfillOnly
+        ? `Waktu tahap "${meta.label}" untuk ${invNo} dicatat. Status saat ini tetap: ${existing.currentStageLabel || existing.currentStage}.`
+        : `Status ${invNo} (${CATEGORIES[cat].label}) tersimpan: ${meta.label}`);
     }
 
     async function deleteActiveOrder() {
@@ -694,23 +804,31 @@
 
     function renderTrackedOrdersList() {
       const q = document.getElementById('adminFilterSearch').value.trim().toLowerCase();
+      const catFilter = document.getElementById('adminFilterCategory').value;
       const st = document.getElementById('adminFilterStage').value;
       const list = trackingCache.filter(t => {
+        const tCat = normCat(t.category || detectCategory(t.itemSummary));
+        if (catFilter !== 'ALL' && tCat !== catFilter) return false;
         if (st !== 'ALL' && t.currentStage !== st) return false;
         if (!q) return true;
-        return `${t.invoiceNumber} ${t.clientName} ${t.clientPhone || ''}`.toLowerCase().includes(q);
+        return `${t.invoiceNumber} ${t.clientName} ${t.clientPhone || ''} ${t.itemSummary || ''}`.toLowerCase().includes(q);
       });
       document.getElementById('trkListCount').textContent = list.length;
       document.getElementById('trackedOrdersList').innerHTML = list.length ? list.map(t => {
-        const meta = getStage(t.currentStage);
+        const tCat = normCat(t.category || detectCategory(t.itemSummary));
+        const catMeta = CATEGORIES[tCat];
+        const meta = getStage(t.currentStage, tCat);
         const sel = t.docId === activeDocId;
         return `<button type="button" onclick="selectTrackedOrder('${esc(t.docId)}')" class="text-left p-2.5 rounded-xl border ${sel ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 hover:bg-slate-50'}">
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs font-mono font-extrabold">${esc(t.invoiceNumber)}</span>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${meta.badge}">${esc(meta.label)}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${catMeta.badge}">${esc(catMeta.label)}</span>
           </div>
-          <p class="text-[11px] font-semibold text-slate-700 truncate mt-0.5">${esc(t.clientName || '-')}</p>
-          <p class="text-[10px] text-slate-400">${esc(fmtDt(t.updatedAt))}</p>
+          <div class="flex items-center justify-between gap-1 mt-1">
+            <p class="text-[11px] font-semibold text-slate-700 truncate">${esc(t.clientName || '-')}</p>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold border shrink-0 ${meta.badge}">${esc(meta.label)}</span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-0.5">${esc(fmtDt(t.updatedAt))}</p>
         </button>`;
       }).join('') : '<p class="text-xs text-slate-400 col-span-2 py-4 text-center">Tidak ada order cocok.</p>';
     }
@@ -719,17 +837,18 @@
       activeDocId = docId;
       const t = trackingCache.find(x => x.docId === docId);
       if (!t) return;
+      const tCat = normCat(t.category || detectCategory(t.itemSummary));
       document.getElementById('trkInvoiceNumber').value = t.invoiceNumber;
       document.getElementById('orderDropdownLabel').textContent = t.invoiceNumber;
       document.getElementById('trkClientName').value = t.clientName || '';
       document.getElementById('trkClientPhone').value = t.clientPhone || '';
+      document.getElementById('trkCategory').value = tCat;
       document.getElementById('trkItemSummary').value = t.itemSummary || '';
-      document.getElementById('trkStage').value = t.currentStage || 'ANTRIAN_CETAK';
+      populateStageSelect(tCat, t.currentStage || '');
       document.getElementById('trkCourierName').value = t.courierName || '';
       document.getElementById('trkResi').value = t.resi || '';
       document.getElementById('trkBackfillOnly').checked = false;
       document.getElementById('navUserTrackingLink').href = getCustomerUrl(t.invoiceNumber);
-      toggleCourierFields();
       renderTrackedOrdersList();
       renderAdminDetail();
     }
@@ -748,9 +867,10 @@
         box.innerHTML = 'Belum ada order yang dipilih.';
         return;
       }
+      const tCat = normCat(t.category || detectCategory(t.itemSummary));
       delBtn.classList.toggle('hidden', !isLoggedIn);
       dLink.href = getCustomerUrl(t.invoiceNumber); dLink.classList.remove('pointer-events-none'); dHint.classList.remove('hidden');
-      title.textContent = `${t.invoiceNumber} — ${t.clientName || '-'}`;
+      title.textContent = `${t.invoiceNumber} — ${t.clientName || '-'} [${CATEGORIES[tCat].label}]`;
       const logs = Array.isArray(t.logs) ? t.logs : [];
       box.innerHTML = logs.length ? logs.map(l => `
         <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
@@ -776,14 +896,16 @@
       const t = trackingCache.find(x => x.docId === activeDocId);
       const inv = t?.invoiceNumber || normInv(document.getElementById('trkInvoiceNumber').value);
       if (!inv) return alert('Pilih atau isi nomor invoice dulu.');
+      const cat = normCat(t?.category || document.getElementById('trkCategory').value);
       const url = getCustomerUrl(inv);
       const phone = (t?.clientPhone || document.getElementById('trkClientPhone').value || '').replace(/\D/g, '').replace(/^0/, '62');
       const text = [
         '*SENSASI PRODUCTIONS TRACKING ORDER*',
         `No. Invoice: *${inv}*`,
-        `Status: *${t?.currentStageLabel || getStage(document.getElementById('trkStage').value).label}*`,
-        t?.courierName ? `Ekspedisi: *${t.courierName}*` : '',
-        t?.resi ? `No. Resi: *${t.resi}*` : '',
+        `Kategori: *${CATEGORIES[cat].label}*`,
+        `Status: *${t?.currentStageLabel || getStage(document.getElementById('trkStage').value, cat).label}*`,
+        t?.courierName ? `Pengiriman: *${t.courierName}*` : '',
+        t?.resi ? `Resi / Link: *${t.resi}*` : '',
         `Pantau di: ${url}`
       ].filter(Boolean).join('\n');
       window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
@@ -796,7 +918,8 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('trkStageTime').value = toLocalDt();
-      toggleCourierFields();
+      populateFilterStageSelect();
+      populateStageSelect('PRINTING');
       updateAuthUI();
       loadLocalCustomersCache();
       renderInvoiceDatalist();

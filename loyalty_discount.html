@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1222" />
+  <title>Program Loyalitas &amp; Diskon Khusus — SENSASIPRO.COM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="./sensasipro-config.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#94a3b8 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, select, input { touch-action: manipulation; }
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
+      50% { transform: scale(1.25); opacity: 0.65; box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    }
+    .live-dot { animation: livePulse 1.4s ease-in-out infinite; }
+    @keyframes modalPop {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modal-pop { animation: modalPop 0.16s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <header class="sticky top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-lg">
+    <div class="max-w-[1400px] mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="logo.png" alt="Sensasi Productions" onerror="this.classList.add('hidden');document.getElementById('logoFallback').classList.remove('hidden');" class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm" />
+        <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-[#991b1b] text-white font-extrabold text-xs flex items-center justify-center shrink-0">SP</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <h1 class="font-extrabold text-sm sm:text-base uppercase tracking-wide truncate text-white">
+              SENSASIPRO.COM <span class="text-slate-300 font-bold text-xs sm:text-sm">— Diskon Loyalitas</span>
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-950/90 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300 shrink-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>LIVE
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate">Promo otomatis untuk pelanggan setia &amp; klaim tertunda</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">&larr; Portal</a>
+        <a href="data_transaksi.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Data Transaksi</a>
+        <a href="invoice_generator.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Invoice</a>
+        <button id="btnAuth" type="button" onclick="handleAuthClick()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-white hover:bg-slate-100 text-[#0b1222] font-extrabold">Login Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-[1400px] w-full mx-auto px-3.5 sm:px-4 py-5 flex-1 space-y-5">
+
+    <section class="rounded-2xl bg-gradient-to-br from-[#0b1222] via-[#16294a] to-[#0f172a] text-white border border-slate-700 p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Aturan Promo Aktif</span>
+          <h2 id="ruleHeadline" class="text-lg sm:text-xl font-extrabold text-white">Transaksi ke-5 dapat Diskon 1% dari Total Belanja</h2>
+          <p class="text-xs text-slate-300">Milestone yang sudah lewat otomatis tersimpan sebagai klaim tertunda sampai ditandai terpakai.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:flex items-end gap-2.5 bg-white/5 border border-white/10 p-3 rounded-2xl">
+          <div>
+            <label for="ruleMinTx" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">Target Transaksi</label>
+            <input id="ruleMinTx" type="number" min="2" max="100" value="5" oninput="saveAndApplyRule()" class="w-full sm:w-24 min-h-[40px] px-3 rounded-xl bg-white text-[#0b1222] font-mono font-extrabold text-sm text-center" />
+          </div>
+          <div>
+            <label for="rulePercent" class="block text-[10px] font-bold uppercase text-slate-300 mb-1">Diskon (%)</label>
+            <input id="rulePercent" type="number" min="1" max="100" step="0.5" value="1" oninput="saveAndApplyRule()" class="w-full sm:w-24 min-h-[40px] px-3 rounded-xl bg-white text-[#0b1222] font-mono font-extrabold text-sm text-center" />
+          </div>
+          <label class="col-span-2 flex items-center gap-2 min-h-[40px] px-3 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold cursor-pointer">
+            <input id="ruleRecurring" type="checkbox" checked onchange="saveAndApplyRule()" class="w-4 h-4 accent-emerald-400" />
+            <span>Berlaku kelipatan (5, 10, 15...)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-2xl bg-white border border-slate-300 p-4 border-t-4 border-t-[#0b1222]">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Total Pelanggan Unik</p>
+        <p id="statUniqueCust" class="text-2xl font-extrabold text-[#0b1222] mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-300 p-4 border-t-4 border-t-emerald-600">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Berhak / Ada Klaim</p>
+        <p id="statEligibleNow" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-300 p-4 border-t-4 border-t-amber-500">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Hampir Tercapai (H-2)</p>
+        <p id="statAlmost" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-300 p-4 border-t-4 border-t-[#991b1b]">
+        <p class="text-[11px] font-bold uppercase text-slate-500">Total Omset Loyal</p>
+        <p id="statTotalOmset" class="text-lg sm:text-xl font-extrabold text-[#0b1222] mt-1.5 truncate">Rp 0,-</p>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white border border-slate-300 p-4 space-y-3 shadow-sm">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="searchInput" type="text" oninput="renderAll()" placeholder="Cari nama konsumen atau nomor WA..." class="flex-1 min-h-[42px] px-3.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900" />
+        <select id="filterStatus" onchange="renderAll()" class="min-h-[42px] px-3 rounded-xl bg-slate-50 border border-slate-300 text-xs font-bold text-slate-900">
+          <option value="ALL">Semua Pelanggan</option>
+          <option value="ELIGIBLE">Berhak / Ada Klaim</option>
+          <option value="ALMOST">Hampir Tercapai (Kurang 1-2x)</option>
+          <option value="REPEAT">Repeat Buyer (&ge; 2x)</option>
+        </select>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-300 rounded-xl">
+        <table class="w-full min-w-[980px] text-left border-collapse text-xs">
+          <thead class="bg-[#0b1222] text-white uppercase text-[10px] tracking-wider">
+            <tr>
+              <th class="py-3 px-3 text-center w-12">NO</th>
+              <th class="py-3 px-3">Konsumen</th>
+              <th class="py-3 px-3">WhatsApp</th>
+              <th class="py-3 px-3 text-center">Jml Transaksi</th>
+              <th class="py-3 px-3 w-52">Progres Menuju Diskon</th>
+              <th class="py-3 px-3 text-right">Total Belanja</th>
+              <th class="py-3 px-3 text-center">Status Promo</th>
+              <th class="py-3 px-3 text-center w-48">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="loyaltyTableBody" class="divide-y divide-slate-200 bg-white">
+            <tr><td colspan="8" class="py-10 text-center text-slate-500">Memuat data pelanggan...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="calcDiscountModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="modal-pop bg-white border border-slate-300 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0b1222] text-white px-5 py-3.5 border-b-2 border-[#991b1b] flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-bold uppercase text-amber-300">Hitung Potongan Diskon</p>
+          <h3 id="modalCustName" class="text-sm font-extrabold uppercase">-</h3>
+        </div>
+        <button type="button" onclick="closeDiscountModal()" class="w-8 h-8 rounded-lg hover:bg-white/10 text-xl font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <span class="text-slate-600 font-semibold">Transaksi &amp; klaim tersisa:</span>
+          <span id="modalTxCount" class="font-mono font-extrabold text-[#0b1222]">0x</span>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+          <span class="text-emerald-800 font-bold">Diskon Loyalitas:</span>
+          <span id="modalDiscPct" class="font-mono font-extrabold text-emerald-700">1%</span>
+        </div>
+        <div>
+          <label for="modalOrderAmount" class="block font-semibold text-slate-700 mb-1">Masukkan Total Belanja Baru (Rp)</label>
+          <input id="modalOrderAmount" type="text" inputmode="numeric" oninput="updateModalCalc()" placeholder="Contoh: 500000" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 font-mono font-extrabold text-sm text-[#0b1222]" />
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#0b1222] text-white space-y-1.5">
+          <div class="flex justify-between text-slate-300">
+            <span>Potongan Diskon</span>
+            <span id="modalDiscValue" class="font-mono font-bold text-amber-300">- Rp 0,-</span>
+          </div>
+          <div class="flex justify-between text-sm font-extrabold border-t border-white/15 pt-1.5">
+            <span>Total Setelah Diskon</span>
+            <span id="modalFinalValue" class="font-mono text-emerald-300">Rp 0,-</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="copyDiscountText()" class="min-h-[42px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold">Salin Pesan</button>
+          <button type="button" onclick="sendDiscountWA()" class="min-h-[42px] rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-extrabold">Kirim WA</button>
+          <button type="button" onclick="applyDiscountToInvoice()" class="min-h-[42px] rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-extrabold">Ke Invoice</button>
+        </div>
+        <button type="button" onclick="markMilestoneClaimed()" class="w-full min-h-[38px] rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold">
+          Tandai Klaim Sudah Dipakai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loginModal" class="fixed inset-0 z-[60] hidden bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="modal-pop bg-white border border-slate-300 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-extrabold text-[#0b1222]">Login Admin</h3>
+        <button type="button" onclick="document.getElementById('loginModal').classList.add('hidden')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="submitLogin(event)" class="space-y-3 mt-2">
+        <input id="loginEmail" type="email" required placeholder="Email" class="w-full min-h-[42px] px-3 rounded-xl border border-slate-300 text-xs" />
+        <input id="loginPassword" type="password" required placeholder="Password" class="w-full min-h-[42px] px-3 rounded-xl border border-slate-300 text-xs" />
+        <p id="loginErr" class="text-xs text-[#991b1b] font-semibold hidden"></p>
+        <button type="submit" class="w-full min-h-[42px] rounded-xl bg-[#0b1222] hover:bg-[#16294a] text-white text-xs font-extrabold">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="text-center py-4 text-[11px] text-slate-600 border-t border-slate-300 bg-white/80">
+    &copy; SENSASIPRO.COM — Program Diskon Loyalitas
+  </footer>
+
+  <script>
+    const cfg = window.SENSASIPRO_DB;
+    if (!cfg || !cfg.firebaseConfig) { alert('sensasipro-config.js gagal dimuat.'); throw new Error('Config missing'); }
+
+    const CUSTOMERS_COL = cfg.collections?.customers || 'customers_db';
+    const INVOICES_COL  = cfg.collections?.invoices  || 'invoices_history';
+    const LOCAL_CUST_KEY = 'sensasi_crm_customers_v3';
+    const RULE_KEY = 'sensasi_loyalty_rule_v1';
+    const CLAIMED_KEY = 'sensasi_loyalty_claimed_v1';
+    const LOYALTY_DRAFT_KEY = 'sensasi_loyalty_invoice_draft_v1';
+
+    if (!firebase.apps.length) firebase.initializeApp(cfg.firebaseConfig);
+    const db = firebase.firestore();
+
+    let isLoggedIn = false;
+    let customersCache = [];
+    let invoicesCache = [];
+    let activeCustForModal = null;
+    let claimedMap = {};
+    let rule = { minTx: 5, percent: 1, recurring: true };
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const normPhone = p => String(p || '').replace(/\D/g, '').slice(0, 16).replace(/^62/, '0');
+    const waLink = (p, text = '') => {
+      const d = String(p || '').replace(/\D/g, '');
+      const phone = d ? (d.startsWith('0') ? '62' + d.slice(1) : (d.startsWith('8') ? '62' + d : d)) : '';
+      return `https://wa.me/${phone}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+    };
+    const fmtIDR = n => 'Rp ' + (Math.round(Number(n)) || 0).toLocaleString('id-ID') + ',-';
+    const customerKey = (name, wa) => {
+      const digits = normPhone(wa);
+      return digits.length >= 8 ? `WA:${digits}` : `NAME:${String(name || '').trim().toUpperCase()}`;
+    };
+    const calcInvoiceTotal = inv => {
+      const d = inv.data || {};
+      const items = Array.isArray(d.items) ? d.items : [];
+      const sub = items.reduce((a, it) => a + (Math.max(0, Number(it.qty) || 0) * Math.max(0, Number(it.price) || 0)), 0);
+      return Math.max(0, sub - Math.max(0, Number(d.discount) || 0));
+    };
+
+    function loadRule() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(RULE_KEY) || 'null');
+        if (saved && saved.minTx >= 2) rule = saved;
+      } catch {}
+      document.getElementById('ruleMinTx').value = rule.minTx;
+      document.getElementById('rulePercent').value = rule.percent;
+      document.getElementById('ruleRecurring').checked = Boolean(rule.recurring);
+      updateRuleHeadline();
+    }
+
+    function saveAndApplyRule() {
+      rule.minTx = Math.max(2, parseInt(document.getElementById('ruleMinTx').value, 10) || 5);
+      rule.percent = Math.max(1, Math.min(100, parseFloat(document.getElementById('rulePercent').value) || 1));
+      rule.recurring = document.getElementById('ruleRecurring').checked;
+      localStorage.setItem(RULE_KEY, JSON.stringify(rule));
+      updateRuleHeadline();
+      renderAll();
+    }
+
+    function updateRuleHeadline() {
+      const m1 = rule.minTx, m2 = rule.minTx * 2, m3 = rule.minTx * 3;
+      const extra = rule.recurring ? ` (berlaku kelipatan ${m1}, ${m2}, dst.)` : '';
+      document.getElementById('ruleHeadline').textContent = `Transaksi ke-${m1} dapat Diskon ${rule.percent}% dari Total Belanja${extra}`;
+      const cbLabel = document.querySelector('#ruleRecurring + span');
+      if (cbLabel) cbLabel.textContent = `Berlaku kelipatan (${m1}, ${m2}, ${m3}...)`;
+    }
+
+    function loadClaimed() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CLAIMED_KEY) || '{}');
+        if (parsed && typeof parsed === 'object') claimedMap = parsed;
+      } catch { claimedMap = {}; }
+    }
+
+    function saveClaimed() {
+      try { localStorage.setItem(CLAIMED_KEY, JSON.stringify(claimedMap)); } catch {}
+    }
+
+    function markMilestoneClaimed() {
+      if (!activeCustForModal) return;
+      const target = rule.minTx;
+      const earned = rule.recurring ? Math.floor(activeCustForModal.txCount / target) : (activeCustForModal.txCount >= target ? 1 : 0);
+      claimedMap[activeCustForModal.key] = earned;
+      saveClaimed();
+      renderAll();
+      alert(`Klaim ${activeCustForModal.name} ditandai sudah dipakai (sampai ${earned * target}x).`);
+    }
+
+    function aggregateCustomers() {
+      const map = new Map();
+      const ensure = (name, wa) => {
+        const cleanName = String(name || 'TANPA NAMA').trim().toUpperCase();
+        const cleanWa = normPhone(wa);
+        const key = customerKey(cleanName, cleanWa);
+        if (!map.has(key)) map.set(key, { key, name: cleanName, wa: cleanWa, txSet: new Set(), totalSpend: 0, txCount: 0 });
+        const entry = map.get(key);
+        if (!entry.wa && cleanWa) entry.wa = cleanWa;
+        if (entry.name === 'TANPA NAMA' && cleanName) entry.name = cleanName;
+        return entry;
+      };
+
+      customersCache.forEach((c, idx) => {
+        const e = ensure(c.name, c.wa);
+        const ref = String(c.invoiceNumber || '').trim().toUpperCase() || `CUST_${c.docId || idx}`;
+        if (!e.txSet.has(ref)) {
+          e.txSet.add(ref);
+          e.txCount += 1;
+          e.totalSpend += Math.max(0, Number(String(c.totalSpend ?? '').replace(/[^\d]/g, '')) || 0);
+        }
+      });
+
+      invoicesCache.forEach((inv, idx) => {
+        const name = inv.clientName || inv.data?.clientName || '';
+        const wa = inv.data?.clientPhone || '';
+        if (!name && !wa) return;
+        const e = ensure(name, wa);
+        const ref = String(inv.invoiceNumber || inv.docId || `INV_${idx}`).trim().toUpperCase();
+        if (!e.txSet.has(ref)) {
+          e.txSet.add(ref);
+          e.txCount += 1;
+          e.totalSpend += calcInvoiceTotal(inv);
+        }
+      });
+
+      return Array.from(map.values()).map(c => {
+        const target = rule.minTx;
+        const mod = c.txCount % target;
+        const earnedCount = rule.recurring ? Math.floor(c.txCount / target) : (c.txCount >= target ? 1 : 0);
+        const claimedCount = Math.min(earnedCount, Number(claimedMap[c.key] || 0));
+        const pendingClaims = Math.max(0, earnedCount - claimedCount);
+        const isEligible = pendingClaims > 0 || (!rule.recurring && c.txCount >= target);
+        const nextMilestone = rule.recurring ? (earnedCount + 1) * target : target;
+        const remaining = isEligible ? 0 : (nextMilestone - c.txCount);
+        const progressPct = isEligible ? 100 : Math.min(100, Math.round((mod / target) * 100));
+        return { ...c, earnedCount, claimedCount, pendingClaims, isEligible, remaining, nextMilestone, progressPct };
+      }).sort((a, b) => b.pendingClaims - a.pendingClaims || b.txCount - a.txCount || b.totalSpend - a.totalSpend);
+    }
+
+    function renderAll() {
+      const all = aggregateCustomers();
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const status = document.getElementById('filterStatus').value;
+
+      document.getElementById('statUniqueCust').textContent = all.length;
+      document.getElementById('statEligibleNow').textContent = all.filter(c => c.isEligible).length;
+      document.getElementById('statAlmost').textContent = all.filter(c => !c.isEligible && c.remaining > 0 && c.remaining <= 2).length;
+      document.getElementById('statTotalOmset').textContent = fmtIDR(all.reduce((s, c) => s + c.totalSpend, 0));
+
+      const filtered = all.filter(c => {
+        if (status === 'ELIGIBLE' && !c.isEligible) return false;
+        if (status === 'ALMOST' && !(!c.isEligible && c.remaining > 0 && c.remaining <= 2)) return false;
+        if (status === 'REPEAT' && c.txCount < 2) return false;
+        if (!q) return true;
+        return `${c.name} ${c.wa}`.toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById('loyaltyTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-500">Belum ada pelanggan pada filter ini.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((c, idx) => {
+        const badge = c.pendingClaims > 0
+          ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-[10px]">KLAIM ${c.pendingClaims}x (${rule.percent}%)</span>`
+          : (c.isEligible
+            ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-[10px]">BERHAK ${rule.percent}%</span>`
+            : (c.remaining <= 2
+              ? `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-[10px]">KURANG ${c.remaining}x</span>`
+              : `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-bold text-[10px]">KURANG ${c.remaining}x</span>`));
+
+        const barColor = c.isEligible ? 'bg-emerald-500' : (c.remaining <= 2 ? 'bg-amber-500' : 'bg-[#16294a]');
+
+        return `
+          <tr class="hover:bg-slate-50 transition ${c.isEligible ? 'bg-emerald-50/40' : ''}">
+            <td class="py-3 px-3 text-center font-mono text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-3 font-extrabold text-[#0b1222] uppercase">${esc(c.name)}</td>
+            <td class="py-3 px-3 font-mono text-slate-700">${esc(c.wa || '-')}</td>
+            <td class="py-3 px-3 text-center font-mono font-extrabold text-sm text-[#0b1222]">${c.txCount}x</td>
+            <td class="py-3 px-3">
+              <div class="flex justify-between text-[10px] font-bold text-slate-500 mb-1">
+                <span>${c.progressPct}%</span>
+                <span>Target ${c.nextMilestone}x</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all" style="width:${c.progressPct}%"></div>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-right font-mono font-bold text-[#0b1222]">${fmtIDR(c.totalSpend)}</td>
+            <td class="py-3 px-3 text-center">${badge}</td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" onclick="openDiscountModal('${esc(c.key)}')" class="min-h-[34px] px-3 rounded-lg ${c.isEligible ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-[#0b1222] hover:bg-[#16294a] text-white'} text-[11px] font-extrabold">Hitung Diskon</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openDiscountModal(key) {
+      const cust = aggregateCustomers().find(c => c.key === key);
+      if (!cust) return;
+      activeCustForModal = cust;
+      document.getElementById('modalCustName').textContent = cust.name;
+      document.getElementById('modalTxCount').textContent = `${cust.txCount}x (Klaim: ${cust.pendingClaims}x)`;
+      document.getElementById('modalDiscPct').textContent = `${rule.percent}%`;
+      document.getElementById('modalOrderAmount').value = '';
+      updateModalCalc();
+      document.getElementById('calcDiscountModal').classList.remove('hidden');
+    }
+
+    function closeDiscountModal() { document.getElementById('calcDiscountModal').classList.add('hidden'); }
+
+    function getModalCalcValues() {
+      const el = document.getElementById('modalOrderAmount');
+      const amount = Math.max(0, Number(el.value.replace(/\D/g, '')) || 0);
+      const discVal = Math.round(amount * (rule.percent / 100));
+      return { amount, discVal, finalVal: Math.max(0, amount - discVal) };
+    }
+
+    function updateModalCalc() {
+      const el = document.getElementById('modalOrderAmount');
+      const raw = el.value.replace(/\D/g, '');
+      el.value = raw ? Number(raw).toLocaleString('id-ID') : '';
+      const { discVal, finalVal } = getModalCalcValues();
+      document.getElementById('modalDiscValue').textContent = `- ${fmtIDR(discVal)}`;
+      document.getElementById('modalFinalValue').textContent = fmtIDR(finalVal);
+    }
+
+    function buildPromoMessage() {
+      if (!activeCustForModal) return '';
+      const { amount, discVal, finalVal } = getModalCalcValues();
+      const lines = [
+        `Halo *${activeCustForModal.name}*, terima kasih sudah setia order!`,
+        `Transaksi Anda sudah *${activeCustForModal.txCount}x* dan berhak *DISKON ${rule.percent}%*.`
+      ];
+      if (amount > 0) {
+        lines.push(`Total: ${fmtIDR(amount)} | Diskon: *-${fmtIDR(discVal)}* | Bayar: *${fmtIDR(finalVal)}*`);
+      }
+      return lines.join('\n');
+    }
+
+    function copyDiscountText() { navigator.clipboard?.writeText(buildPromoMessage()).then(() => alert('Pesan promo disalin!')); }
+    function sendDiscountWA() {
+      if (!activeCustForModal) return;
+      window.open(waLink(activeCustForModal.wa, buildPromoMessage()), '_blank', 'noopener,noreferrer');
+    }
+    function applyDiscountToInvoice() {
+      if (!activeCustForModal) return;
+      const { amount, discVal } = getModalCalcValues();
+      try {
+        localStorage.setItem(LOYALTY_DRAFT_KEY, JSON.stringify({
+          clientName: activeCustForModal.name || '',
+          clientPhone: activeCustForModal.wa || '',
+          discount: discVal > 0 ? discVal : 0,
+          orderAmount: amount > 0 ? amount : 0,
+          percent: rule.percent,
+          txCount: activeCustForModal.txCount,
+          createdAt: Date.now()
+        }));
+      } catch {}
+      window.location.href = 'invoice_generator.html';
+    }
+
+    function handleAuthClick() {
+      if (isLoggedIn) firebase.auth().signOut();
+      else document.getElementById('loginModal').classList.remove('hidden');
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const err = document.getElementById('loginErr');
+      err.classList.add('hidden');
+      try {
+        await firebase.auth().signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(), document.getElementById('loginPassword').value);
+        document.getElementById('loginModal').classList.add('hidden');
+      } catch (ex) {
+        err.textContent = 'Login gagal: ' + (ex.message || ex.code);
+        err.classList.remove('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadRule();
+      loadClaimed();
+      try {
+        const local = JSON.parse(localStorage.getItem(LOCAL_CUST_KEY) || '[]');
+        if (Array.isArray(local)) customersCache = local;
+      } catch {}
+      renderAll();
+
+      firebase.auth().onAuthStateChanged(user => {
+        isLoggedIn = Boolean(user);
+        document.getElementById('btnAuth').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
+        if (isLoggedIn) {
+          db.collection(CUSTOMERS_COL).onSnapshot(snap => { customersCache = snap.docs.map(d => ({ ...d.data(), docId: d.id })); renderAll(); });
+          db.collection(INVOICES_COL).limit(1000).onSnapshot(snap => { invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id })); renderAll(); });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
