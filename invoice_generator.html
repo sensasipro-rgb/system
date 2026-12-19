@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1222" />
   <title>SENSASI PRODUCTIONS — Invoice Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -16,8 +17,11 @@
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #eef2f6;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#94a3b8 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
       color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
 
@@ -141,56 +145,33 @@
 </head>
 <body class="antialiased">
 
-  <!-- Top Navbar (Selaras dengan tracking_order.html & tracking_admin.html) -->
-  <header class="no-print sticky top-0 z-30 bg-[#0f172a] text-white border-b border-slate-800 shadow-md">
+  <!-- Top Navbar: HP = 2 baris x 4 tombol rata, PC = satu baris (gaya tombol disamakan dengan data_transaksi) -->
+  <header class="no-print relative lg:sticky lg:top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-lg">
     <div class="max-w-[1460px] mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-white text-sm shadow-sm shrink-0">
-          INV
-        </div>
+        <img src="logo.png" alt="Sensasi Productions" onerror="this.classList.add('hidden'); document.getElementById('hdrLogoFallback').classList.remove('hidden');" class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm" />
+        <span id="hdrLogoFallback" class="hidden w-10 h-10 rounded-xl bg-[#991b1b] text-white font-extrabold text-sm flex items-center justify-center shrink-0">SP</span>
         <div class="min-w-0">
-          <h1 class="font-bold text-xs sm:text-base tracking-tight leading-tight truncate">Invoice Generator — Sensasi Productions</h1>
+          <h1 class="font-extrabold text-xs sm:text-base uppercase tracking-wide leading-tight truncate">Invoice Generator — Sensasi Productions</h1>
           <p id="headerSubtitleFormat" class="text-[10px] sm:text-[11px] text-slate-400 truncate">Export PDF 1 Lembar Pas, JPEG & Share WA • Format: INV/SP/261213/001</p>
         </div>
       </div>
 
-      <nav class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2" aria-label="Aksi Invoice dan Navigasi">
-        <button id="btnSaveTop" type="button" onclick="saveCurrentInvoice()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs font-bold transition whitespace-nowrap">
-          Simpan
-        </button>
-        <button type="button" onclick="openCalcModal()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 text-xs font-extrabold transition whitespace-nowrap">
-          Hitung
-        </button>
-        <button type="button" onclick="openHistoryModal()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 text-xs font-semibold border border-slate-700 transition whitespace-nowrap">
-          Riwayat (<span id="historyCountBadge">0</span>)
-        </button>
-        <button type="button" onclick="shareWhatsApp()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] active:scale-[0.99] text-slate-950 text-xs font-extrabold transition whitespace-nowrap">
-          Share WA
-        </button>
-        <button type="button" onclick="exportJPEG()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-white text-xs font-bold transition whitespace-nowrap">
-          JPEG
-        </button>
-        <button type="button" onclick="exportPDF()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs font-bold transition whitespace-nowrap">
-          PDF
-        </button>
-        <button type="button" onclick="printCleanInvoice()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-900 text-xs font-bold transition whitespace-nowrap">
-          Print
-        </button>
-        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 text-xs font-semibold border border-slate-700 transition inline-flex items-center justify-center whitespace-nowrap">
-          Portal
-        </a>
-        <a href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 text-xs font-semibold border border-slate-700 transition inline-flex items-center justify-center whitespace-nowrap">
-          Tracking
-        </a>
-        <a href="tracking_admin.html" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.99] text-slate-950 text-xs font-extrabold transition inline-flex items-center justify-center whitespace-nowrap">
-          Tracking Admin
-        </a>
+      <nav class="grid grid-cols-4 gap-1.5 lg:flex lg:flex-nowrap lg:items-center lg:gap-2" aria-label="Aksi Invoice dan Navigasi">
+        <a href="index.html" class="min-h-[42px] lg:min-h-[38px] w-full lg:w-auto px-1.5 lg:px-3 py-1.5 rounded-xl active:scale-[0.98] text-[11px] lg:text-xs transition whitespace-nowrap inline-flex items-center justify-center disabled:opacity-60 bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">&larr; Portal</a>
+        <button id="btnSaveTop" type="button" onclick="saveCurrentInvoice()" class="min-h-[42px] lg:min-h-[38px] w-full lg:w-auto px-1.5 lg:px-3 py-1.5 rounded-xl active:scale-[0.98] text-[11px] lg:text-xs transition whitespace-nowrap inline-flex items-center justify-center disabled:opacity-60 bg-emerald-700 hover:bg-emerald-800 text-white font-bold">Simpan</button>
+        <button type="button" onclick="openCalcModal()" class="min-h-[42px] lg:min-h-[38px] w-full lg:w-auto px-1.5 lg:px-3 py-1.5 rounded-xl active:scale-[0.98] text-[11px] lg:text-xs transition whitespace-nowrap inline-flex items-center justify-center disabled:opacity-60 bg-amber-600 hover:bg-amber-700 text-white font-bold">Hitung</button>
+        <button type="button" onclick="openHistoryModal()" class="min-h-[42px] lg:min-h-[38px] w-full lg:w-auto px-1.5 lg:px-3 py-1.5 rounded-xl active:scale-[0.98] text-[11px] lg:text-xs transition whitespace-nowrap inline-flex items-center justify-center disabled:opacity-60 bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Riwayat&nbsp;(<span id="historyCountBadge">0</span>)</button>
+        <button type="button" onclick="shareWhatsApp()" class="min-h-[42px] lg:min-h-[38px] w-full lg:w-auto px-1.5 lg:px-3 py-1.5 rounded-xl active:scale-[0.98] text-[11px] lg:text-xs transition whitespace-nowrap inline-flex items-center justify-center disabled:opacity-60 bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Share WA</button>
+        <button type="button" onclick="exportJPEG()" class="min-h-[42px] lg:min-h-[38px] w-full lg:w-auto px-1.5 lg:px-3 py-1.5 rounded-xl active:scale-[0.98] text-[11px] lg:text-xs transition whitespace-nowrap inline-flex items-center justify-center disabled:opacity-60 bg-slate-800 hover:bg-slate-700 text-white font-bold border border-slate-700">JPEG</button>
+        <button type="button" onclick="exportPDF()" class="min-h-[42px] lg:min-h-[38px] w-full lg:w-auto px-1.5 lg:px-3 py-1.5 rounded-xl active:scale-[0.98] text-[11px] lg:text-xs transition whitespace-nowrap inline-flex items-center justify-center disabled:opacity-60 bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-extrabold">PDF</button>
+        <button type="button" onclick="printCleanInvoice()" class="min-h-[42px] lg:min-h-[38px] w-full lg:w-auto px-1.5 lg:px-3 py-1.5 rounded-xl active:scale-[0.98] text-[11px] lg:text-xs transition whitespace-nowrap inline-flex items-center justify-center disabled:opacity-60 bg-white hover:bg-slate-100 text-[#0b1222] font-extrabold">Print</button>
       </nav>
     </div>
   </header>
 
-  <!-- Switcher Cepat Mode HP (Form vs Preview) -->
-  <div class="no-print xl:hidden sticky top-[118px] sm:top-[92px] lg:top-[64px] z-20 bg-slate-100/95 backdrop-blur-xs border-b border-slate-200 px-3 py-2">
+  <!-- Switcher Cepat Mode HP/Tablet (Form vs Preview) -->
+  <div class="no-print xl:hidden sticky top-0 lg:top-[66px] z-20 bg-slate-100/95 backdrop-blur-xs border-b border-slate-300 px-3 py-2">
     <div class="max-w-[1460px] mx-auto grid grid-cols-2 gap-2 bg-slate-200/80 p-1 rounded-xl">
       <button id="mobileTabForm" type="button" onclick="setMobileView('form')" class="min-h-[42px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition">
         ✏️ Form Edit
@@ -216,13 +197,13 @@
         <div class="flex flex-wrap items-center gap-2">
           <span id="lockDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
           <span id="lockStatusText" class="text-xs font-semibold text-slate-700">Identitas Usaha Terkunci</span>
-          <span id="editingModeBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800">Mode Edit Riwayat Hari Ini</span>
+          <span id="editingModeBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-[#16294a]">Mode Edit Riwayat Hari Ini</span>
         </div>
         <div class="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
           <button id="btnLockAction" type="button" onclick="handleLockToggle()" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 active:scale-[0.99] text-amber-900 border border-amber-300 transition">
             Buka Kunci
           </button>
-          <button type="button" onclick="createNewInvoice()" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 active:scale-[0.99] text-indigo-700 border border-indigo-200 transition">
+          <button type="button" onclick="createNewInvoice()" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-[#16294a] border border-slate-300 transition">
             Baru (Otomatis)
           </button>
           <button type="button" onclick="resetToDefault()" class="min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-700 transition">
@@ -316,7 +297,7 @@
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
                 <label class="block text-[11px] font-semibold text-slate-600">Logo Perusahaan (Bawaan: <code>logo.png</code>)</label>
-                <button type="button" onclick="useDefaultLogoPng()" class="text-[10px] font-bold text-indigo-600 hover:underline">Pakai logo.png</button>
+                <button type="button" onclick="useDefaultLogoPng()" class="text-[10px] font-bold text-[#16294a] hover:underline">Pakai logo.png</button>
               </div>
               <input id="inputLogoFile" data-locked="true" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-[11px]" />
             </div>
@@ -324,7 +305,7 @@
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <label class="block text-[11px] font-bold text-slate-700">Koleksi TTD (<code>ttd1.png</code>..<code>ttd5.png</code> / Upload)</label>
-                <span id="sigCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0 TTD</span>
+                <span id="sigCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-[#16294a]">0 TTD</span>
               </div>
               <input id="inputSignatureMulti" data-locked="true" type="file" accept="image/*" multiple onchange="handleMultiSignatureUpload(event)" class="w-full text-[11px]" />
               <div id="signatureGalleryContainer" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
@@ -344,7 +325,7 @@
           <div>
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <label class="text-xs font-semibold text-slate-600">Nomor Invoice Otomatis (Per Tanggal)</label>
-              <button type="button" onclick="regenerateAutoInvoiceNumber()" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700 transition">Auto Urut Hari Ini</button>
+              <button type="button" onclick="regenerateAutoInvoiceNumber()" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-[#16294a] transition">Auto Urut Hari Ini</button>
             </div>
             <input id="inputInvoiceNumber" type="text" readonly class="w-full min-h-[44px] px-3 py-2 text-xs font-mono font-bold border border-slate-200 rounded-lg bg-slate-100 text-slate-800 cursor-default" />
             <p id="autoSequenceInfo" class="text-[10px] text-slate-500 mt-1">Otomatis <code>INV/SP/YYMMDD/001</code> berurutan sesuai transaksi pada tanggal terpilih.</p>
@@ -400,7 +381,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="min-h-[48px] px-4 py-2.5 bg-[#0f172a] text-white flex items-center justify-between gap-2">
           <span class="text-xs font-bold tracking-wide">3. Item Barang / Jasa & Pembayaran</span>
-          <button type="button" onclick="addItemRow()" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white text-xs font-bold transition">
+          <button type="button" onclick="addItemRow()" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#16294a] hover:bg-[#0b1222] active:scale-[0.99] text-white text-xs font-bold transition">
             + Tambah Item
           </button>
         </div>
@@ -412,9 +393,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <label class="text-xs font-bold text-slate-700">Pengaturan DP (Persentase / Manual)</label>
               <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto">
-                <button type="button" onclick="applyDpPercent(30)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 active:scale-[0.99] text-xs font-bold text-indigo-700 border border-slate-300 transition">30%</button>
-                <button type="button" onclick="applyDpPercent(50)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 active:scale-[0.99] text-xs font-bold text-indigo-700 border border-slate-300 transition">50%</button>
-                <button type="button" onclick="applyDpPercent(60)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-50 active:scale-[0.99] text-xs font-bold text-indigo-700 border border-slate-300 transition">60%</button>
+                <button type="button" onclick="applyDpPercent(30)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 active:scale-[0.99] text-xs font-bold text-[#16294a] border border-slate-300 transition">30%</button>
+                <button type="button" onclick="applyDpPercent(50)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 active:scale-[0.99] text-xs font-bold text-[#16294a] border border-slate-300 transition">50%</button>
+                <button type="button" onclick="applyDpPercent(60)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 active:scale-[0.99] text-xs font-bold text-[#16294a] border border-slate-300 transition">60%</button>
               </div>
             </div>
 
@@ -625,6 +606,19 @@
     </section>
   </main>
 
+  <!-- Bar aksi bawah (HP/tablet): tombol utama selalu terjangkau -->
+  <div class="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b1222]/95 backdrop-blur border-t-2 border-[#991b1b] px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div class="max-w-[1460px] mx-auto grid grid-cols-3 gap-2">
+      <button type="button" onclick="saveCurrentInvoice()" class="min-h-[44px] rounded-xl bg-emerald-600 active:scale-[0.98] text-white text-xs font-extrabold">Simpan</button>
+      <button type="button" onclick="shareWhatsApp()" class="min-h-[44px] rounded-xl bg-[#25D366] active:scale-[0.98] text-slate-950 text-xs font-extrabold">Share WA</button>
+      <button type="button" onclick="exportPDF()" class="min-h-[44px] rounded-xl bg-[#991b1b] active:scale-[0.98] text-white text-xs font-extrabold">PDF</button>
+    </div>
+  </div>
+
+  <footer class="no-print text-center pt-4 pb-24 lg:pb-4 text-[11px] text-slate-600 border-t border-slate-300 bg-white/80">
+    &copy; SENSASIPRO.COM — Invoice Generator
+  </footer>
+
   <!-- Modal Hitung Transaksi -->
   <div id="calcModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/60 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-4xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
@@ -656,9 +650,9 @@
           <p class="text-[10px] font-bold uppercase text-emerald-800">Total Invoice Pelunasan Terbit (<span id="calcCountLunas">0</span>)</p>
           <p id="calcTotalLunas" class="text-sm sm:text-base font-extrabold text-emerald-900 mt-0.5">Rp 0,-</p>
         </div>
-        <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
-          <p class="text-[10px] font-bold uppercase text-indigo-700">Total Nominal Terbit (<span id="calcTotalCount">0</span> Inv)</p>
-          <p id="calcTotalTerbit" class="text-sm sm:text-base font-extrabold text-indigo-900 mt-0.5">Rp 0,-</p>
+        <div class="p-3 rounded-xl bg-slate-100 border border-slate-300">
+          <p class="text-[10px] font-bold uppercase text-[#16294a]">Total Nominal Terbit (<span id="calcTotalCount">0</span> Inv)</p>
+          <p id="calcTotalTerbit" class="text-sm sm:text-base font-extrabold text-[#0b1222] mt-0.5">Rp 0,-</p>
         </div>
       </div>
 
@@ -682,7 +676,7 @@
           <button type="button" onclick="exportCalcCSV()" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
             Export CSV
           </button>
-          <button type="button" onclick="exportCalcPDF()" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">
+          <button type="button" onclick="exportCalcPDF()" class="flex-1 sm:flex-none min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold bg-[#16294a] hover:bg-[#0b1222] text-white">
             Export PDF
           </button>
         </div>
@@ -700,11 +694,11 @@
       </div>
       <p class="text-xs text-slate-600 mb-3">Masukkan password programmer untuk mengubah atau mengosongkan redaksi, alamat, sosmed, rekening, kode prefix, dan koleksi TTD.</p>
       <form onsubmit="submitPassword(event)" class="space-y-3">
-        <input id="inputLockPassword" type="password" placeholder="Password..." class="w-full min-h-[44px] px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required />
+        <input id="inputLockPassword" type="password" placeholder="Password..." class="w-full min-h-[44px] px-3 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#991b1b]" required />
         <p id="passwordErrorMsg" class="text-xs text-rose-600 font-semibold hidden">Password salah! Coba lagi.</p>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closePasswordModal()" class="min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Batal</button>
-          <button type="submit" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Buka Kunci</button>
+          <button type="submit" class="min-h-[42px] px-4 py-2 rounded-xl text-xs font-bold bg-[#16294a] text-white">Buka Kunci</button>
         </div>
       </form>
     </div>
@@ -736,7 +730,7 @@
         <input id="loginEmail" type="email" placeholder="Email" autocomplete="username" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
         <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" class="w-full min-h-[44px] px-3 py-2 text-sm border border-slate-300 rounded-lg" required />
         <p id="loginErrorMsg" class="text-xs text-rose-600 font-semibold hidden"></p>
-        <button id="loginSubmitBtn" type="submit" class="w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">Masuk</button>
+        <button id="loginSubmitBtn" type="submit" class="w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-[#16294a] hover:bg-[#0b1222] text-white">Masuk</button>
       </form>
     </div>
   </div>
@@ -1979,13 +1973,13 @@
       container.innerHTML = state.signatures.map((s, idx) => {
         const isActive = s.id === state.activeSignatureId;
         return `
-          <div class="p-2 rounded-lg border ${isActive ? 'border-indigo-500 bg-indigo-50/60' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2">
+          <div class="p-2 rounded-lg border ${isActive ? 'border-[#16294a] bg-slate-100' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0 flex-1">
               <img src="${s.dataUrl}" alt="${escapeAttr(s.label)}" class="h-8 w-12 object-contain bg-white border border-slate-200 rounded p-0.5 shrink-0" />
               <input type="text" value="${escapeAttr(s.label)}" ${state.isLocked ? 'disabled' : ''} oninput="renameSignature(${idx}, this.value)" class="w-full min-h-[36px] px-2 py-1 text-[11px] font-bold border border-slate-200 rounded bg-white" />
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="setActiveSignature('${escapeAttr(s.id)}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+              <button type="button" onclick="setActiveSignature('${escapeAttr(s.id)}')" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] font-bold ${isActive ? 'bg-[#16294a] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
                 ${isActive ? 'Aktif' : 'Pakai'}
               </button>
               ${!state.isLocked && !s.isBundled ? `<button type="button" onclick="deleteSignature(${idx})" class="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-sm font-bold bg-rose-50 text-rose-700 hover:bg-rose-100">&times;</button>` : ''}
@@ -2620,11 +2614,11 @@
             <div class="py-2.5 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <p class="text-xs font-mono font-bold text-slate-900 truncate">${escapeHtml(h.invoiceNumber)}</p>
-                <p class="text-xs text-slate-700 truncate">${escapeHtml(h.clientName)} • <span class="font-bold text-indigo-700">${escapeHtml(h.paymentStatus)}</span></p>
+                <p class="text-xs text-slate-700 truncate">${escapeHtml(h.clientName)} • <span class="font-bold text-[#16294a]">${escapeHtml(h.paymentStatus)}</span></p>
                 <p class="text-[10px] text-slate-400">Terbit: ${escapeHtml(invDateLabel)} • ${new Date(h.savedAt).toLocaleString('id-ID')}</p>
               </div>
               <div class="flex gap-1.5 shrink-0">
-                <button type="button" onclick="loadHistoryItem(${i})" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Muat</button>
+                <button type="button" onclick="loadHistoryItem(${i})" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-[#16294a] text-white text-xs font-bold">Muat</button>
                 <button type="button" ${editableToday ? `onclick="editHistoryItem(${i})"` : 'disabled'} title="${editableToday ? 'Edit invoice hari ini' : 'Hanya bisa di-edit pada hari tanggal terbit yang sama'}" class="min-h-[38px] px-2.5 py-1.5 rounded-lg text-xs font-bold ${editableToday ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">Edit</button>
                 <button type="button" onclick="deleteHistoryItem(${i})" class="min-h-[38px] px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Hapus</button>
               </div>

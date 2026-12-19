@@ -12,7 +12,14 @@
   <script src="./sensasipro-config.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #cbd5e1; color: #0f172a; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#94a3b8 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
     button, a, select, input, textarea { touch-action: manipulation; }
 
     /* 1 A4 = 4 Label (2x2) */
@@ -259,11 +266,11 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
-  <header class="no-print sticky top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-md">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+  <header class="no-print sticky top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-lg">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <img src="logo.png" alt="Sensasi Productions" onerror="this.classList.add('hidden');document.getElementById('logoFallback').classList.remove('hidden');" class="w-9 h-9 rounded-xl object-contain bg-white p-1 shrink-0" />
-        <span id="logoFallback" class="hidden w-9 h-9 rounded-xl bg-[#991b1b] text-white font-extrabold text-xs flex items-center justify-center shrink-0">SP</span>
+        <img src="logo.png" alt="Sensasi Productions" onerror="this.classList.add('hidden');document.getElementById('logoFallback').classList.remove('hidden');" class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm" />
+        <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-[#991b1b] text-white font-extrabold text-xs flex items-center justify-center shrink-0">SP</span>
         <div class="min-w-0">
           <h1 class="font-extrabold text-sm sm:text-base uppercase tracking-wide truncate text-white">
             SENSASIPRO.COM <span class="text-slate-300 font-bold text-xs sm:text-sm">— Label Alamat &amp; Barang (4/A4)</span>
@@ -272,13 +279,13 @@
         </div>
       </div>
 
-      <nav class="flex flex-wrap items-center gap-1.5 text-xs">
-        <a href="index.html" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold border border-slate-700 inline-flex items-center">Portal</a>
-        <a href="invoice_generator.html" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#16294a] hover:bg-[#1e3a66] font-bold border border-slate-600 inline-flex items-center">Invoice</a>
-        <a href="tracking_admin.html" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-extrabold inline-flex items-center">Admin</a>
-        <a href="tracking_order.html" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-extrabold inline-flex items-center">Tracking</a>
-        <button id="btnAuthResi" type="button" onclick="handleAuth()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold">Login</button>
-        <button type="button" onclick="window.print()" class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-[#0b1222] font-extrabold">Print A4</button>
+      <nav class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="index.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">&larr; Portal</a>
+        <a href="invoice_generator.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Invoice</a>
+        <a href="tracking_admin.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Admin</a>
+        <a href="tracking_order.html" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold border border-slate-700">Tracking</a>
+        <button id="btnAuthResi" type="button" onclick="handleAuth()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-white hover:bg-slate-100 text-[#0b1222] font-extrabold">Login</button>
+        <button type="button" onclick="window.print()" class="min-h-[38px] px-3 py-1.5 rounded-xl inline-flex items-center bg-[#991b1b] hover:bg-[#7f1d1d] text-white font-extrabold transition">Print A4</button>
       </nav>
     </div>
   </header>
@@ -291,13 +298,13 @@
           <h2 id="editorModeTitle" class="text-sm font-extrabold text-[#0b1222]">Live Editor (Draft Baru)</h2>
           <p id="authHint" class="text-[11px] text-slate-500">Memuat database invoice...</p>
         </div>
-        <button type="button" onclick="startNewDraft()" class="px-2.5 py-1.5 rounded-lg bg-[#16294a] hover:bg-[#0b1222] text-xs font-bold text-white">+ Draft Baru</button>
+        <button type="button" onclick="startNewDraft()" class="px-2.5 py-1.5 rounded-xl bg-[#16294a] hover:bg-[#0b1222] text-xs font-bold text-white transition">+ Draft Baru</button>
       </div>
 
       <!-- Switch Sumber Data: Database vs Manual -->
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-300 text-xs font-extrabold">
-        <button id="tabSourceDb" type="button" onclick="setSourceMode('db')" class="min-h-[36px] rounded-lg bg-[#16294a] text-white">Dari Database</button>
-        <button id="tabSourceManual" type="button" onclick="setSourceMode('manual')" class="min-h-[36px] rounded-lg text-slate-700 hover:bg-white">Input Manual</button>
+        <button id="tabSourceDb" type="button" onclick="setSourceMode('db')" class="min-h-[36px] rounded-xl bg-[#16294a] text-white">Dari Database</button>
+        <button id="tabSourceManual" type="button" onclick="setSourceMode('manual')" class="min-h-[36px] rounded-xl text-slate-700 hover:bg-white">Input Manual</button>
       </div>
 
       <!-- Panel Database Invoice (aktif saat mode db) -->
@@ -315,7 +322,7 @@
         <div class="flex gap-1.5">
           <input id="invPickInput" list="invList" type="text" placeholder="Cari No. Invoice / Klien" class="flex-1 min-h-[36px] px-2.5 text-xs font-mono font-bold uppercase bg-white border border-slate-300 rounded-lg" />
           <datalist id="invList"></datalist>
-          <button type="button" onclick="loadFromInvoice()" class="min-h-[36px] px-3 rounded-lg bg-[#16294a] hover:bg-[#0b1222] text-white text-xs font-bold shrink-0">Tarik</button>
+          <button type="button" onclick="loadFromInvoice()" class="min-h-[36px] px-3 rounded-xl bg-[#16294a] hover:bg-[#0b1222] text-white text-xs font-bold shrink-0 transition">Tarik</button>
         </div>
       </div>
 
@@ -407,7 +414,7 @@
         <input id="loginEmail" type="email" required placeholder="Email" class="w-full min-h-[40px] px-3 text-sm border rounded-lg" />
         <input id="loginPass" type="password" required placeholder="Password" class="w-full min-h-[40px] px-3 text-sm border rounded-lg" />
         <p id="loginErr" class="text-xs text-[#991b1b] hidden"></p>
-        <button type="submit" class="w-full min-h-[40px] rounded-xl bg-[#16294a] text-white text-xs font-bold">Masuk</button>
+        <button type="submit" class="w-full min-h-[40px] rounded-xl bg-[#0b1222] hover:bg-[#16294a] text-white text-xs font-extrabold">Masuk</button>
       </form>
     </div>
   </div>
@@ -449,8 +456,8 @@
     function setSourceMode(mode) {
       sourceMode = mode;
       const isDb = mode === 'db';
-      document.getElementById('tabSourceDb').className = `min-h-[36px] rounded-lg ${isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
-      document.getElementById('tabSourceManual').className = `min-h-[36px] rounded-lg ${!isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('tabSourceDb').className = `min-h-[36px] rounded-xl ${isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
+      document.getElementById('tabSourceManual').className = `min-h-[36px] rounded-xl ${!isDb ? 'bg-[#16294a] text-white' : 'text-slate-700 hover:bg-white'}`;
       document.getElementById('dbPanel').classList.toggle('hidden', !isDb);
 
       const orderInput = document.getElementById('fOrderNo');
