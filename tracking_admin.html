@@ -39,7 +39,7 @@
             </span>
           </div>
           <p class="text-[11px] text-slate-400 truncate">
-            Pantau progres Clothing, Printing &amp; Digital Art
+            Pantau progres Printing &amp; Clothing
           </p>
         </div>
       </div>
@@ -135,7 +135,6 @@
             <select id="trkCategory" onchange="onCategoryChanged()" class="w-full min-h-[42px] px-2.5 py-2 text-xs font-extrabold border border-slate-300 rounded-lg bg-white">
               <option value="PRINTING">Printing</option>
               <option value="CLOTHING">Clothing</option>
-              <option value="DIGITAL_ART">Digital Art</option>
             </select>
           </div>
           <div class="sm:col-span-2">
@@ -176,11 +175,10 @@
                 <option value="POS Indonesia">POS Indonesia</option>
                 <option value="GoSend / GrabExpress">GoSend / GrabExpress</option>
                 <option value="Ambil Sendiri / Kurir Toko">Ambil Sendiri / Kurir Toko</option>
-                <option value="Google Drive / Email / WA">Google Drive / Email / WA</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. Resi / Link / Sopir</label>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. Resi / Sopir</label>
               <input id="trkResi" type="text" placeholder="Contoh: JP1234567890" class="w-full min-h-[40px] px-2.5 py-1.5 text-xs font-mono border border-slate-300 rounded-lg bg-white" />
             </div>
           </div>
@@ -188,7 +186,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Tahap</label>
-          <textarea id="trkNote" rows="2" placeholder="Catatan produksi, ukuran/bordir, revisi desain, atau serah terima" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
+          <textarea id="trkNote" rows="2" placeholder="Catatan produksi, ukuran/bordir, pola/cutting, atau serah terima" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"></textarea>
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
@@ -225,9 +223,8 @@
               class="min-h-[38px] px-3 py-1.5 text-xs border border-slate-300 rounded-lg" />
             <select id="adminFilterCategory" onchange="renderTrackedOrdersList()" class="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
               <option value="ALL">Semua Kategori</option>
-              <option value="CLOTHING">Clothing</option>
               <option value="PRINTING">Printing</option>
-              <option value="DIGITAL_ART">Digital Art</option>
+              <option value="CLOTHING">Clothing</option>
             </select>
             <select id="adminFilterStage" onchange="renderTrackedOrdersList()" class="min-h-[38px] px-2.5 py-1.5 text-xs font-semibold border border-slate-300 rounded-lg bg-white">
               <option value="ALL">Semua Tahap</option>
@@ -280,38 +277,37 @@
     const LOCAL_CUST_KEY = 'sensasi_crm_customers_v3';
 
     const CATEGORIES = {
-      CLOTHING: { label: 'Clothing', badge: 'bg-indigo-50 text-indigo-800 border-indigo-200', shipKey: 'DIKIRIM_EKSPEDISI' },
       PRINTING: { label: 'Printing', badge: 'bg-cyan-50 text-cyan-800 border-cyan-200', shipKey: 'DIKIRIM_EKSPEDISI' },
-      DIGITAL_ART: { label: 'Digital Art', badge: 'bg-slate-900 text-white border-slate-700', shipKey: 'TERKIRIM_FILE' }
+      CLOTHING: { label: 'Clothing', badge: 'bg-indigo-50 text-indigo-800 border-indigo-200', shipKey: 'DIKIRIM_EKSPEDISI' }
     };
+
+    const PRINTING_STAGES = [
+      { key: 'PROSES_DESAIN', label: 'Proses Desain', badge: 'bg-slate-100 text-slate-800 border-slate-300', aliases: ['DESAIN', 'DRAFT_DESAIN'] },
+      { key: 'ANTRIAN_CETAK', label: 'Antrian Cetak', badge: 'bg-amber-100 text-amber-900 border-amber-300', aliases: ['ANTRIAN_PRODUKSI'] },
+      { key: 'PROSES_CETAK', label: 'Proses Cetak', badge: 'bg-sky-100 text-sky-900 border-sky-300', aliases: ['PROSES_PRODUKSI'] },
+      { key: 'ANTRIAN_CUTTING', label: 'Antrian Cutting', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300', aliases: [] },
+      { key: 'PROSES_CUTTING', label: 'Proses Cutting', badge: 'bg-violet-100 text-violet-900 border-violet-300', aliases: [] },
+      { key: 'PROSES_PACKING', label: 'Proses Packing', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300', aliases: ['QC_PACKING'] },
+      { key: 'SIAP_DIKIRIM', label: 'Siap Dikirim', badge: 'bg-teal-100 text-teal-900 border-teal-300', aliases: ['READY_TO_SHIP'] },
+      { key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300', aliases: ['SELESAI', 'TERKIRIM'] }
+    ];
+
+    const CLOTHING_STAGES = [
+      { key: 'PROSES_DESAIN', label: 'Proses Desain', badge: 'bg-slate-100 text-slate-800 border-slate-300', aliases: ['DESAIN', 'DRAFT_DESAIN'] },
+      { key: 'PROSES_POLA_CUTTING', label: 'Proses Pola/Cutting', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300', aliases: ['ANTRIAN_POLA', 'ANTRIAN_CUTTING', 'PROSES_CUTTING', 'POTONG_BAHAN'] },
+      { key: 'PROSES_BORDIR_SABLON', label: 'Proses Bordir / Sablon / Finishing', badge: 'bg-amber-100 text-amber-900 border-amber-300', aliases: ['BORDIR_SABLON', 'ANTRIAN_CETAK', 'PROSES_CETAK'] },
+      { key: 'PROSES_JAHIT', label: 'Proses Jahit', badge: 'bg-sky-100 text-sky-900 border-sky-300', aliases: ['ANTRIAN_JAHIT', 'JAHIT_KONVEKSI', 'FINISHING_JAHIT'] },
+      { key: 'QC_PACKING', label: 'QC & Packing', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300', aliases: ['PROSES_PACKING'] },
+      { key: 'SIAP_DIKIRIM', label: 'Siap Dikirim', badge: 'bg-teal-100 text-teal-900 border-teal-300', aliases: ['READY_TO_SHIP'] },
+      { key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300', aliases: ['SELESAI', 'TERKIRIM'] }
+    ];
 
     const STAGE_SETS = {
-      PRINTING: [
-        { key: 'ANTRIAN_CETAK', label: 'Antrian Cetak', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
-        { key: 'PROSES_CETAK', label: 'Proses Cetak', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
-        { key: 'ANTRIAN_CUTTING', label: 'Antrian Cutting', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
-        { key: 'PROSES_CUTTING', label: 'Proses Cutting', badge: 'bg-violet-100 text-violet-900 border-violet-300' },
-        { key: 'SIAP_PACKING', label: 'Proses Packing', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
-        { key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
-      ],
-      CLOTHING: [
-        { key: 'ANTRIAN_POLA', label: 'Antrian Pola & Kain', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
-        { key: 'POTONG_BAHAN', label: 'Potong Bahan', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
-        { key: 'JAHIT_KONVEKSI', label: 'Proses Jahit / Konveksi', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
-        { key: 'BORDIR_SABLON', label: 'Bordir / Sablon / Finishing', badge: 'bg-violet-100 text-violet-900 border-violet-300' },
-        { key: 'QC_PACKING', label: 'QC & Packing', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
-        { key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
-      ],
-      DIGITAL_ART: [
-        { key: 'ANTRIAN_DESAIN', label: 'Antrian Desain', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
-        { key: 'PROSES_DRAFT', label: 'Draft & Mockup', badge: 'bg-sky-100 text-sky-900 border-sky-300' },
-        { key: 'REVISI_KLIEN', label: 'Revisi Klien', badge: 'bg-indigo-100 text-indigo-900 border-indigo-300' },
-        { key: 'FINALISASI_FILE', label: 'Finalisasi & Render', badge: 'bg-cyan-100 text-cyan-900 border-cyan-300' },
-        { key: 'TERKIRIM_FILE', label: 'File Terkirim', badge: 'bg-emerald-100 text-emerald-900 border-emerald-300' }
-      ]
+      PRINTING: PRINTING_STAGES,
+      CLOTHING: CLOTHING_STAGES
     };
 
-    const ALL_STAGES = Object.values(STAGE_SETS).flat();
+    const ALL_STAGES = [...PRINTING_STAGES, ...CLOTHING_STAGES];
 
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
@@ -331,18 +327,25 @@
       const k = String(v || '').trim().toUpperCase();
       if (CATEGORIES[k]) return k;
       if (k.includes('CLOTH') || k.includes('KONVEK') || k.includes('BATIK') || k.includes('JERSEY')) return 'CLOTHING';
-      if (k.includes('DIGITAL') || k.includes('DESAIN') || k.includes('ART')) return 'DIGITAL_ART';
       return 'PRINTING';
     };
     const detectCategory = text => {
       const s = String(text || '').toLowerCase();
       if (/\b(kaos|kemeja|batik|jersey|jaket|hoodie|polo|celana|rok|seragam|konveksi|bordir|gamis|koko|almamater)\b/.test(s)) return 'CLOTHING';
-      if (/\b(logo|desain|design|mockup|vektor|ilustrasi|cover|feed|banner digital|digital art)\b/.test(s)) return 'DIGITAL_ART';
       return 'PRINTING';
     };
+    const resolveStageKey = (key, cat = 'PRINTING') => {
+      const k = String(key || '').trim().toUpperCase();
+      const set = STAGE_SETS[normCat(cat)] || PRINTING_STAGES;
+      const direct = set.find(s => s.key === k || (s.aliases && s.aliases.includes(k)));
+      if (direct) return direct.key;
+      const any = ALL_STAGES.find(s => s.key === k || (s.aliases && s.aliases.includes(k)));
+      return any ? any.key : set[0].key;
+    };
     const getStage = (key, cat = 'PRINTING') => {
-      const set = STAGE_SETS[normCat(cat)] || STAGE_SETS.PRINTING;
-      return set.find(s => s.key === key) || ALL_STAGES.find(s => s.key === key) || set[0];
+      const resolvedKey = resolveStageKey(key, cat);
+      const set = STAGE_SETS[normCat(cat)] || PRINTING_STAGES;
+      return set.find(s => s.key === resolvedKey) || set[0];
     };
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const toLocalDt = (d = new Date()) => {
@@ -356,10 +359,11 @@
 
     function populateStageSelect(cat, selectedKey = '') {
       const c = normCat(cat);
-      const stages = STAGE_SETS[c] || STAGE_SETS.PRINTING;
+      const stages = STAGE_SETS[c] || PRINTING_STAGES;
+      const resolved = resolveStageKey(selectedKey, c);
       const sel = document.getElementById('trkStage');
       sel.innerHTML = stages.map((s, i) => `<option value="${s.key}">${i + 1}. ${esc(s.label)}</option>`).join('');
-      sel.value = stages.some(s => s.key === selectedKey) ? selectedKey : stages[0].key;
+      sel.value = stages.some(s => s.key === resolved) ? resolved : stages[0].key;
       toggleCourierFields();
     }
 
@@ -367,10 +371,12 @@
       const sel = document.getElementById('adminFilterStage');
       const prev = sel.value || 'ALL';
       const seen = new Map();
-      ALL_STAGES.forEach(s => { if (!seen.has(s.key)) seen.set(s.key, s.label); });
+      PRINTING_STAGES.forEach(s => seen.set(s.key, s.label));
+      CLOTHING_STAGES.forEach(s => { if (!seen.has(s.key)) seen.set(s.key, s.label); });
       sel.innerHTML = '<option value="ALL">Semua Tahap</option>' +
         Array.from(seen.entries()).map(([k, lbl]) => `<option value="${k}">${esc(lbl)}</option>`).join('');
-      sel.value = seen.has(prev) ? prev : 'ALL';
+      const normPrev = prev === 'ALL' ? 'ALL' : resolveStageKey(prev);
+      sel.value = seen.has(normPrev) ? normPrev : 'ALL';
     }
 
     function onCategoryChanged() {
@@ -424,22 +430,16 @@
       const syncCustBtn = document.getElementById('btnSyncCustomersToTracking');
       if (isLoggedIn) {
         btn.textContent = 'Logout';
-        hint.textContent = 'Admin aktif. Data terintegrasi dengan Data Transaksi & Invoice.';
-        saveBtn.disabled = false;
-        saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        syncInvBtn.disabled = false;
-        syncInvBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        syncCustBtn.disabled = false;
-        syncCustBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        hint.textContent = 'Admin aktif. Alur Printing (8 tahap) & Clothing (7 tahap) terpisah.';
+        saveBtn.disabled = false; saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        syncInvBtn.disabled = false; syncInvBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        syncCustBtn.disabled = false; syncCustBtn.classList.remove('opacity-50', 'cursor-not-allowed');
       } else {
         btn.textContent = 'Login Admin';
         hint.textContent = 'Login admin diperlukan untuk menyimpan perubahan & sync Firestore.';
-        saveBtn.disabled = true;
-        saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        syncInvBtn.disabled = true;
-        syncInvBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        syncCustBtn.disabled = true;
-        syncCustBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        saveBtn.disabled = true; saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        syncInvBtn.disabled = true; syncInvBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        syncCustBtn.disabled = true; syncCustBtn.classList.add('opacity-50', 'cursor-not-allowed');
       }
     }
 
@@ -487,10 +487,8 @@
       const stage = document.getElementById('trkStage').value;
       const box = document.getElementById('courierBox');
       const title = document.getElementById('courierBoxTitle');
-      const isShip = stage === CATEGORIES[cat].shipKey || stage === 'DIKIRIM_EKSPEDISI';
-      title.textContent = cat === 'DIGITAL_ART'
-        ? 'Informasi Kanal & Link Pengiriman File'
-        : 'Informasi Ekspedisi / Pengiriman';
+      const isShip = stage === CATEGORIES[cat].shipKey || stage === 'SIAP_DIKIRIM' || stage === 'DIKIRIM_EKSPEDISI';
+      title.textContent = 'Informasi Ekspedisi / Pengiriman';
       box.className = isShip
         ? 'p-3 rounded-xl bg-emerald-50/70 border border-emerald-300 space-y-2.5'
         : 'p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5';
@@ -749,7 +747,7 @@
       if (!invNo) return;
       const docId = makeDocId(invNo);
       const cat = normCat(document.getElementById('trkCategory').value);
-      const stage = document.getElementById('trkStage').value;
+      const stage = resolveStageKey(document.getElementById('trkStage').value, cat);
       const meta = getStage(stage, cat);
       const ts = new Date(document.getElementById('trkStageTime').value || toLocalDt()).toISOString();
       const existing = trackingCache.find(t => t.docId === docId) || {};
@@ -791,7 +789,7 @@
       document.getElementById('trkStageTime').value = toLocalDt();
       document.getElementById('navUserTrackingLink').href = getCustomerUrl(invNo);
       alert(backfillOnly
-        ? `Waktu tahap "${meta.label}" untuk ${invNo} dicatat. Status saat ini tetap: ${existing.currentStageLabel || existing.currentStage}.`
+        ? `Waktu tahap "${meta.label}" untuk ${invNo} dicatat. Status saat ini tetap: ${getStage(existing.currentStage, cat).label}.`
         : `Status ${invNo} (${CATEGORIES[cat].label}) tersimpan: ${meta.label}`);
     }
 
@@ -809,7 +807,7 @@
       const list = trackingCache.filter(t => {
         const tCat = normCat(t.category || detectCategory(t.itemSummary));
         if (catFilter !== 'ALL' && tCat !== catFilter) return false;
-        if (st !== 'ALL' && t.currentStage !== st) return false;
+        if (st !== 'ALL' && resolveStageKey(t.currentStage, tCat) !== st) return false;
         if (!q) return true;
         return `${t.invoiceNumber} ${t.clientName} ${t.clientPhone || ''} ${t.itemSummary || ''}`.toLowerCase().includes(q);
       });
@@ -872,16 +870,19 @@
       dLink.href = getCustomerUrl(t.invoiceNumber); dLink.classList.remove('pointer-events-none'); dHint.classList.remove('hidden');
       title.textContent = `${t.invoiceNumber} — ${t.clientName || '-'} [${CATEGORIES[tCat].label}]`;
       const logs = Array.isArray(t.logs) ? t.logs : [];
-      box.innerHTML = logs.length ? logs.map(l => `
+      box.innerHTML = logs.length ? logs.map(l => {
+        const meta = getStage(l.stage, tCat);
+        return `
         <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70">
           <div class="flex justify-between gap-2">
-            <span class="font-extrabold text-slate-900">${esc(l.stageLabel || l.stage)}</span>
+            <span class="font-extrabold text-slate-900">${esc(meta.label || l.stageLabel || l.stage)}</span>
             <span class="font-mono text-[11px] text-indigo-700">${esc(fmtDt(l.timestamp))}</span>
           </div>
           ${(l.courierName || l.resi) ? `<p class="text-[11px] text-emerald-800 mt-0.5">${esc([l.courierName, l.resi].filter(Boolean).join(' • '))}</p>` : ''}
           ${l.note ? `<p class="text-slate-600 mt-0.5">${esc(l.note)}</p>` : ''}
         </div>
-      `).join('') : 'Belum ada log.';
+      `;
+      }).join('') : 'Belum ada log.';
     }
 
     function copyCustomerLink() {
@@ -899,13 +900,14 @@
       const cat = normCat(t?.category || document.getElementById('trkCategory').value);
       const url = getCustomerUrl(inv);
       const phone = (t?.clientPhone || document.getElementById('trkClientPhone').value || '').replace(/\D/g, '').replace(/^0/, '62');
+      const statusLabel = t?.currentStage ? getStage(t.currentStage, cat).label : getStage(document.getElementById('trkStage').value, cat).label;
       const text = [
         '*SENSASI PRODUCTIONS TRACKING ORDER*',
         `No. Invoice: *${inv}*`,
         `Kategori: *${CATEGORIES[cat].label}*`,
-        `Status: *${t?.currentStageLabel || getStage(document.getElementById('trkStage').value, cat).label}*`,
+        `Status: *${statusLabel}*`,
         t?.courierName ? `Pengiriman: *${t.courierName}*` : '',
-        t?.resi ? `Resi / Link: *${t.resi}*` : '',
+        t?.resi ? `Resi: *${t.resi}*` : '',
         `Pantau di: ${url}`
       ].filter(Boolean).join('\n');
       window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');

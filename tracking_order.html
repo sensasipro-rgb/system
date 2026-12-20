@@ -113,7 +113,7 @@
       <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-cyan-500 text-slate-950 font-extrabold text-sm flex items-center justify-center shrink-0">SP</span>
       <div class="min-w-0">
         <h1 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white truncate">SENSASIPRO ORDER TRACKING</h1>
-        <p class="text-[11px] text-slate-400 truncate">Cek progres pesanan Anda dari cetak sampai kirim</p>
+        <p class="text-[11px] text-slate-400 truncate">Cek progres pesanan printing &amp; clothing dari desain sampai siap kirim</p>
       </div>
       <div class="ml-auto shrink-0 relative">
         <button id="btnShare" type="button" onclick="toggleShareMenu(event)" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5">
@@ -191,9 +191,9 @@
 
         <!-- Legenda Warna Tahap -->
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-bold text-slate-300">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white border border-emerald-400"></span> Selesai (Terang)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-amber-400/40"></span> Sedang Berjalan (Terang)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-700 border border-slate-600"></span> Menunggu (Gelap)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white border border-emerald-400"></span> Selesai</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-amber-400/40"></span> Sedang Berjalan</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-700 border border-slate-600"></span> Menunggu</span>
         </div>
 
         <!-- Progress Bar -->
@@ -207,14 +207,8 @@
           </div>
         </div>
 
-        <!-- Stepper 6 Tahap -->
-        <div id="oSteps" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-
-        <!-- Riwayat Waktu -->
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Riwayat Waktu</h3>
-          <div id="oLogs" class="space-y-2.5 border-l-2 border-slate-700 ml-2 pl-4"></div>
-        </div>
+        <!-- Stepper Tahap -->
+        <div id="oSteps" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
       </div>
     </section>
 
@@ -223,7 +217,7 @@
       <div class="text-center sm:text-left">
         <p class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">Sambil menunggu orderan</p>
         <h3 class="text-sm sm:text-base font-extrabold mt-0.5">Yuk menjelajah produk Sensasi Productions!</h3>
-        <p class="text-xs text-slate-300 mt-0.5">Cek katalog cetak, merchandise, photobooth frame &amp; kebutuhan event.</p>
+        <p class="text-xs text-slate-300 mt-0.5">Cek katalog cetak, clothing, merchandise, photobooth frame &amp; kebutuhan event.</p>
       </div>
       <a href="https://www.sensasipro.com" target="_blank" rel="noopener noreferrer"
         class="w-full sm:w-auto justify-center min-h-[44px] px-5 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-slate-200 active:scale-[0.98] text-xs sm:text-sm font-extrabold shrink-0 inline-flex items-center gap-1.5 shadow transition">
@@ -241,96 +235,59 @@
     if (!cfg) { alert('sensasipro-config.js gagal dimuat. Pastikan file ada satu folder dengan halaman ini.'); throw new Error('SENSASIPRO_DB tidak ditemukan'); }
     const firebaseConfig = cfg.firebaseConfig;
 
-    const STAGES = [
-      {
-        key: 'ANTRIAN_CETAK', label: 'Antrian Cetak',
-        funTitle: 'Lagi ngopi & antri giliran mesin cetak ☕',
-        funDesc: 'File kamu udah duduk manis di antrian. Sabar ya, bentar lagi dipanggil!',
-        badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`,
-        svg: `<svg viewBox="0 0 90 90" class="w-20 h-20">
-          <g class="anim-steam"><path d="M58 24 Q62 18 58 13" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-          <g class="anim-queue">
-            <circle cx="42" cy="34" r="15" fill="#fde68a"/>
-            <g class="anim-eye"><circle cx="37" cy="32" r="2.3" fill="#0f172a"/><circle cx="47" cy="32" r="2.3" fill="#0f172a"/></g>
-            <circle cx="33" cy="37" r="2.5" fill="#fda4af" opacity=".8"/><circle cx="51" cy="37" r="2.5" fill="#fda4af" opacity=".8"/>
-            <path d="M38 40 Q42 44 46 40" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            <rect x="26" y="51" width="32" height="22" rx="9" fill="#38bdf8"/>
-            <rect x="54" y="25" width="16" height="12" rx="3" fill="#fff"/>
-          </g>
-        </svg>`
-      },
-      {
-        key: 'PROSES_CETAK', label: 'Proses Cetak',
-        funTitle: 'Brrr! Mesin cetak lagi ngebut nge-print! 🖨️',
-        funDesc: 'Tinta warna-warni lagi turun ke media biar hasilnya cakep pol.',
-        badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
-        svg: `<svg viewBox="0 0 90 90" class="w-20 h-20 anim-printer">
-          <rect x="16" y="38" width="58" height="28" rx="7" fill="#f59e0b"/>
-          <rect x="28" y="14" width="34" height="24" rx="4" fill="#fff" class="anim-paper"/>
-          <circle cx="26" cy="48" r="3" fill="#22c55e"/><circle cx="34" cy="48" r="3" fill="#ec4899"/><circle cx="42" cy="48" r="3" fill="#38bdf8"/>
-          <rect x="25" y="58" width="40" height="18" rx="4" fill="#fef3c7" class="anim-paper"/>
-        </svg>`
-      },
-      {
-        key: 'ANTRIAN_CUTTING', label: 'Antrian Cutting',
-        funTitle: 'Antri meja potong sambil peregangan ✂️',
-        funDesc: 'Hasil cetak udah kering, sekarang nunggu giliran masuk meja cutting.',
-        badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`,
-        svg: `<svg viewBox="0 0 90 90" class="w-20 h-20 anim-queue">
-          <rect x="18" y="24" width="54" height="42" rx="10" fill="#fb923c"/>
-          <g class="anim-eye"><circle cx="35" cy="42" r="3" fill="#0f172a"/><circle cx="55" cy="42" r="3" fill="#0f172a"/></g>
-          <path d="M39 51 Q45 56 51 51" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <circle cx="28" cy="48" r="3" fill="#fecdd3"/><circle cx="62" cy="48" r="3" fill="#fecdd3"/>
-        </svg>`
-      },
-      {
-        key: 'PROSES_CUTTING', label: 'Proses Cutting',
-        funTitle: 'Sret-sret! Pisau cutting lagi joget presisi 🔪',
-        funDesc: 'Dipotong pelan-pelan tapi pasti biar tepinya rapi jali.',
-        badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a2.12 2.12 0 0 1 3 3L7 17l-4 1 1-4Z"/><path d="m18 2 4 4"/></svg>`,
-        svg: `<svg viewBox="0 0 90 90" class="w-20 h-20">
-          <rect x="14" y="60" width="62" height="14" rx="5" fill="#c7d2fe"/>
-          <g class="anim-cut">
-            <rect x="30" y="18" width="30" height="14" rx="5" fill="#6366f1"/>
-            <polygon points="38,32 52,32 45,58" fill="#fb7185"/>
-          </g>
-        </svg>`
-      },
-      {
-        key: 'SIAP_PACKING', label: 'Proses Packing',
-        funTitle: 'Hampir beres! Box lagi dibungkus & dilakban 📦',
-        funDesc: 'Dicek ulang jumlahnya, dikasih pelindung, biar aman sampai tujuan.',
-        badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
-        svg: `<svg viewBox="0 0 90 90" class="w-20 h-20 anim-pack">
-          <polygon points="20,36 45,22 70,36 45,50" fill="#67e8f9"/>
-          <polygon points="20,36 45,50 45,74 20,60" fill="#06b6d4"/>
-          <polygon points="70,36 45,50 45,74 70,60" fill="#0891b2"/>
-          <rect x="41" y="26" width="8" height="46" fill="#fde047"/>
-          <circle cx="33" cy="57" r="2.2" fill="#0f172a"/><circle cx="57" cy="57" r="2.2" fill="#0f172a"/>
-        </svg>`
-      },
-      {
-        key: 'DIKIRIM_EKSPEDISI', label: 'Telah Dikirim ke Ekspedisi',
-        funTitle: 'Wuss! Paket udah meluncur ke ekspedisi 🚚',
-        funDesc: 'Sudah serah terima kurir. Tinggal pantau resi sampai mendarat!',
-        badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-        icon: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`,
-        svg: `<svg viewBox="0 0 90 90" class="w-20 h-20">
-          <circle cx="14" cy="56" r="5" fill="#94a3b8" class="anim-smoke"/>
-          <g class="anim-truck">
-            <rect x="18" y="30" width="42" height="26" rx="6" fill="#10b981"/>
-            <path d="M60 39 H74 L79 48 V56 H60 Z" fill="#34d399"/>
-            <circle cx="31" cy="62" r="7" fill="#0f172a"/><circle cx="67" cy="62" r="7" fill="#0f172a"/>
-            <circle cx="31" cy="62" r="3" fill="#e2e8f0"/><circle cx="67" cy="62" r="3" fill="#e2e8f0"/>
-          </g>
-        </svg>`
-      }
-    ];
+    const ICONS = {
+      design: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/></svg>`,
+      queue: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>`,
+      print: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+      cut: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>`,
+      craft: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a2.12 2.12 0 0 1 3 3L7 17l-4 1 1-4Z"/><path d="m18 2 4 4"/></svg>`,
+      pack: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+      ready: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+      ship: `<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`
+    };
+
+    const MASCOTS = {
+      design: `<svg viewBox="0 0 90 90" class="w-20 h-20 anim-queue"><rect x="20" y="20" width="50" height="50" rx="12" fill="#38bdf8"/><path d="M32 58 L58 32" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="30" r="7" fill="#fde047"/><g class="anim-eye"><circle cx="38" cy="40" r="2.5" fill="#0f172a"/><circle cx="50" cy="40" r="2.5" fill="#0f172a"/></g></svg>`,
+      queue: `<svg viewBox="0 0 90 90" class="w-20 h-20"><g class="anim-steam"><path d="M58 24 Q62 18 58 13" stroke="#fde68a" stroke-width="3" fill="none" stroke-linecap="round"/></g><g class="anim-queue"><circle cx="42" cy="34" r="15" fill="#fde68a"/><g class="anim-eye"><circle cx="37" cy="32" r="2.3" fill="#0f172a"/><circle cx="47" cy="32" r="2.3" fill="#0f172a"/></g><rect x="26" y="51" width="32" height="22" rx="9" fill="#38bdf8"/></g></svg>`,
+      print: `<svg viewBox="0 0 90 90" class="w-20 h-20 anim-printer"><rect x="16" y="38" width="58" height="28" rx="7" fill="#f59e0b"/><rect x="28" y="14" width="34" height="24" rx="4" fill="#fff" class="anim-paper"/><circle cx="26" cy="48" r="3" fill="#22c55e"/><circle cx="34" cy="48" r="3" fill="#ec4899"/><circle cx="42" cy="48" r="3" fill="#38bdf8"/></svg>`,
+      cut: `<svg viewBox="0 0 90 90" class="w-20 h-20"><rect x="14" y="60" width="62" height="14" rx="5" fill="#c7d2fe"/><g class="anim-cut"><rect x="30" y="18" width="30" height="14" rx="5" fill="#6366f1"/><polygon points="38,32 52,32 45,58" fill="#fb7185"/></g></svg>`,
+      pack: `<svg viewBox="0 0 90 90" class="w-20 h-20 anim-pack"><polygon points="20,36 45,22 70,36 45,50" fill="#67e8f9"/><polygon points="20,36 45,50 45,74 20,60" fill="#06b6d4"/><polygon points="70,36 45,50 45,74 70,60" fill="#0891b2"/><rect x="41" y="26" width="8" height="46" fill="#fde047"/></svg>`,
+      ready: `<svg viewBox="0 0 90 90" class="w-20 h-20 anim-queue"><rect x="20" y="24" width="50" height="42" rx="10" fill="#06b6d4"/><path d="M33 45 L42 54 L59 37" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      ship: `<svg viewBox="0 0 90 90" class="w-20 h-20"><circle cx="14" cy="56" r="5" fill="#94a3b8" class="anim-smoke"/><g class="anim-truck"><rect x="18" y="30" width="42" height="26" rx="6" fill="#10b981"/><path d="M60 39 H74 L79 48 V56 H60 Z" fill="#34d399"/><circle cx="31" cy="62" r="7" fill="#0f172a"/><circle cx="67" cy="62" r="7" fill="#0f172a"/></g></svg>`
+    };
+
+    const STAGE_SETS = {
+      PRINTING: [
+        { key: 'PROSES_DESAIN', aliases: ['DESAIN', 'DRAFT_DESAIN'], label: 'Proses Desain', funTitle: 'Lagi racik desain & layout pesanan', funDesc: 'Tim desain menyiapkan mockup dan detail cetak.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.design, svg: MASCOTS.design },
+        { key: 'ANTRIAN_CETAK', aliases: ['ANTRIAN_PRODUKSI'], label: 'Antrian Cetak', funTitle: 'Antri giliran mesin cetak', funDesc: 'File sudah siap dan menunggu jadwal cetak.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.queue, svg: MASCOTS.queue },
+        { key: 'PROSES_CETAK', aliases: ['PROSES_PRODUKSI'], label: 'Proses Cetak', funTitle: 'Mesin cetak lagi ngebut', funDesc: 'Proses cetak sedang berjalan.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.print, svg: MASCOTS.print },
+        { key: 'ANTRIAN_CUTTING', aliases: [], label: 'Antrian Cutting', funTitle: 'Antri meja cutting', funDesc: 'Menunggu giliran potong.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.cut, svg: MASCOTS.queue },
+        { key: 'PROSES_CUTTING', aliases: [], label: 'Proses Cutting', funTitle: 'Cutting presisi lagi jalan', funDesc: 'Merapikan ukuran hasil cetak.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.craft, svg: MASCOTS.cut },
+        { key: 'PROSES_PACKING', aliases: ['QC_PACKING'], label: 'Proses Packing', funTitle: 'Dicek & dibungkus', funDesc: 'Pengecekan jumlah dan pengemasan.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.pack, svg: MASCOTS.pack },
+        { key: 'SIAP_DIKIRIM', aliases: ['READY_TO_SHIP'], label: 'Siap Dikirim', funTitle: 'Sudah rapi siap kirim', funDesc: 'Label terpasang, menunggu kurir.', badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40', icon: ICONS.ready, svg: MASCOTS.ready },
+        { key: 'DIKIRIM_EKSPEDISI', aliases: ['SELESAI', 'TERKIRIM'], label: 'Telah Dikirim ke Ekspedisi', funTitle: 'Paket sudah di kirim ke Ekspedisi', funDesc: 'Sudah serah terima kurir.', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40', icon: ICONS.ship, svg: MASCOTS.ship }
+      ],
+      CLOTHING: [
+        { key: 'PROSES_DESAIN', aliases: ['DESAIN', 'DRAFT_DESAIN'], label: 'Proses Desain', funTitle: 'Lagi racik desain & size chart', funDesc: 'Finalisasi desain dan detail konveksi.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.design, svg: MASCOTS.design },
+        { key: 'PROSES_POLA_CUTTING', aliases: ['ANTRIAN_POLA', 'ANTRIAN_CUTTING', 'PROSES_CUTTING', 'POTONG_BAHAN'], label: 'Proses Pola/Cutting', funTitle: 'Pola & potong bahan berjalan', funDesc: 'Pembuatan pola dan pemotongan kain.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.cut, svg: MASCOTS.cut },
+        { key: 'PROSES_BORDIR_SABLON', aliases: ['BORDIR_SABLON', 'ANTRIAN_CETAK', 'PROSES_CETAK'], label: 'Proses Bordir / Sablon / Finishing', funTitle: 'Bordir / sablon / finishing jalan', funDesc: 'Pengerjaan grafis/bordir sebelum jahit.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.print, svg: MASCOTS.print },
+        { key: 'PROSES_JAHIT', aliases: ['ANTRIAN_JAHIT', 'JAHIT_KONVEKSI', 'FINISHING_JAHIT'], label: 'Proses Jahit', funTitle: 'Proses jahit konveksi', funDesc: 'Penjahitan dan perapian komponen.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.craft, svg: MASCOTS.queue },
+        { key: 'QC_PACKING', aliases: ['PROSES_PACKING'], label: 'QC & Packing', funTitle: 'QC jahitan & packing', funDesc: 'Cek ukuran, kebersihan, dan kemas.', badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', icon: ICONS.pack, svg: MASCOTS.pack },
+        { key: 'SIAP_DIKIRIM', aliases: ['READY_TO_SHIP'], label: 'Siap Dikirim', funTitle: 'Sudah rapi siap kirim', funDesc: 'Siap diserahkan ke ekspedisi.', badge: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40', icon: ICONS.ready, svg: MASCOTS.ready },
+        { key: 'DIKIRIM_EKSPEDISI', aliases: ['SELESAI', 'TERKIRIM'], label: 'Telah Dikirim ke Ekspedisi', funTitle: 'Paket sudah di kirim ke Ekspedisi', funDesc: 'Sudah serah terima kurir.', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40', icon: ICONS.ship, svg: MASCOTS.ship }
+      ]
+    };
+
+    const normCat = v => {
+      const k = String(v || '').trim().toUpperCase();
+      return k.includes('CLOTH') || k.includes('KONVEK') || k.includes('BATIK') || k.includes('JERSEY') ? 'CLOTHING' : 'PRINTING';
+    };
+
+    function resolveStageIndex(stageKey, stages) {
+      const k = String(stageKey || '').trim().toUpperCase();
+      const idx = stages.findIndex(s => s.key === k || (s.aliases && s.aliases.includes(k)));
+      return idx >= 0 ? idx : 0;
+    }
 
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
@@ -383,11 +340,8 @@
         );
       }
 
-      if (matches.length === 1) {
-        renderSearchChoices([], '');
-        loadOrder(matches[0].invoiceNumber);
-      } else if (matches.length > 1) {
-        renderSearchChoices(matches, q);
+      if (matches.length >= 1) {
+        renderSearchChoices(matches.length > 1 ? matches : [], matches.length > 1 ? q : '');
         loadOrder(matches[0].invoiceNumber);
       } else {
         renderSearchChoices([], '');
@@ -415,14 +369,16 @@
         emptyEl.classList.add('hidden');
         cardEl.classList.remove('hidden');
 
-        const idx = Math.max(0, STAGES.findIndex(s => s.key === t.currentStage));
-        const meta = STAGES[idx] || STAGES[0];
-        const isDoneAll = t.currentStage === 'DIKIRIM_EKSPEDISI';
-        const pct = Math.round(((idx + 1) / STAGES.length) * 100);
+        const cat = normCat(t.category);
+        const stages = STAGE_SETS[cat] || STAGE_SETS.PRINTING;
+        const idx = resolveStageIndex(t.currentStage, stages);
+        const meta = stages[idx] || stages[0];
+        const isDoneAll = idx === stages.length - 1;
+        const pct = Math.round(((idx + 1) / stages.length) * 100);
 
         document.getElementById('oInv').textContent = t.invoiceNumber || clean;
         document.getElementById('oClient').textContent = t.clientName || 'Pelanggan';
-        document.getElementById('oItems').textContent = t.itemSummary || 'Sesuai invoice';
+        document.getElementById('oItems').textContent = [cat === 'CLOTHING' ? 'Clothing' : 'Printing', t.itemSummary || 'Sesuai invoice'].filter(Boolean).join(' • ');
         document.getElementById('oBadge').textContent = meta.label;
         document.getElementById('oBadge').className = `inline-block w-fit px-3 py-1 rounded-xl text-xs font-extrabold border ${isDoneAll ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' : meta.badge}`;
         document.getElementById('oUpdated').textContent = 'Update: ' + fmtDt(t.updatedAt);
@@ -441,15 +397,19 @@
         } else cRow.classList.add('hidden');
 
         const logs = Array.isArray(t.logs) ? [...t.logs].sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp)) : [];
-        const latestByStage = {};
-        logs.forEach(l => { if (!latestByStage[l.stage]) latestByStage[l.stage] = l.timestamp; });
+        const latestByStageIdx = {};
+        logs.forEach(l => {
+          const sIdx = resolveStageIndex(l.stage, stages);
+          if (sIdx <= idx && latestByStageIdx[sIdx] === undefined) {
+            latestByStageIdx[sIdx] = l.timestamp;
+          }
+        });
 
-        document.getElementById('oSteps').innerHTML = STAGES.map((s, i) => {
+        document.getElementById('oSteps').innerHTML = stages.map((s, i) => {
           const isCurrent = i === idx;
           const isDone = i < idx || (isDoneAll && i === idx);
           const isBright = isDone || isCurrent;
 
-          // Selesai & Sedang Berjalan = TERANG (kontras dengan halaman gelap), Menunggu = GELAP
           const cardCls = isCurrent && !isDoneAll
             ? 'bg-amber-50 text-slate-950 border-amber-400 ring-2 ring-amber-400/50 shadow-lg step-shimmer'
             : isDone
@@ -462,45 +422,24 @@
               ? 'bg-emerald-100 text-emerald-700 border border-emerald-300 step-icon-done'
               : 'bg-slate-800/90 text-slate-500 border border-slate-700';
 
-          const stepNumCls = isBright ? 'text-slate-500' : 'text-slate-500';
-          const tagCls = isCurrent && !isDoneAll
-            ? 'text-amber-700'
-            : isDone
-              ? 'text-emerald-700'
-              : 'text-slate-500';
+          const tagCls = isCurrent && !isDoneAll ? 'text-amber-700' : isDone ? 'text-emerald-700' : 'text-slate-500';
           const titleCls = isBright ? 'text-slate-950' : 'text-slate-300';
           const timeCls = isBright ? 'text-slate-600' : 'text-slate-500';
           const tagText = isCurrent && !isDoneAll ? 'PROSES' : isDone ? 'SELESAI' : 'MENUNGGU';
+          const timeText = latestByStageIdx[i] ? fmtDt(latestByStageIdx[i]) : '—';
 
           return `<div class="p-3 rounded-xl border transition ${cardCls}">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${iconWrapCls}">${s.icon}</span>
-                <span class="text-[9px] font-extrabold uppercase ${stepNumCls}">TAHAP ${i+1}</span>
+                <span class="text-[9px] font-extrabold uppercase text-slate-500">TAHAP ${i+1}</span>
               </div>
               <span class="text-[9px] font-extrabold ${tagCls}">${tagText}</span>
             </div>
             <p class="text-[11px] sm:text-xs font-extrabold ${titleCls} mt-2 leading-tight">${esc(s.label)}</p>
-            <p class="text-[10px] ${timeCls} mt-1">${latestByStage[s.key] ? esc(fmtDt(latestByStage[s.key])) : (isDone ? 'Selesai' : 'Menunggu')}</p>
+            <p class="text-[10px] ${timeCls} mt-1">${esc(timeText)}</p>
           </div>`;
         }).join('');
-
-        document.getElementById('oLogs').innerHTML = logs.length ? logs.map((l, i) => {
-          const isLatest = i === 0;
-          const dotCls = isLatest ? (isDoneAll ? 'bg-emerald-400 ring-4 ring-emerald-500/20' : 'bg-amber-400 ring-4 ring-amber-400/20') : 'bg-emerald-500';
-          const boxCls = isLatest ? (isDoneAll ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-amber-400/40 bg-amber-500/10') : 'border-slate-800 bg-[#0d1424]';
-          return `<div class="relative pb-1">
-            <span class="w-3 h-3 rounded-full ${dotCls} absolute -left-[22px] top-2"></span>
-            <div class="p-3 rounded-xl border ${boxCls}">
-              <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
-                <span class="text-xs font-extrabold text-white">${esc(l.stageLabel||l.stage)}</span>
-                <span class="text-[10px] font-mono font-bold ${isLatest && !isDoneAll ? 'text-amber-300' : 'text-emerald-400'}">${esc(fmtDt(l.timestamp))}</span>
-              </div>
-              ${(l.courierName||l.resi)?`<p class="text-[11px] font-semibold text-indigo-300 mt-1">${esc([l.courierName,l.resi].filter(Boolean).join(' • '))}</p>`:''}
-              ${l.note?`<p class="text-xs text-slate-300 mt-1">${esc(l.note)}</p>`:''}
-            </div>
-          </div>`;
-        }).join('') : '<p class="text-xs text-slate-500">Belum ada log waktu.</p>';
       }, err => {
         document.getElementById('orderCard').classList.add('hidden');
         const emptyEl = document.getElementById('emptyState');
@@ -510,17 +449,13 @@
     }
 
     /* ---------------- BAGIKAN ---------------- */
-    function getShareUrl() {
-      return location.origin + location.pathname + location.search;
-    }
+    function getShareUrl() { return location.origin + location.pathname + location.search; }
     function getShareText() {
       const card = document.getElementById('orderCard');
       const inv = (document.getElementById('oInv') || {}).textContent || '';
       const badge = (document.getElementById('oBadge') || {}).textContent || '';
       const hasOrder = card && !card.classList.contains('hidden') && inv;
-      return hasOrder
-        ? `Pantau progres pesanan ${inv} (status: ${badge}) di SENSASIPRO:`
-        : 'Pantau progres pesanan Anda di SENSASIPRO:';
+      return hasOrder ? `Pantau progres pesanan ${inv} (status: ${badge}) di SENSASIPRO:` : 'Pantau progres pesanan Anda di SENSASIPRO:';
     }
     function toggleShareMenu(e) {
       if (e) e.stopPropagation();
@@ -535,16 +470,9 @@
     }
     async function copyShareLink() {
       const url = getShareUrl();
-      try {
-        await navigator.clipboard.writeText(url);
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = url; document.body.appendChild(ta); ta.select();
-        try { document.execCommand('copy'); } catch (e2) {}
-        document.body.removeChild(ta);
-      }
+      try { await navigator.clipboard.writeText(url); } catch (e) {}
       const lbl = document.getElementById('copyShareLabel');
-      lbl.textContent = 'Link tersalin \u2713';
+      lbl.textContent = 'Link tersalin ✓';
       setTimeout(() => { lbl.textContent = 'Salin Link'; closeShareMenu(); }, 1200);
     }
     async function shareNative() {
