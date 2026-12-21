@@ -184,7 +184,7 @@
             </span>
           </div>
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition leading-tight">
-            Tracking Admin
+            Monitoring Produksi
           </h3>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-[#991b1b] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
@@ -259,7 +259,7 @@
             </span>
           </div>
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition leading-tight">
-            Diskon Loyalitas
+            Diskon Konsumen
           </h3>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-[#991b1b] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
@@ -284,6 +284,54 @@
           </div>
           <h3 class="text-xs sm:text-base font-extrabold text-slate-600 leading-tight">
             Cash Flow
+          </h3>
+        </div>
+        <div class="text-[11px] sm:text-xs font-bold text-slate-500 flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
+          <span>Coming Soon</span>
+        </div>
+      </div>
+
+      <!-- 9. Surat Jalan (Coming Soon) -->
+      <div
+        aria-disabled="true"
+        class="anim-card rounded-xl sm:rounded-2xl bg-slate-100/90 border border-dashed border-slate-300 p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 opacity-80 cursor-not-allowed select-none"
+        style="animation-delay: 260ms;"
+      >
+        <div class="space-y-1.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-slate-400 text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+            </span>
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300 text-[9px] sm:text-[10px] font-extrabold uppercase">
+              Soon
+            </span>
+          </div>
+          <h3 class="text-xs sm:text-base font-extrabold text-slate-600 leading-tight">
+            Surat Jalan
+          </h3>
+        </div>
+        <div class="text-[11px] sm:text-xs font-bold text-slate-500 flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
+          <span>Coming Soon</span>
+        </div>
+      </div>
+
+      <!-- 10. Content Studio (Coming Soon) -->
+      <div
+        aria-disabled="true"
+        class="anim-card rounded-xl sm:rounded-2xl bg-slate-100/90 border border-dashed border-slate-300 p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 opacity-80 cursor-not-allowed select-none"
+        style="animation-delay: 290ms;"
+      >
+        <div class="space-y-1.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-slate-400 text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </span>
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300 text-[9px] sm:text-[10px] font-extrabold uppercase">
+              Soon
+            </span>
+          </div>
+          <h3 class="text-xs sm:text-base font-extrabold text-slate-600 leading-tight">
+            Content Studio
           </h3>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-slate-500 flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
@@ -320,7 +368,10 @@
       { title: 'Tracking Admin', desc: 'Update Progres', href: 'tracking_admin.html' },
       { title: 'Tracking Order', desc: 'Cek status pesanan & resi', href: 'tracking_order.html' },
       { title: 'Cetak Label Resi', desc: '4 / A4', href: 'resi.html' },
-      { title: 'Diskon Loyalitas', desc: 'Promo & Klaim', href: 'loyalty_discount.html' }
+      { title: 'Diskon Loyalitas', desc: 'Promo & Klaim', href: 'loyalty_discount.html' },
+      { title: 'Cash Flow', desc: 'Coming Soon', href: null },
+      { title: 'Surat Jalan', desc: 'Coming Soon', href: null },
+      { title: 'Content Studio', desc: 'Coming Soon', href: null }
     ];
 
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -378,11 +429,11 @@
         }));
 
       const matchedMod = MODULES
-        .filter(m => `${m.title} ${m.desc} ${m.href}`.toLowerCase().includes(q))
-        .map(m => ({ ...m, tag: 'MODUL' }));
+        .filter(m => `${m.title} ${m.desc} ${m.href || ''}`.toLowerCase().includes(q))
+        .map(m => ({ ...m, tag: m.href ? 'MODUL' : 'SOON' }));
 
       const rows = [...matchedCust, ...matchedCat, ...matchedMod];
-      document.getElementById('cmdList').innerHTML = rows.length ? rows.map(r => `
+      document.getElementById('cmdList').innerHTML = rows.length ? rows.map(r => r.href ? `
         <a href="${esc(r.href)}" class="px-4 py-2.5 hover:bg-slate-50 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="font-extrabold text-slate-900 truncate">${esc(r.title)}</p>
@@ -390,6 +441,14 @@
           </div>
           <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold shrink-0">${esc(r.tag)}</span>
         </a>
+      ` : `
+        <div class="px-4 py-2.5 bg-slate-50/70 flex items-center justify-between gap-2 opacity-75 cursor-not-allowed">
+          <div class="min-w-0">
+            <p class="font-extrabold text-slate-500 truncate">${esc(r.title)}</p>
+            <p class="text-[11px] text-slate-400 truncate">${esc(r.desc)}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-bold shrink-0">${esc(r.tag)}</span>
+        </div>
       `).join('') : '<div class="p-4 text-center text-slate-400">Tidak ada hasil.</div>';
     }
 
