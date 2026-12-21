@@ -59,30 +59,30 @@
 <body class="min-h-screen flex flex-col overflow-x-hidden">
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-[#0b1222]/95 backdrop-blur text-white border-b-2 border-[#991b1b] shadow-lg">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
+    <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <img
           src="logo.png"
           alt="Sensasi Productions"
           onerror="this.classList.add('hidden'); document.getElementById('logoFallback').classList.remove('hidden');"
-          class="w-10 h-10 rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm"
+          class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl object-contain bg-white p-1 shrink-0 shadow-sm"
         />
-        <span id="logoFallback" class="hidden w-10 h-10 rounded-xl bg-[#991b1b] text-white font-extrabold text-sm flex items-center justify-center shrink-0">SP</span>
-        <h1 id="brandTitle" class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white truncate">
+        <span id="logoFallback" class="hidden w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-[#991b1b] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center shrink-0">SP</span>
+        <h1 id="brandTitle" class="text-xs sm:text-base font-extrabold uppercase tracking-wide text-white truncate">
           SENSASIPRO.COM
         </h1>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
           onclick="openCommandPalette()"
-          class="min-h-[36px] px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-100 inline-flex items-center gap-2"
+          class="min-h-[32px] sm:min-h-[36px] px-2.5 sm:px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-100 inline-flex items-center gap-1.5"
         >
           <span>Cari</span>
-          <kbd class="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] font-mono text-slate-300">Ctrl+K</kbd>
+          <kbd class="hidden sm:inline px-1.5 py-0.5 rounded bg-slate-900 text-[10px] font-mono text-slate-300">Ctrl+K</kbd>
         </button>
-        <span id="netStatusBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-extrabold uppercase text-slate-200">
+        <span id="netStatusBadge" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[9px] sm:text-[10px] font-extrabold uppercase text-slate-200">
           Lokal Ready
         </span>
       </div>
@@ -90,32 +90,32 @@
   </header>
 
   <!-- Konten Utama -->
-  <main class="max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex-1">
-    <!-- Grid Modul: Data Transaksi 2 Kolom (Gelap & Menonjol), Lainnya 1 Kolom -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-8 flex-1 flex flex-col justify-center lg:justify-start">
+    <!-- Grid Modul: HP auto 2 kolom padat (1 layar), PC tetap 3 kolom lega -->
+    <section class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
       <!-- 1. Data Transaksi -->
       <a
         href="data_transaksi.html"
-        class="module-card anim-card lg:col-span-2 group rounded-2xl bg-gradient-to-br from-[#0b1222] via-[#16294a] to-[#0f172a] text-white border-2 border-[#991b1b]/80 hover:border-[#ef4444] p-5 flex flex-col justify-between gap-4 shadow-xl"
+        class="module-card anim-card col-span-2 group rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0b1222] via-[#16294a] to-[#0f172a] text-white border-2 border-[#991b1b]/80 hover:border-[#ef4444] p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-xl"
         style="animation-delay: 20ms;"
       >
-        <div class="space-y-2">
+        <div class="space-y-1 sm:space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-sm group-hover:bg-[#b91c1c] transition shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-sm group-hover:bg-[#b91c1c] transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/20 text-[10px] font-extrabold uppercase">
+            <span class="px-2 py-0.5 rounded-full bg-white/15 text-white border border-white/20 text-[9px] sm:text-[10px] font-extrabold uppercase">
               Utama
             </span>
           </div>
-          <h3 class="text-base sm:text-lg font-extrabold text-white group-hover:text-red-200 transition">
+          <h3 class="text-sm sm:text-lg font-extrabold text-white group-hover:text-red-200 transition">
             Data Transaksi
           </h3>
-          <p class="text-xs text-slate-300">
+          <p class="text-[11px] sm:text-xs text-slate-300 leading-snug">
             Rekap order, klien, omzet &amp; repeat buyer.
           </p>
         </div>
-        <div class="text-xs font-bold text-red-300 flex items-center justify-end pt-2.5 border-t border-white/15">
+        <div class="text-[11px] sm:text-xs font-bold text-red-300 flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-white/15">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
@@ -123,23 +123,23 @@
       <!-- 2. Katalog Produk -->
       <a
         href="katalog.html"
-        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        class="module-card anim-card group rounded-xl sm:rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-sm"
         style="animation-delay: 50ms;"
       >
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <div class="space-y-1.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[10px] font-extrabold">
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold">
               Drive
             </span>
           </div>
-          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition">
+          <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition leading-tight">
             Katalog Produk
           </h3>
         </div>
-        <div class="text-xs font-bold text-[#16294a] flex items-center justify-end pt-2.5 border-t border-slate-200">
+        <div class="text-[11px] sm:text-xs font-bold text-[#16294a] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
@@ -147,23 +147,23 @@
       <!-- 3. Invoice Generator -->
       <a
         href="invoice_generator.html"
-        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        class="module-card anim-card group rounded-xl sm:rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-sm"
         style="animation-delay: 80ms;"
       >
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-[#0b1222] text-white flex items-center justify-center shadow-xs group-hover:bg-[#16294a] transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        <div class="space-y-1.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#0b1222] text-white flex items-center justify-center shadow-xs group-hover:bg-[#16294a] transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[10px] font-extrabold">
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold">
               A4
             </span>
           </div>
-          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition">
+          <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition leading-tight">
             Invoice Generator
           </h3>
         </div>
-        <div class="text-xs font-bold text-[#16294a] flex items-center justify-end pt-2.5 border-t border-slate-200">
+        <div class="text-[11px] sm:text-xs font-bold text-[#16294a] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
@@ -171,23 +171,23 @@
       <!-- 4. Tracking Admin -->
       <a
         href="tracking_admin.html"
-        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        class="module-card anim-card group rounded-xl sm:rounded-2xl bg-white border border-slate-300 hover:border-[#991b1b] p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-sm"
         style="animation-delay: 110ms;"
       >
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-xs group-hover:bg-[#7f1d1d] transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/></svg>
+        <div class="space-y-1.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-xs group-hover:bg-[#7f1d1d] transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/></svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-red-50 text-[#991b1b] border border-red-200 text-[10px] font-extrabold">
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-red-50 text-[#991b1b] border border-red-200 text-[9px] sm:text-[10px] font-extrabold">
               Admin
             </span>
           </div>
-          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition">
+          <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition leading-tight">
             Tracking Admin
           </h3>
         </div>
-        <div class="text-xs font-bold text-[#991b1b] flex items-center justify-end pt-2.5 border-t border-slate-200">
+        <div class="text-[11px] sm:text-xs font-bold text-[#991b1b] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
@@ -195,26 +195,26 @@
       <!-- 5. Tracking Order -->
       <a
         href="tracking_order.html"
-        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        class="module-card anim-card group rounded-xl sm:rounded-2xl bg-white border border-slate-300 hover:border-[#16294a] p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-sm"
         style="animation-delay: 140ms;"
       >
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <div class="space-y-1 sm:space-y-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[10px] font-extrabold">
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold">
               Publik
             </span>
           </div>
-          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition">
+          <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition leading-tight">
             Tracking Order
           </h3>
-          <p class="text-xs text-slate-600">
+          <p class="hidden sm:block text-xs text-slate-600">
             Cek status pesanan &amp; resi.
           </p>
         </div>
-        <div class="text-xs font-bold text-[#16294a] flex items-center justify-end pt-2.5 border-t border-slate-200">
+        <div class="text-[11px] sm:text-xs font-bold text-[#16294a] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
@@ -222,23 +222,23 @@
       <!-- 6. Cetak Label Resi -->
       <a
         href="resi.html"
-        class="module-card anim-card group rounded-2xl bg-white border-2 border-dashed border-slate-400 hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        class="module-card anim-card group rounded-xl sm:rounded-2xl bg-white border-2 border-dashed border-slate-400 hover:border-[#991b1b] p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-sm"
         style="animation-delay: 170ms;"
       >
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs group-hover:bg-[#991b1b] transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <div class="space-y-1.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs group-hover:bg-[#991b1b] transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#0b1222] text-white text-[10px] font-extrabold">
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-[#0b1222] text-white text-[9px] sm:text-[10px] font-extrabold">
               4 / A4
             </span>
           </div>
-          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition">
+          <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition leading-tight">
             Cetak Label Resi
           </h3>
         </div>
-        <div class="text-xs font-bold text-[#991b1b] flex items-center justify-end pt-2.5 border-t border-slate-200">
+        <div class="text-[11px] sm:text-xs font-bold text-[#991b1b] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
@@ -246,47 +246,47 @@
       <!-- 7. Diskon Loyalitas -->
       <a
         href="loyalty_discount.html"
-        class="module-card anim-card group rounded-2xl bg-white border border-slate-300 hover:border-[#991b1b] p-5 flex flex-col justify-between gap-4 shadow-sm"
+        class="module-card anim-card group rounded-xl sm:rounded-2xl bg-white border border-slate-300 hover:border-[#991b1b] p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-sm"
         style="animation-delay: 200ms;"
       >
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-xs group-hover:bg-[#7f1d1d] transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <div class="space-y-1.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-xs group-hover:bg-[#7f1d1d] transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[10px] font-extrabold">
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold">
               Promo
             </span>
           </div>
-          <h3 class="text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition">
+          <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition leading-tight">
             Diskon Loyalitas
           </h3>
         </div>
-        <div class="text-xs font-bold text-[#991b1b] flex items-center justify-end pt-2.5 border-t border-slate-200">
+        <div class="text-[11px] sm:text-xs font-bold text-[#991b1b] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
         </div>
       </a>
 
-      <!-- 8. AppSheet (Coming Soon) -->
+      <!-- 8. Cash Flow (Coming Soon) -->
       <div
         aria-disabled="true"
-        class="anim-card rounded-2xl bg-slate-100/90 border border-dashed border-slate-300 p-5 flex flex-col justify-between gap-4 opacity-80 cursor-not-allowed select-none"
+        class="anim-card rounded-xl sm:rounded-2xl bg-slate-100/90 border border-dashed border-slate-300 p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 opacity-80 cursor-not-allowed select-none"
         style="animation-delay: 230ms;"
       >
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="w-11 h-11 rounded-xl bg-slate-400 text-white flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+        <div class="space-y-1.5 sm:space-y-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-slate-400 text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-extrabold uppercase">
+            <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300 text-[9px] sm:text-[10px] font-extrabold uppercase">
               Soon
             </span>
           </div>
-          <h3 class="text-base font-extrabold text-slate-600">
+          <h3 class="text-xs sm:text-base font-extrabold text-slate-600 leading-tight">
             Cash Flow
           </h3>
         </div>
-        <div class="text-xs font-bold text-slate-500 flex items-center justify-end pt-2.5 border-t border-slate-200">
+        <div class="text-[11px] sm:text-xs font-bold text-slate-500 flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span>Coming Soon</span>
         </div>
       </div>
@@ -305,7 +305,7 @@
     </div>
   </div>
 
-  <footer id="footerBrand" class="text-center py-4 text-[11px] text-slate-600 border-t border-slate-300 bg-white/80">
+  <footer id="footerBrand" class="text-center py-2.5 sm:py-4 text-[10px] sm:text-[11px] text-slate-600 border-t border-slate-300 bg-white/80">
     &copy; SENSASIPRO.COM
   </footer>
 
