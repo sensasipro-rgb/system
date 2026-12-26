@@ -44,6 +44,14 @@
     .mob-chevron { transition: transform 0.18s ease; }
     tr.is-open .mob-chevron { transform: rotate(180deg); }
 
+    .mob-detail { display: none; }
+    .tx-table th, .tx-table td { vertical-align: middle; }
+    @media (min-width: 768px) {
+      .tx-table td[data-label="Konsumen"] { min-width: 190px; }
+      .tx-table td[data-label="Alamat"] { width: 100%; min-width: 220px; max-width: 320px; }
+      .tx-table td[data-label="No. Invoice"] button { display: block; margin: 2px 0; white-space: nowrap; }
+    }
+
     /* ---- Tampilan HP: baris ringkas, klik untuk buka detail ---- */
     @media (max-width: 767px) {
       .tx-table, .tx-table tbody { display: block; width: 100%; }
@@ -681,6 +689,11 @@
       return '';
     }
 
+    function showDate(raw) {
+      const iso = parseDateToISO(raw);
+      return iso ? iso.split('-').reverse().join('/') : '-';
+    }
+
     function sortNewestFirst(list) {
       return [...list].sort((a, b) => {
         const isoA = parseDateToISO(a.date);
@@ -1081,7 +1094,7 @@
         const invList = Array.from(new Set([
           ...(c.invoiceNumber ? [String(c.invoiceNumber).trim()] : []),
           ...orders.map(o => String(o.invoiceNumber || o.docId || '').trim()).filter(Boolean)
-        ]));
+        ])).filter(n => !parseDateToISO(n));
         const invTotal = orders.reduce((acc, o) => acc + calcInvoiceTotal(o), 0);
         const totalSpend = invTotal > 0 ? invTotal : parseAmount(c.totalSpend);
         const idKey = customerIdentityKey(c.name, c.wa);
@@ -1201,7 +1214,7 @@
                 ${esc(no)}
               </button>
             `).join('')
-          : '<span class="text-slate-400 font-mono text-[11px]">00/01/1900</span>';
+          : '<span class="text-slate-400">-</span>';
 
         const txBadge = c.txCount > 1
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[9px] font-extrabold">${c.txCount}x</span>`
@@ -1227,7 +1240,7 @@
                   ${c.txCount > 1 ? `<span class="px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-900 text-[9px] font-extrabold shrink-0">${c.txCount}x</span>` : ''}
                 </div>
                 <div class="mob-sub flex items-center gap-1.5 text-[10px] text-slate-500 mt-0.5 font-mono">
-                  <span>${esc(c.date || '-')}</span>
+                  <span>${esc(showDate(c.date))}</span>
                   <span>&bull;</span>
                   <span class="px-1.5 py-0.2 rounded font-sans font-bold ${channelBadgeClass(chName)}">${esc(chName)}</span>
                 </div>
@@ -1276,7 +1289,7 @@
 
             <!-- Kolom tabel Desktop -->
             <td data-label="NO" class="py-2.5 px-2.5 text-center text-slate-500 font-mono border-r border-slate-100">${idx + 1}</td>
-            <td data-label="Tanggal" class="py-2.5 px-2.5 whitespace-nowrap font-mono text-slate-700 border-r border-slate-100">${esc(c.date || '-')}</td>
+            <td data-label="Tanggal" class="py-2.5 px-2.5 whitespace-nowrap font-mono text-slate-700 border-r border-slate-100">${esc(showDate(c.date))}</td>
             <td data-label="No. Invoice" class="py-2.5 px-2.5 border-r border-slate-100">${invHtml}</td>
             <td data-label="Konsumen" class="py-2.5 px-2.5 border-r border-slate-100">
               <button type="button"
@@ -1603,7 +1616,7 @@
       document.getElementById('histCustMeta').textContent = `${orders.length || (c.invoiceNumber ? 1 : 0)} Invoice • Total: ${fmtIDR(totalSpend)} • Channel: ${normChannel(c.channel)}`;
       const listEl = document.getElementById('histOrderList');
       if (!orders.length) {
-        listEl.innerHTML = `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"><p class="font-bold text-[#0b1222]">No. Invoice: <span class="font-mono">${esc(c.invoiceNumber || '-')}</span></p><p class="text-slate-600">Tanggal: ${esc(c.date || '-')} • Kategori: ${esc(c.category || '-')} • Channel: ${esc(normChannel(c.channel))}</p><p class="text-slate-700">Alamat: ${esc(c.address || '-')}</p><p class="font-bold text-[#16294a]">Total Belanja: ${fmtIDR(totalSpend)}</p>${c.invoiceNumber ? `<a href="${esc(trackingUrl(c.invoiceNumber))}" class="block text-center text-[11px] font-extrabold py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white mt-1">Cek Status Order &rarr;</a>` : ''}</div>`;
+        listEl.innerHTML = `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"><p class="font-bold text-[#0b1222]">No. Invoice: <span class="font-mono">${esc(c.invoiceNumber || '-')}</span></p><p class="text-slate-600">Tanggal: ${esc(showDate(c.date))} • Kategori: ${esc(c.category || '-')} • Channel: ${esc(normChannel(c.channel))}</p><p class="text-slate-700">Alamat: ${esc(c.address || '-')}</p><p class="font-bold text-[#16294a]">Total Belanja: ${fmtIDR(totalSpend)}</p>${c.invoiceNumber ? `<a href="${esc(trackingUrl(c.invoiceNumber))}" class="block text-center text-[11px] font-extrabold py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white mt-1">Cek Status Order &rarr;</a>` : ''}</div>`;
       } else {
         listEl.innerHTML = orders.map(o => {
           const invNo = String(o.invoiceNumber || o.docId || '-');
