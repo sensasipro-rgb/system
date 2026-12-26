@@ -45,6 +45,9 @@
     tr.is-open .mob-chevron { transform: rotate(180deg); }
 
     .mob-detail { display: none; }
+    /* Tombol hapus hanya untuk owner */
+    body:not(.is-owner) [onclick^="deleteCustomer"],
+    body:not(.is-owner) [onclick^="deleteCategory"] { display: none !important; }
     .tx-table th, .tx-table td { vertical-align: middle; }
     @media (min-width: 768px) {
       .tx-table td[data-label="Konsumen"] { min-width: 190px; }
@@ -1782,6 +1785,7 @@
       if (!db) return;
       firebase.auth().onAuthStateChanged(async user => {
         isLoggedIn = Boolean(user);
+        document.body.classList.toggle('is-owner', user?.uid === 'hkWlglY8j3gC4F4uLfiv0tElGMo2');
         document.getElementById('btnAuth').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
 
         if (isLoggedIn) {
