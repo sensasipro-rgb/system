@@ -56,6 +56,66 @@
     .arrow-move {
       transition: transform 0.18s ease;
     }
+
+    /* ===== Gaya game ===== */
+    body {
+      background-color: #0b1030;
+      background-image:
+        linear-gradient(rgba(129,140,248,.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(129,140,248,.14) 1px, transparent 1px);
+      background-size: 32px 32px;
+      animation: gridMove 6s linear infinite;
+    }
+    @keyframes gridMove { to { background-position: 32px 32px; } }
+    #footerBrand { background: #0b1222; color: #94a3b8; border-color: #1e293b; }
+
+    .anim-card { animation: popIn .6s cubic-bezier(.34,1.56,.64,1) backwards; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(30px) scale(.6); } }
+
+    .module-card { box-shadow: 0 6px 0 #64748b, 0 14px 22px rgba(0,0,0,.45) !important; margin-bottom: 6px; }
+    .module-card.col-span-2 { box-shadow: 0 6px 0 #7f1d1d, 0 0 26px rgba(239,68,68,.55) !important; }
+    .module-card:hover { transform: translateY(-5px) scale(1.02); }
+    .module-card:active, .module-card.pressed { transform: translateY(6px) scale(.97); box-shadow: 0 0 0 #64748b !important; transition-duration: .08s; }
+
+    /* kilau lewat */
+    .module-card::after {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 35%;
+      background: linear-gradient(90deg, transparent, rgba(250,204,21,.28), transparent);
+      transform: skewX(-20deg); pointer-events: none;
+      animation: shine 4s ease-in-out infinite; animation-delay: inherit;
+    }
+    @keyframes shine { 0%, 65% { left: -60%; } 100% { left: 160%; } }
+
+    /* ikon melayang */
+    .module-card span:has(> svg) { animation: float 2.2s ease-in-out infinite; box-shadow: 0 4px 0 rgba(0,0,0,.28); }
+    .module-card:nth-child(even) span:has(> svg) { animation-delay: -1.1s; }
+    @keyframes float { 50% { transform: translateY(-4px) rotate(-5deg); } }
+    .module-card:hover svg { animation: wiggle .5s ease-in-out infinite; }
+    @keyframes wiggle { 25% { transform: rotate(-14deg) scale(1.15); } 75% { transform: rotate(14deg) scale(1.15); } }
+
+    .module-card .arrow-move { animation: nudge 1s ease-in-out infinite; }
+    @keyframes nudge { 50% { transform: translateX(5px); } }
+
+    .spark { position: fixed; z-index: 60; pointer-events: none; color: #facc15; font-size: 18px; text-shadow: 0 0 8px #f59e0b; }
+
+    /* ===== Ikon besar di tengah tombol ===== */
+    .anim-card { text-align: center; justify-content: flex-start !important; }
+    .anim-card > div:first-child > div:first-child { position: relative; display: block; }
+    .anim-card span:has(> svg) { width: 100% !important; height: 8rem !important; }
+    .anim-card.col-span-2 span:has(> svg) { height: 9rem !important; }
+    .anim-card span:has(> svg) > svg { width: 6.5rem; height: 6.5rem; max-width: 100%; }
+    .anim-card span:has(> svg) + span { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,.95); color: #0f172a; }
+    .anim-card > div:last-child { display: none; } /* baris "Buka" */
+    @media (min-width: 640px) {
+      .anim-card span:has(> svg) { height: 10rem !important; }
+      .anim-card span:has(> svg) > svg { width: 8rem; height: 8rem; }
+    }
+    @keyframes float { 50% { transform: translateY(-4px); } }
+    @keyframes wiggle { 25% { transform: rotate(-8deg) scale(1.05); } 75% { transform: rotate(8deg) scale(1.05); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col overflow-x-hidden">
@@ -103,8 +163,8 @@
       >
         <div class="space-y-1 sm:space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="w-9 h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-sm group-hover:bg-[#b91c1c] transition shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shadow-sm transition shrink-0 bg-gradient-to-br from-[#ef4444] to-[#991b1b] group-hover:scale-110">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="currentColor" fill-opacity=".28" x="3" y="12" width="4" height="9" rx="1"/><rect fill="currentColor" fill-opacity=".28" x="10" y="8" width="4" height="13" rx="1"/><rect fill="currentColor" fill-opacity=".28" x="17" y="3" width="4" height="18" rx="1"/><path d="M3 8l6-5 4 2 3-2"/></svg>
             </span>
             <span class="px-2 py-0.5 rounded-full bg-white/15 text-white border border-white/20 text-[9px] sm:text-[10px] font-extrabold uppercase">
               Utama
@@ -130,8 +190,8 @@
       >
         <div class="space-y-1.5 sm:space-y-3">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shadow-xs transition shrink-0 bg-gradient-to-br from-sky-500 to-blue-700 group-hover:scale-110">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".28" d="M5 8h14l1 13H4L5 8z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold">
               Drive
@@ -140,6 +200,9 @@
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition leading-tight">
             Katalog Produk
           </h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-snug">
+            Lihat koleksi produk kami.
+          </p>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-[#16294a] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
@@ -154,8 +217,8 @@
       >
         <div class="space-y-1.5 sm:space-y-3">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#0b1222] text-white flex items-center justify-center shadow-xs group-hover:bg-[#16294a] transition shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shadow-xs transition shrink-0 bg-gradient-to-br from-emerald-500 to-emerald-700 group-hover:scale-110">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".28" d="M5 2h14v20l-2.33-1.5L14.33 22 12 20.5 9.67 22l-2.34-1.5L5 22V2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold">
               A4
@@ -164,6 +227,9 @@
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition leading-tight">
             Invoice Generator
           </h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-snug">
+            Buat tagihan DP &amp; pelunasan.
+          </p>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-[#16294a] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
@@ -178,8 +244,8 @@
       >
         <div class="space-y-1.5 sm:space-y-3">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-xs group-hover:bg-[#7f1d1d] transition shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 5-3 8-7 9-4-1-7-4-7-9V7l7-4z"/><path d="m9.5 12 1.8 1.8 3.4-3.6"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shadow-xs transition shrink-0 bg-gradient-to-br from-amber-500 to-orange-700 group-hover:scale-110">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".28" d="M3 21V10l6 4v-4l6 4V3h4l2 18H3z"/><path d="M7 18h2M12 18h2M17 18h1"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-red-50 text-[#991b1b] border border-red-200 text-[9px] sm:text-[10px] font-extrabold">
               Admin
@@ -188,6 +254,9 @@
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition leading-tight">
             Monitoring Produksi
           </h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-snug">
+            Pantau dan update progres.
+          </p>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-[#991b1b] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
@@ -202,8 +271,8 @@
       >
         <div class="space-y-1 sm:space-y-2">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shadow-xs transition shrink-0 bg-gradient-to-br from-cyan-500 to-teal-700 group-hover:scale-110">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".28" d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold">
               Publik
@@ -212,7 +281,7 @@
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition leading-tight">
             Tracking Order
           </h3>
-          <p class="hidden sm:block text-xs text-slate-600">
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-snug">
             Cek status pesanan &amp; resi.
           </p>
         </div>
@@ -229,8 +298,8 @@
       >
         <div class="space-y-1.5 sm:space-y-3">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs group-hover:bg-[#991b1b] transition shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shadow-xs transition shrink-0 bg-gradient-to-br from-slate-600 to-slate-900 group-hover:scale-110">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".28" d="M3 4h18v16H3z"/><path d="M7 8v5M10 8v5M13 8v5M17 8v5M7 16.5h10"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-[#0b1222] text-white text-[9px] sm:text-[10px] font-extrabold">
               4 / A4
@@ -239,6 +308,9 @@
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition leading-tight">
             Cetak Label Resi
           </h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-snug">
+            Cetak 4 label per lembar A4.
+          </p>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-[#991b1b] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
@@ -253,8 +325,8 @@
       >
         <div class="space-y-1.5 sm:space-y-3">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#991b1b] text-white flex items-center justify-center shadow-xs group-hover:bg-[#7f1d1d] transition shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shadow-xs transition shrink-0 bg-gradient-to-br from-violet-500 to-purple-700 group-hover:scale-110">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="currentColor" fill-opacity=".28" x="2" y="4" width="20" height="16" rx="3"/><circle cx="8.5" cy="10" r="2.5"/><path d="M5 16.5c.8-3 6.2-3 7 0M15 9h4M15 13h4"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#0b1222] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold">
               Promo
@@ -263,6 +335,9 @@
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#991b1b] transition leading-tight">
             Data Konsumen
           </h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-snug">
+            Data pelanggan &amp; promo.
+          </p>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-[#991b1b] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
@@ -277,8 +352,8 @@
       >
         <div class="space-y-1.5 sm:space-y-3">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#16294a] text-white flex items-center justify-center shadow-xs group-hover:bg-[#0b1222] transition shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shadow-xs transition shrink-0 bg-gradient-to-br from-lime-600 to-green-800 group-hover:scale-110">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".28" d="M3 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7V6a2 2 0 0 1 2-2h12v3"/><circle cx="16.5" cy="14" r="1.5"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-100 text-[#16294a] border border-slate-300 text-[9px] sm:text-[10px] font-extrabold uppercase">
               AppSheet
@@ -287,6 +362,9 @@
           <h3 class="text-xs sm:text-base font-extrabold text-[#0b1222] group-hover:text-[#16294a] transition leading-tight">
             Cash Flow
           </h3>
+          <p class="text-[11px] sm:text-xs text-slate-600 leading-snug">
+            Catat uang masuk &amp; keluar.
+          </p>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-[#16294a] flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span class="arrow-move inline-flex items-center gap-1">Buka &rarr;</span>
@@ -301,8 +379,8 @@
       >
         <div class="space-y-1.5 sm:space-y-3">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-slate-400 text-white flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shrink-0 bg-gradient-to-br from-slate-300 to-slate-500">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".28" d="M2 6h11v11H2zM13 10h5l4 4v3h-9z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300 text-[9px] sm:text-[10px] font-extrabold uppercase">
               Soon
@@ -311,6 +389,9 @@
           <h3 class="text-xs sm:text-base font-extrabold text-slate-600 leading-tight">
             Surat Jalan
           </h3>
+          <p class="text-[11px] sm:text-xs text-slate-500 leading-snug">
+            Dokumen pengiriman barang.
+          </p>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-slate-500 flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span>Coming Soon</span>
@@ -325,8 +406,8 @@
       >
         <div class="space-y-1.5 sm:space-y-3">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="w-8 h-8 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-slate-400 text-white flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-white flex items-center justify-center shrink-0 bg-gradient-to-br from-slate-300 to-slate-500">
+              <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="currentColor" fill-opacity=".28" x="3" y="4" width="18" height="16" rx="4"/><path d="M10 8.5l6 3.5-6 3.5v-7z"/></svg>
             </span>
             <span class="px-1.5 sm:px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300 text-[9px] sm:text-[10px] font-extrabold uppercase">
               Soon
@@ -335,6 +416,9 @@
           <h3 class="text-xs sm:text-base font-extrabold text-slate-600 leading-tight">
             Content Studio
           </h3>
+          <p class="text-[11px] sm:text-xs text-slate-500 leading-snug">
+            Kelola ide dan materi konten.
+          </p>
         </div>
         <div class="text-[11px] sm:text-xs font-bold text-slate-500 flex items-center justify-end pt-1.5 sm:pt-2.5 border-t border-slate-200">
           <span>Coming Soon</span>
@@ -365,15 +449,15 @@
 
     const MODULES = [
       { title: 'Data Transaksi', desc: 'Rekap order, klien, omzet & repeat buyer', href: 'data_transaksi.html' },
-      { title: 'Katalog Produk', desc: 'Drive Sync', href: 'katalog.html' },
-      { title: 'Invoice Generator', desc: 'DP & Lunas A4', href: 'invoice_generator.html' },
-      { title: 'Tracking Admin', desc: 'Update Progres', href: 'tracking_admin.html' },
+      { title: 'Katalog Produk', desc: 'Lihat koleksi produk kami', href: 'katalog.html' },
+      { title: 'Invoice Generator', desc: 'Buat tagihan DP & pelunasan', href: 'invoice_generator.html' },
+      { title: 'Tracking Admin', desc: 'Pantau dan update progres', href: 'tracking_admin.html' },
       { title: 'Tracking Order', desc: 'Cek status pesanan & resi', href: 'tracking_order.html' },
-      { title: 'Cetak Label Resi', desc: '4 / A4', href: 'resi.html' },
-      { title: 'Data Konsumen', desc: 'Promo & Klaim', href: 'loyalty_discount.html' },
-      { title: 'Cash Flow', desc: 'AppSheet', href: 'https://www.appsheet.com/start/378f944b-2bea-4988-b926-b603d243a3a9?refresh=1&platform=desktop#appName=SensasiAdm-810608685-26-10-11&vss=H4sIAAAAAAAAA6WOOw7CMBBE7zK1T-AWUSAEDRENpljitWQlsaPYASLLd8fhWwPlzuq9mYSz5csuUt1AHtLnWvMEiaRQTT0rSIWFd3HwrYJQ2FL3CKuBXKAmWIWMfBQvQeQAmb7k5Z_9Alazi9ZYHmbZjBbJEyzvGSvBG0IW6MZIp5bvmwuUc8mMr8fAel_G_DIirNzy2pPTG6-L01AbON8AYQXGd2oBAAA=&view=Transaksi' },
-      { title: 'Surat Jalan', desc: 'Coming Soon', href: null },
-      { title: 'Content Studio', desc: 'Coming Soon', href: null }
+      { title: 'Cetak Label Resi', desc: 'Cetak 4 label per lembar A4', href: 'resi.html' },
+      { title: 'Data Konsumen', desc: 'Data pelanggan & promo', href: 'loyalty_discount.html' },
+      { title: 'Cash Flow', desc: 'Catat uang masuk & keluar', href: 'https://www.appsheet.com/start/378f944b-2bea-4988-b926-b603d243a3a9?refresh=1&platform=desktop#appName=SensasiAdm-810608685-26-10-11&vss=H4sIAAAAAAAAA6WOOw7CMBBE7zK1T-AWUSAEDRENpljitWQlsaPYASLLd8fhWwPlzuq9mYSz5csuUt1AHtLnWvMEiaRQTT0rSIWFd3HwrYJQ2FL3CKuBXKAmWIWMfBQvQeQAmb7k5Z_9Alazi9ZYHmbZjBbJEyzvGSvBG0IW6MZIp5bvmwuUc8mMr8fAel_G_DIirNzy2pPTG6-L01AbON8AYQXGd2oBAAA=&view=Transaksi' },
+      { title: 'Surat Jalan', desc: 'Dokumen pengiriman barang', href: null },
+      { title: 'Content Studio', desc: 'Kelola ide dan materi konten', href: null }
     ];
 
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -480,6 +564,46 @@
       const badge = document.getElementById('netStatusBadge');
       if (badge) badge.textContent = navigator.onLine ? 'Online' : 'Offline Cache';
     });
+  </script>
+  <script>
+    // Efek game: ledakan bintang saat diklik, goyang untuk menu terkunci
+    (function () {
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function burst(x, y) {
+        for (let i = 0; i < 12; i++) {
+          const el = document.createElement('span');
+          el.className = 'spark';
+          el.textContent = i % 2 ? '★' : '✦';
+          el.style.left = x + 'px';
+          el.style.top = y + 'px';
+          document.body.appendChild(el);
+          const a = (Math.PI * 2 * i) / 12, d = 45 + Math.random() * 40;
+          el.animate([
+            { transform: 'translate(-50%,-50%) scale(1.4)', opacity: 1 },
+            { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) scale(.3) rotate(180deg)`, opacity: 0 }
+          ], { duration: 550, easing: 'ease-out' }).onfinish = () => el.remove();
+        }
+      }
+
+      document.querySelectorAll('.anim-card').forEach(card => {
+        card.addEventListener('click', e => {
+          if (calm) return;
+          if (!card.href) { card.animate({ translate: ['0', '-7px', '7px', '-7px', '7px', '0'] }, 400); return; }
+          if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          card.classList.add('pressed');
+          const r = card.getBoundingClientRect();
+          burst(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+          setTimeout(() => { window.location.href = card.href; }, 350);
+        });
+      });
+
+      // reset saat kembali dengan tombol Back
+      window.addEventListener('pageshow', () => {
+        document.querySelectorAll('.pressed').forEach(c => c.classList.remove('pressed'));
+      });
+    })();
   </script>
 </body>
 </html>
