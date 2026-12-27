@@ -758,6 +758,22 @@
       return cfg.invDocId(no);
     }
 
+    // Invoice yang sudah masuk Data Transaksi disembunyikan dari Riwayat (tidak dihapus)
+    let pulledInvoices = new Set();
+    let showPulled = false;
+    let unsubscribePulled = null;
+    const isPulled = h => pulledInvoices.has(String(h.invoiceNumber || '').trim().toUpperCase());
+
+    function startPulledSync() {
+      if (!db || unsubscribePulled) return;
+      unsubscribePulled = db.collection(cfg.collections.customers).onSnapshot(snap => {
+        pulledInvoices = new Set(snap.docs.flatMap(d => String(d.data().invoiceNumber || '').split(','))
+          .map(n => n.trim().toUpperCase()).filter(Boolean));
+        updateHistoryBadge();
+        if (!document.getElementById('historyModal').classList.contains('hidden')) openHistoryModal();
+      }, err => console.warn(err));
+    }
+
     function startHistorySync() {
       if (!db || unsubscribeHistory) return;
       unsubscribeHistory = db.collection(FB_COLLECTION)
@@ -820,7 +836,10 @@
         if (user) {
           document.getElementById('loginModal').classList.add('hidden');
           startHistorySync();
+          startPulledSync();
         } else {
+          if (unsubscribePulled) { unsubscribePulled(); unsubscribePulled = null; }
+          pulledInvoices = new Set();
           if (unsubscribeHistory) { unsubscribeHistory(); unsubscribeHistory = null; }
           historyCache = [];
           updateHistoryBadge();
@@ -2548,7 +2567,7 @@
     }
 
     function updateHistoryBadge() {
-      document.getElementById('historyCountBadge').textContent = getHistory().length;
+      document.getElementById('historyCountBadge').textContent = getHistory().filter(h => !isPulled(h)).length;
     }
 
     async function saveCurrentInvoice() {
@@ -2633,6 +2652,7 @@
         box.innerHTML = '<p class="text-xs text-slate-500 py-8 text-center">Belum ada riwayat invoice tersimpan.</p>';
       } else {
         box.innerHTML = list.map((h, i) => {
+          if (!showPulled && isPulled(h)) return '';
           const editableToday = canEditHistoryItem(h);
           const invDateLabel = h.data?.invoiceDate ? formatDateIndo(h.data.invoiceDate) : '-';
           return `
@@ -2650,6 +2670,11 @@
             </div>
           `;
         }).join('');
+        const n = list.filter(isPulled).length;
+        if (n) {
+          if (!showPulled && n === list.length) box.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">Semua invoice sudah ditarik ke Data Transaksi.</p>';
+          box.insertAdjacentHTML('beforeend', `<button type="button" onclick="showPulled = !showPulled; openHistoryModal()" class="w-full py-3 text-xs font-bold text-[#16294a] underline">${showPulled ? 'Sembunyikan' : 'Tampilkan'} ${n} invoice yang sudah ditarik</button>`);
+        }
       }
       document.getElementById('historyModal').classList.remove('hidden');
     }
