@@ -73,7 +73,7 @@
     @keyframes popIn { from { opacity: 0; transform: translateY(30px) scale(.6); } }
 
     .module-card { box-shadow: 0 6px 0 #64748b, 0 14px 22px rgba(0,0,0,.45) !important; margin-bottom: 6px; }
-    .module-card.col-span-2 { box-shadow: 0 6px 0 #7f1d1d, 0 0 26px rgba(239,68,68,.55) !important; }
+    .module-card.col-span-3 { box-shadow: 0 6px 0 #7f1d1d, 0 0 26px rgba(239,68,68,.55) !important; }
     .module-card:hover { transform: translateY(-5px) scale(1.02); }
     .module-card:active, .module-card.pressed { transform: translateY(6px) scale(.97); box-shadow: 0 0 0 #64748b !important; transition-duration: .08s; }
 
@@ -101,17 +101,29 @@
     /* ===== Ikon besar di tengah tombol ===== */
     .anim-card { text-align: center; justify-content: flex-start !important; }
     .anim-card > div:first-child > div:first-child { position: relative; display: block; }
-    .anim-card span:has(> svg) { width: 100% !important; height: 8rem !important; }
-    .anim-card.col-span-2 span:has(> svg) { height: 9rem !important; }
-    .anim-card span:has(> svg) > svg { width: 6.5rem; height: 6.5rem; max-width: 100%; }
+    .anim-card span:has(> svg) { width: 100% !important; height: 6.5rem !important; }
+    .anim-card.col-span-3 span:has(> svg) { height: 7.5rem !important; }
+    .anim-card span:has(> svg) > svg { width: 4.75rem; height: 4.75rem; max-width: 100%; }
     .anim-card span:has(> svg) + span { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,.95); color: #0f172a; }
     .anim-card > div:last-child { display: none; } /* baris "Buka" */
     @media (min-width: 640px) {
-      .anim-card span:has(> svg) { height: 10rem !important; }
-      .anim-card span:has(> svg) > svg { width: 8rem; height: 8rem; }
+      .anim-card span:has(> svg) { height: 8.5rem !important; }
+      .anim-card span:has(> svg) > svg { width: 6rem; height: 6rem; }
     }
     @keyframes float { 50% { transform: translateY(-4px); } }
     @keyframes wiggle { 25% { transform: rotate(-8deg) scale(1.05); } 75% { transform: rotate(8deg) scale(1.05); } }
+
+    /* ===== 3 kolom di HP ===== */
+    @media (max-width: 639px) {
+      .anim-card { padding: 6px !important; min-width: 0; }
+      .anim-card span:has(> svg) { height: 4.5rem !important; border-radius: 12px; }
+      .anim-card span:has(> svg) > svg { width: 3.25rem; height: 3.25rem; }
+      .anim-card.col-span-3 span:has(> svg) { height: 6rem !important; }
+      .anim-card.col-span-3 span:has(> svg) > svg { width: 4.5rem; height: 4.5rem; }
+      .anim-card span:has(> svg) + span { top: 3px; right: 3px; padding: 0 5px; font-size: 7px; }
+      .anim-card h3 { font-size: 11px; overflow-wrap: anywhere; }
+      .anim-card p { font-size: 9px; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -154,11 +166,11 @@
   <!-- Konten Utama -->
   <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-8 flex-1 flex flex-col justify-center lg:justify-start">
     <!-- Grid Modul: HP auto 2 kolom padat (1 layar), PC tetap 3 kolom lega -->
-    <section class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+    <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
       <!-- 1. Data Transaksi -->
       <a
         href="data_transaksi.html"
-        class="module-card anim-card col-span-2 group rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0b1222] via-[#16294a] to-[#0f172a] text-white border-2 border-[#991b1b]/80 hover:border-[#ef4444] p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-xl"
+        class="module-card anim-card col-span-3 lg:col-span-2 group rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0b1222] via-[#16294a] to-[#0f172a] text-white border-2 border-[#991b1b]/80 hover:border-[#ef4444] p-3.5 sm:p-5 flex flex-col justify-between gap-2 sm:gap-4 shadow-xl"
         style="animation-delay: 20ms;"
       >
         <div class="space-y-1 sm:space-y-2">
