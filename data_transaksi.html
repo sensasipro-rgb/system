@@ -147,17 +147,21 @@
   <main class="w-full md:w-[92vw] max-w-[2400px] mx-auto px-3 md:px-0 py-4 sm:py-5 flex-1 space-y-4 sm:space-y-5">
 
     <!-- Statistik Ringkas -->
-    <section class="stat-cards grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-      <div class="rounded-2xl bg-white border border-slate-300 p-3.5 sm:p-4 shadow-xs border-t-4 border-t-[#0b1222] transition hover:-translate-y-0.5 min-w-0">
-        <p class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Total Konsumen Tampil</p>
-        <p id="statTotalCust" class="text-2xl font-extrabold text-[#0b1222] mt-1 tabular-nums">0</p>
+    <section class="stat-cards grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="rounded-2xl bg-white border border-slate-300 p-3.5 sm:p-4 shadow-xs border-t-4 border-t-amber-500 min-w-0">
+        <p class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Total Transaksi</p>
+        <p id="statTotalTrx" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">0</p>
       </div>
       <div class="rounded-2xl bg-white border border-slate-300 p-3.5 sm:p-4 shadow-xs border-t-4 border-t-[#991b1b] transition hover:-translate-y-0.5 min-w-0">
-        <p class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Invoice Terlacak</p>
+        <p class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Total Invoice</p>
         <p id="statTotalOrders" class="text-2xl font-extrabold text-[#991b1b] mt-1 tabular-nums">0</p>
       </div>
+      <div class="rounded-2xl bg-white border border-slate-300 p-3.5 sm:p-4 shadow-xs border-t-4 border-t-[#0b1222] transition hover:-translate-y-0.5 min-w-0">
+        <p class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Total Konsumen</p>
+        <p id="statTotalCust" class="text-2xl font-extrabold text-[#0b1222] mt-1 tabular-nums">0</p>
+      </div>
       <div class="rounded-2xl bg-white border border-slate-300 p-3.5 sm:p-4 shadow-xs border-t-4 border-t-emerald-700 transition hover:-translate-y-0.5 min-w-0">
-        <p class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Repeat Buyer</p>
+        <p class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Repeat Konsumen</p>
         <p id="statRepeatBuyers" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">0</p>
       </div>
       <div class="rounded-2xl bg-white border border-slate-300 p-3.5 sm:p-4 shadow-xs border-t-4 border-t-[#16294a] transition hover:-translate-y-0.5 min-w-0">
@@ -168,6 +172,15 @@
           </span>
         </div>
         <p id="statTotalValue" class="text-[13px] sm:text-xl font-extrabold text-[#0b1222] mt-1.5 leading-tight tabular-nums whitespace-nowrap">Rp 0,-</p>
+        <div id="channelBreakdown" class="flex justify-center flex-wrap gap-1 mt-1 text-[9px]"></div>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-300 p-3.5 sm:p-4 shadow-xs border-t-4 border-t-slate-400 min-w-0">
+        <p class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-500">Filter Omset</p>
+        <div class="grid grid-cols-2 gap-1 mt-1">
+          <input id="dateFrom" type="date" aria-label="Dari tanggal" title="Dari" onchange="renderTable()" class="w-full min-w-0 h-6 px-1 rounded-md bg-slate-50 border border-slate-300 text-[10px] font-mono text-slate-900" />
+          <input id="dateTo" type="date" aria-label="Sampai tanggal" title="Sampai" onchange="renderTable()" class="w-full min-w-0 h-6 px-1 rounded-md bg-slate-50 border border-slate-300 text-[10px] font-mono text-slate-900" />
+        </div>
+        <button type="button" onclick="resetDateFilter()" class="w-full mt-1 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700 py-0.5">Semua Tanggal</button>
       </div>
     </section>
 
@@ -176,25 +189,6 @@
       <h2 id="recapTitle" class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-300">Omset bulanan</h2>
       <div id="recapInfo" class="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-1 text-xs text-slate-300"></div>
       <div id="monthlyRecap" class="flex items-end gap-1 sm:gap-3 mt-2"></div>
-    </section>
-
-    <!-- Filter Rentang Tanggal Omset + Insight Cepat -->
-    <section class="rounded-2xl bg-white border border-slate-300 p-3.5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="font-extrabold uppercase text-[11px] text-[#0b1222] mr-1">Filter Tanggal Omset:</span>
-        <label class="flex items-center gap-1.5 text-slate-600 font-semibold">
-          <span>Dari</span>
-          <input id="dateFrom" type="date" onchange="renderTable()" class="min-h-[36px] px-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono text-slate-900" />
-        </label>
-        <label class="flex items-center gap-1.5 text-slate-600 font-semibold">
-          <span>Sampai</span>
-          <input id="dateTo" type="date" onchange="renderTable()" class="min-h-[36px] px-2.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-mono text-slate-900" />
-        </label>
-        <button type="button" onclick="resetDateFilter()" class="min-h-[36px] px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
-          Semua Tanggal
-        </button>
-      </div>
-      <div id="channelBreakdown" class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600"></div>
     </section>
 
     <!-- Toolbar Aksi & Filter -->
@@ -1250,6 +1244,7 @@
       });
 
       document.getElementById('statTotalCust').textContent = new Set(filtered.map(r => r.idKey)).size;
+      document.getElementById('statTotalTrx').textContent = filtered.length;
       document.getElementById('statTotalOrders').textContent = totalOrdersAll;
       document.getElementById('statRepeatBuyers').textContent = uniqueRepeatKeys.size;
       document.getElementById('statTotalValue').textContent = fmtIDR(omsetRealtime);
@@ -1640,15 +1635,30 @@
     async function syncFromInvoices() {
       if (!invoicesCache.length) return showBanner('Belum ada riwayat invoice dimuat (login Admin untuk memuat invoices_history).', 'amber');
       let added = 0;
+      let merged = 0;
       const existingInv = new Set(customersCache.flatMap(c => splitInvoices(c.invoiceNumber)));
 
-      invoicesCache.forEach(inv => {
+      for (const inv of [...invoicesCache]) {
         const rawName = upName(inv.clientName || inv.data?.clientName).slice(0, 40);
         const invNo = String(inv.invoiceNumber || inv.docId || '').trim().toUpperCase();
-        if (!rawName || rawName === 'TANPA NAMA') return;
+        if (!rawName || rawName === 'TANPA NAMA') continue;
         const key = invNo;
-        if (existingInv.has(key)) return;
+        if (existingInv.has(key)) continue;
         existingInv.add(key);
+
+        // Ada transaksi manual yang mirip? Tanyakan dulu, jangan gabungkan diam-diam
+        const total = calcInvoiceTotal(inv);
+        const manual = customersCache.find(c =>
+          !splitInvoices(c.invoiceNumber).length &&
+          upName(c.name).slice(0, 40) === rawName &&
+          total > 0 && parseAmount(c.totalSpend) === total);
+        if (manual && await askConfirm(
+          `Ada transaksi manual ${manual.name} tanggal ${showDate(manual.date)} senilai ${fmtIDR(total)}. Gabungkan dengan ${invNo}? Pilih Batal untuk membuat baris baru.`,
+          'Gabungkan Transaksi?', 'Ya, Gabungkan')) {
+          Object.assign(manual, { invoiceNumber: invNo, updatedAt: new Date().toISOString(), syncStatus: 'pending' });
+          merged++;
+          continue;
+        }
 
         const docId = makeKey(`${rawName}_${invNo}`);
         customersCache.unshift({
@@ -1666,12 +1676,12 @@
           syncStatus: 'pending'
         });
         added++;
-      });
+      }
 
       saveLocalCustomers();
       renderTable();
-      if (added > 0 && isLoggedIn && db) await flushPendingQueue(false);
-      showBanner(added > 0 ? `Berhasil menarik ${added} data dari invoice.` : 'Semua data invoice sudah ada.');
+      if (added + merged > 0 && isLoggedIn && db) await flushPendingQueue(false);
+      showBanner(added + merged > 0 ? `Ditarik: ${added} baris baru, ${merged} digabungkan.` : 'Semua data invoice sudah ada.');
     }
 
     function trackingUrl(no) { return 'tracking_admin.html?inv=' + encodeURIComponent(String(no || '').trim()); }
