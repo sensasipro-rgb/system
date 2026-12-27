@@ -1161,7 +1161,7 @@
         invoiceNumber: generateAutoInvoiceNumber(defaultPrefix, today),
         paymentStatus: 'DOWN PAYMENT',
         invoiceDate: today,
-        dueDate: getPlusDaysISO(7),
+        dueDate: getPlusDaysISO(1),
         clientName: '',
         clientPhone: '',
         clientAddress: '',
@@ -1752,6 +1752,8 @@
             state.paymentStatus = 'PELUNASAN';
           }
           if (editingHistoryIndex === null) {
+            state.invoiceDate = getTodayISO();
+            state.dueDate = getPlusDaysISO(1);
             state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, state.invoiceDate);
           }
         }
@@ -2504,7 +2506,7 @@
       const today = getTodayISO();
       state.paymentStatus = 'DOWN PAYMENT';
       state.invoiceDate = today;
-      state.dueDate = getPlusDaysISO(7);
+      state.dueDate = getPlusDaysISO(1);
       state.invoiceNumber = generateAutoInvoiceNumber(state.invoicePrefix, today);
       state.clientName = '';
       state.clientPhone = '';
