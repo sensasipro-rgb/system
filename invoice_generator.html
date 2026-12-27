@@ -223,7 +223,7 @@
 
         <div id="secCompany" class="hidden p-4 space-y-3 border-t border-slate-200">
           <p class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-            Bagian ini dikunci password programmer (<strong>1509</strong>). File <code>logo.png</code> dan <code>ttd1.png</code> s/d <code>ttd5.png</code> di folder yang sama otomatis terbaca di semua perangkat.
+            Bagian ini dikunci password programmer (<strong>1509</strong>). File <code>logo.png</code> dan <code>ttd_savro.png</code> dan <code>ttd_febri.png</code> di folder yang sama otomatis terbaca di semua perangkat.
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -304,7 +304,7 @@
 
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <label class="block text-[11px] font-bold text-slate-700">Koleksi TTD (<code>ttd1.png</code>..<code>ttd5.png</code> / Upload)</label>
+                <label class="block text-[11px] font-bold text-slate-700">Koleksi TTD (<code>ttd_savro.png</code>, <code>ttd_febri.png</code> / Upload)</label>
                 <span id="sigCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-[#16294a]">0 TTD</span>
               </div>
               <input id="inputSignatureMulti" data-locked="true" type="file" accept="image/*" multiple onchange="handleMultiSignatureUpload(event)" class="w-full text-[11px]" />
@@ -834,11 +834,8 @@
     const ASSET_VERSION = Date.now();
     let resolvedLogoFile = DEFAULT_LOGO_SRC;
     const DEFAULT_BUNDLED_TTD_FILES = [
-      { id: 'bundled_ttd_1', file: 'ttd1.png', label: 'TTD 1' },
-      { id: 'bundled_ttd_2', file: 'ttd2.png', label: 'TTD 2' },
-      { id: 'bundled_ttd_3', file: 'ttd3.png', label: 'TTD 3' },
-      { id: 'bundled_ttd_4', file: 'ttd4.png', label: 'TTD 4' },
-      { id: 'bundled_ttd_5', file: 'ttd5.png', label: 'TTD 5' }
+      { id: 'bundled_ttd_savro', file: 'ttd_savro.png', label: 'TTD Savro' },
+      { id: 'bundled_ttd_febri', file: 'ttd_febri.png', label: 'TTD Febri' }
     ];
     const STATE_KEY = 'sensasi_invoice_state_v12';
     const HISTORY_KEY = 'sensasi_invoice_history_v12';
@@ -1981,7 +1978,7 @@
       badge.textContent = `${state.signatures.length} TTD`;
 
       if (!state.signatures.length) {
-        container.innerHTML = '<p class="text-[11px] text-slate-400">Taruh <code>ttd1.png</code>..<code>ttd5.png</code> di folder web agar muncul otomatis di semua perangkat, atau upload manual.</p>';
+        container.innerHTML = '<p class="text-[11px] text-slate-400">Taruh <code>ttd_savro.png</code>, <code>ttd_febri.png</code> di folder web agar muncul otomatis di semua perangkat, atau upload manual.</p>';
         quickBox.classList.add('hidden');
         quickSelect.innerHTML = '';
         return;
