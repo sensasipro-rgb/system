@@ -125,6 +125,19 @@
       .anim-card p { font-size: 9px; }
     }
 
+    /* ===== PC: semua menu pas satu layar (5 kolom x 2 baris) ===== */
+    @media (min-width: 1024px) and (min-height: 500px) {
+      body { height: 100vh; height: 100dvh; min-height: 0 !important; overflow: hidden; }
+      main { max-width: 80rem !important; min-height: 0; padding-top: 1.25rem !important; padding-bottom: 1.25rem !important; }
+      main > section { flex: 1; min-height: 0; max-height: 44rem; margin: auto 0;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+      .anim-card { grid-column: auto !important; min-height: 0; padding: .75rem !important; }
+      .anim-card > div:first-child { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .anim-card > div:first-child > div:first-child { flex: 1; min-height: 0; }
+      .anim-card span:has(> svg), .anim-card.col-span-3 span:has(> svg) { height: 100% !important; }
+      .anim-card span:has(> svg) > svg, .anim-card.col-span-3 span:has(> svg) > svg { width: 60%; height: 60%; max-width: 7rem; max-height: 7rem; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
