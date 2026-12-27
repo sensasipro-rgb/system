@@ -73,18 +73,9 @@
     @keyframes popIn { from { opacity: 0; transform: translateY(30px) scale(.6); } }
 
     .module-card { box-shadow: 0 6px 0 #64748b, 0 14px 22px rgba(0,0,0,.45) !important; margin-bottom: 6px; }
-    .module-card.col-span-3 { box-shadow: 0 6px 0 #7f1d1d, 0 0 26px rgba(239,68,68,.55) !important; }
+    .module-card.col-span-3 { box-shadow: 0 6px 0 #7f1d1d, 0 14px 22px rgba(0,0,0,.45) !important; }
     .module-card:hover { transform: translateY(-5px) scale(1.02); }
     .module-card:active, .module-card.pressed { transform: translateY(6px) scale(.97); box-shadow: 0 0 0 #64748b !important; transition-duration: .08s; }
-
-    /* kilau lewat */
-    .module-card::after {
-      content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 35%;
-      background: linear-gradient(90deg, transparent, rgba(250,204,21,.28), transparent);
-      transform: skewX(-20deg); pointer-events: none;
-      animation: shine 4s ease-in-out infinite; animation-delay: inherit;
-    }
-    @keyframes shine { 0%, 65% { left: -60%; } 100% { left: 160%; } }
 
     /* ikon melayang */
     .module-card span:has(> svg) { animation: float 2.2s ease-in-out infinite; box-shadow: 0 4px 0 rgba(0,0,0,.28); }
@@ -96,7 +87,7 @@
     .module-card .arrow-move { animation: nudge 1s ease-in-out infinite; }
     @keyframes nudge { 50% { transform: translateX(5px); } }
 
-    .spark { position: fixed; z-index: 60; pointer-events: none; color: #facc15; font-size: 18px; text-shadow: 0 0 8px #f59e0b; }
+    .spark { position: fixed; z-index: 60; pointer-events: none; color: #facc15; font-size: 18px; }
 
     /* ===== Ikon besar di tengah tombol ===== */
     .anim-card { text-align: center; justify-content: flex-start !important; }
