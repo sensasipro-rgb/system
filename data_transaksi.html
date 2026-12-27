@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1222" />
   <title>Data Transaksi &amp; Riwayat Order — SENSASIPRO.COM</title>
+  <link rel="icon" type="image/x-icon" href="spfav.ico" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -172,7 +174,8 @@
     <!-- Rekap Omset Bulanan -->
     <section class="rounded-2xl bg-[#0b1222] border border-[#16294a] px-3 py-2.5 shadow-xs text-center">
       <h2 id="recapTitle" class="text-[10px] sm:text-[11px] font-bold uppercase text-slate-300">Omset bulanan</h2>
-      <div id="monthlyRecap" class="grid grid-cols-4 md:grid-cols-6 xl:grid-cols-12 gap-x-2 gap-y-2 mt-1.5"></div>
+      <div id="recapInfo" class="flex flex-wrap justify-center gap-x-5 gap-y-1 mt-1 text-xs text-slate-300"></div>
+      <div id="monthlyRecap" class="flex items-end gap-1 sm:gap-3 mt-2"></div>
     </section>
 
     <!-- Filter Rentang Tanggal Omset + Insight Cepat -->
@@ -720,14 +723,32 @@
         if (m) m.total += r.totalSpend;
       });
       const max = Math.max(1, ...months.map(m => m.total));
-      el.innerHTML = months.map((m, i) => `
-        <div class="min-w-0 rounded-lg px-1 py-1.5 ${i === months.length - 1 ? 'bg-[#991b1b]' : 'bg-[#16294a]'}">
-          <div class="text-[10px] font-bold text-slate-300">${m.label}</div>
-          <div class="text-[10px] sm:text-xs font-extrabold text-white tabular-nums whitespace-nowrap">${fmtDot(m.total)}</div>
-          <div class="h-1 mt-1 rounded-full bg-white/15 overflow-hidden">
-            <div class="h-full mx-auto rounded-full bg-amber-400" style="width:${(m.total / max) * 100}%"></div>
+      const sum = months.reduce((t, m) => t + m.total, 0);
+      const best = months.reduce((b, m) => (m.total > b.total ? m : b), months[0]);
+      const cur = months[months.length - 1], prev = months[months.length - 2];
+      let trend = '';
+      if (prev && prev.total > 0) {
+        const pct = Math.round((cur.total - prev.total) / prev.total * 100);
+        trend = `<span>${cur.label} vs ${prev.label} <b class="${pct >= 0 ? 'text-emerald-400' : 'text-red-400'}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}%</b></span>`;
+      }
+      document.getElementById('recapInfo').innerHTML = `
+        <span>Total <b class="text-white text-sm">Rp ${fmtDot(sum)}</b></span>
+        ${sum > 0 ? `<span>Terbaik <b class="text-amber-300">${best.label}</b></span>` : ''}
+        ${trend}`;
+      const short = v => v >= 1e6 ? `${(v / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} jt`
+        : v >= 1e3 ? `${Math.round(v / 1e3)} rb` : String(v);
+      el.innerHTML = months.map((m, i) => {
+        const color = i === months.length - 1 ? 'from-red-700 to-red-400'
+          : m === best ? 'from-amber-600 to-amber-300' : 'from-sky-700 to-cyan-300';
+        return `
+        <div class="flex-1 min-w-0 text-center" title="${m.label}: Rp ${fmtDot(m.total)}">
+          <div class="text-[8px] sm:text-[11px] font-extrabold text-white whitespace-nowrap">${m.total ? short(m.total) : '–'}</div>
+          <div class="h-16 flex items-end justify-center mt-0.5">
+            <div class="w-full max-w-[44px] rounded-t-md bg-gradient-to-t ${color}" style="height:${Math.max(3, m.total / max * 100)}%"></div>
           </div>
-        </div>`).join('');
+          <div class="text-[9px] sm:text-[10px] font-bold text-slate-400 border-t border-white/15 pt-1">${m.label}</div>
+        </div>`;
+      }).join('');
     }
 
     function sortNewestFirst(list) {
