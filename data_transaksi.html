@@ -1138,6 +1138,12 @@
       });
     }
 
+    function splitInvoices(raw) {
+      return String(raw || '').split(',')
+        .map(n => n.trim().toUpperCase())
+        .filter(n => n && !parseDateToISO(n));
+    }
+
     function buildRows() {
       const sorted = sortNewestFirst(customersCache);
       const freqMap = new Map();
@@ -1146,16 +1152,21 @@
         freqMap.set(k, (freqMap.get(k) || 0) + 1);
       });
 
+      const claimed = new Set();
       const enriched = sorted.map(c => {
         const orders = getOrdersForCustomer(c);
-        const invList = Array.from(new Set([
-          ...(c.invoiceNumber ? [String(c.invoiceNumber).trim()] : []),
-          ...orders.map(o => String(o.invoiceNumber || o.docId || '').trim()).filter(Boolean)
-        ])).filter(n => !parseDateToISO(n));
-        const invTotal = orders.reduce((acc, o) => acc + calcInvoiceTotal(o), 0);
+        const invList = Array.from(new Set(splitInvoices(c.invoiceNumber)));
+        // Tiap invoice hanya dihitung sekali, agar omset tidak ganda
+        const invTotal = invList.reduce((acc, no) => {
+          if (claimed.has(no)) return acc;
+          const inv = invoicesCache.find(o => String(o.invoiceNumber || o.docId || '').trim().toUpperCase() === no);
+          if (!inv) return acc;
+          claimed.add(no);
+          return acc + calcInvoiceTotal(inv);
+        }, 0);
         const totalSpend = invTotal > 0 ? invTotal : parseAmount(c.totalSpend);
         const idKey = customerIdentityKey(c.name, c.wa);
-        const txCount = Math.max(freqMap.get(idKey) || 1, orders.length || 0, 1);
+        const txCount = freqMap.get(idKey) || 1;
 
         return {
           ...c,
@@ -1629,13 +1640,13 @@
     async function syncFromInvoices() {
       if (!invoicesCache.length) return showBanner('Belum ada riwayat invoice dimuat (login Admin untuk memuat invoices_history).', 'amber');
       let added = 0;
-      const existingInv = new Set(customersCache.map(c => `${String(c.name || '').trim().toUpperCase()}|${String(c.invoiceNumber || '').trim().toUpperCase()}`));
+      const existingInv = new Set(customersCache.flatMap(c => splitInvoices(c.invoiceNumber)));
 
       invoicesCache.forEach(inv => {
         const rawName = upName(inv.clientName || inv.data?.clientName).slice(0, 40);
         const invNo = String(inv.invoiceNumber || inv.docId || '').trim().toUpperCase();
         if (!rawName || rawName === 'TANPA NAMA') return;
-        const key = `${rawName.toUpperCase()}|${invNo}`;
+        const key = invNo;
         if (existingInv.has(key)) return;
         existingInv.add(key);
 
