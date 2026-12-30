@@ -856,7 +856,7 @@
           slice.forEach(item => {
             const { docId, syncStatus, ...payload } = item;
             batch.set(db.collection(CUSTOMERS_COL).doc(docId), payload, { merge: true });
-            if (item.category) {
+            if (item.category && !item.deleted) {
               batch.set(db.collection(CATEGORIES_COL).doc(makeKey(item.category)), { name: item.category, updatedAt: new Date().toISOString() }, { merge: true });
             }
           });
@@ -930,7 +930,7 @@
     function getAllCategoryNames() {
       const set = new Set();
       categoriesCache.forEach(c => { if (c.name) set.add(c.name.trim()); });
-      customersCache.forEach(c => { if (c.category) set.add(String(c.category).trim()); });
+      customersCache.forEach(c => { if (!c.deleted && c.category) set.add(String(c.category).trim()); });
       return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
     }
 
@@ -1139,7 +1139,7 @@
     }
 
     function buildRows() {
-      const sorted = sortNewestFirst(customersCache);
+      const sorted = sortNewestFirst(customersCache.filter(c => !c.deleted));
       const freqMap = new Map();
       sorted.forEach(c => {
         const k = customerIdentityKey(c.name, c.wa);
@@ -1585,6 +1585,7 @@
 
       const payload = {
         date, invoiceNumber, name, totalSpend, category, channel, wa, address,
+        deleted: false,
         createdAt: existing?.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
@@ -1622,14 +1623,14 @@
       );
       if (!ok) return;
 
-      customersCache = customersCache.filter(c => c.docId !== docId);
+      // Data tidak dibuang, hanya ditandai terhapus, supaya "Tarik dari Invoice" tidak memasukkannya lagi
+      customersCache = customersCache.map(c => c.docId === docId
+        ? { ...c, deleted: true, updatedAt: new Date().toISOString(), syncStatus: 'pending' } : c);
       expandedRows.delete(docId);
       saveLocalCustomers();
       renderTable();
-      if (isLoggedIn && db) {
-        try { await db.collection(CUSTOMERS_COL).doc(docId).delete(); } catch {}
-      }
       showBanner('Data konsumen dihapus.');
+      if (isLoggedIn && db) await flushPendingQueue(false);
     }
 
     async function syncFromInvoices() {
@@ -1649,6 +1650,7 @@
         // Ada transaksi manual yang mirip? Tanyakan dulu, jangan gabungkan diam-diam
         const total = calcInvoiceTotal(inv);
         const manual = customersCache.find(c =>
+          !c.deleted &&
           !splitInvoices(c.invoiceNumber).length &&
           upName(c.name).slice(0, 40) === rawName &&
           total > 0 && parseAmount(c.totalSpend) === total);
@@ -1765,7 +1767,7 @@
         const wa = normPhone(cols[idxWa] || '');
 
         const docId = makeKey(`${name}_${invoiceNumber || i}`);
-        const payload = { date, invoiceNumber, name, totalSpend, address, category, channel, wa, createdAt: now, updatedAt: now, syncStatus: 'pending' };
+        const payload = { date, invoiceNumber, name, totalSpend, address, category, channel, wa, createdAt: now, updatedAt: now, deleted: false, syncStatus: 'pending' };
 
         const pos = customersCache.findIndex(c => c.docId === docId);
         if (pos >= 0) customersCache[pos] = { ...customersCache[pos], ...payload, docId };
