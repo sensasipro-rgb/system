@@ -213,6 +213,7 @@
             <option value="Instagram">Instagram</option>
             <option value="Website">Website</option>
           </select>
+          <button id="btnUnpaid" type="button" onclick="toggleUnpaid()" class="min-h-[42px] px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold whitespace-nowrap">Belum Lunas</button>
           <button id="btnShowAllData" type="button" onclick="toggleShowAllData()" class="min-h-[42px] px-4 rounded-xl bg-[#0b1222] hover:bg-[#16294a] text-white text-xs font-extrabold whitespace-nowrap transition">
             Tampilkan Semua Data
           </button>
@@ -223,7 +224,7 @@
             Kategori (<span id="catCountBadge">0</span>)
           </button>
           <button type="button" onclick="syncFromInvoices()" class="min-h-[42px] w-full sm:w-auto px-3.5 rounded-xl bg-[#16294a] hover:bg-[#0b1222] text-white text-xs font-bold transition">
-            Tarik dari Invoice (v2)
+            Tarik dari Invoice (v4)
           </button>
           <input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden" onchange="importCSV(event)" />
           <button type="button" onclick="document.getElementById('csvFileInput').click()" class="min-h-[42px] w-full sm:w-auto px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">
@@ -545,6 +546,43 @@
 
     let isLoggedIn = false;
     let showAllMode = true;
+    let onlyUnpaid = false;
+
+    // Status bayar: LUNAS ditandai manual; selain itu ikut jenis invoice yang terbit
+    function payStatus(c) {
+      if (c.lunas) return 'LUNAS';
+      const nos = [...splitInvoices(c.invoiceNumber), ...(c.oldInvoices || [])];
+      const list = invoicesCache
+        .filter(o => nos.includes(String(o.invoiceNumber || o.docId || '').trim().toUpperCase()))
+        .map(o => String(o.paymentStatus || o.data?.paymentStatus || '').toUpperCase());
+      if (list.includes('PELUNASAN')) return 'PELUNASAN';
+      return list.includes('DOWN PAYMENT') ? 'DP' : '';
+    }
+    function payHtml(c) {
+      const st = payStatus(c);
+      if (!st) return '';
+      const color = st === 'LUNAS' ? 'bg-emerald-100 text-emerald-800' : st === 'DP' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800';
+      return `<button type="button" onclick="toggleLunas('${esc(c.docId)}')" class="inline-flex px-2 py-1 mb-0.5 rounded text-[10px] font-extrabold ${color}">${st}${st === 'LUNAS' ? '' : ' • Lunasi'}</button>`;
+    }
+    async function toggleLunas(docId) {
+      const c = customersCache.find(x => x.docId === docId);
+      if (!c) return;
+      const lunas = !c.lunas;
+      const ok = await askConfirm(
+        lunas ? `Tandai ${c.name} SUDAH LUNAS?` : `Batalkan status lunas ${c.name}?`,
+        'Status Pembayaran', 'Ya');
+      if (!ok) return;
+      customersCache = customersCache.map(x => x.docId === docId
+        ? { ...x, lunas, updatedAt: new Date().toISOString(), syncStatus: 'pending' } : x);
+      saveLocalCustomers();
+      renderTable();
+      if (isLoggedIn && db) await flushPendingQueue(false);
+    }
+    function toggleUnpaid() {
+      onlyUnpaid = !onlyUnpaid;
+      document.getElementById('btnUnpaid').textContent = onlyUnpaid ? 'Tampilkan Semua Status' : 'Belum Lunas';
+      renderTable();
+    }
     let focusedCustomerKey = '';
     let focusedPhone = '';
     let customersCache = [];
@@ -1179,7 +1217,8 @@
         };
       });
 
-      return showAllMode ? enriched : enriched.filter(r => r.isDup);
+      const shown = showAllMode ? enriched : enriched.filter(r => r.isDup);
+      return shown;
     }
 
     function renderTable() {
@@ -1196,6 +1235,7 @@
       const allRows = buildRows();
 
       const filtered = allRows.filter(c => {
+        if (onlyUnpaid && !['DP', 'PELUNASAN'].includes(payStatus(c))) return false;
         if (focusedCustomerKey && c.idKey !== focusedCustomerKey) return false;
         if (focusedPhone && normPhone(c.wa) !== focusedPhone) return false;
         if (cat !== 'ALL' && (c.category || '') !== cat) return false;
@@ -1270,7 +1310,7 @@
 
       tbody.innerHTML = filtered.map((c, idx) => {
         const waUrl = waLink(c.wa);
-        const invHtml = c.invoiceNumbers.length
+        const invHtml = payHtml(c) + (c.invoiceNumbers.length
           ? c.invoiceNumbers.map(no => `
               <button type="button"
                 onclick="openHistoryModal('${esc(c.docId)}', '${esc(no)}')"
@@ -1278,7 +1318,7 @@
                 ${esc(no)}
               </button>
             `).join('')
-          : '<span class="text-slate-400">-</span>';
+          : '<span class="text-slate-400">-</span>');
 
         const txBadge = c.txCount > 1
           ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[9px] font-extrabold">${c.txCount}x</span>`
@@ -1586,6 +1626,7 @@
       const payload = {
         date, invoiceNumber, name, totalSpend, category, channel, wa, address,
         deleted: false,
+        lunas: existing?.lunas || false,
         oldInvoices: Array.from(new Set([...(existing?.oldInvoices || []), ...splitInvoices(existing?.invoiceNumber)]))
           .filter(n => !splitInvoices(invoiceNumber).includes(n)),
         createdAt: existing?.createdAt || new Date().toISOString(),
@@ -1635,6 +1676,19 @@
       if (isLoggedIn && db) await flushPendingQueue(false);
     }
 
+    // Order yang sama bisa punya beberapa nomor invoice (mis. DP lalu pelunasan)
+    function orderSignature(inv) {
+      const items = (inv.data?.items || []).map(it => `${upName(it.desc)}|${Number(it.qty) || 0}|${Number(it.price) || 0}`).sort();
+      return JSON.stringify([upName(inv.clientName || inv.data?.clientName), items, Number(inv.data?.discount) || 0]);
+    }
+    function findSameOrder(inv) {
+      const sig = orderSignature(inv);
+      return customersCache.find(c => [...splitInvoices(c.invoiceNumber), ...(c.oldInvoices || [])].some(no => {
+        const other = invoicesCache.find(o => String(o.invoiceNumber || o.docId || '').trim().toUpperCase() === no);
+        return other && orderSignature(other) === sig;
+      }));
+    }
+
     async function syncFromInvoices() {
       if (!invoicesCache.length) return showBanner('Belum ada riwayat invoice dimuat (login Admin untuk memuat invoices_history).', 'amber');
       let added = 0;
@@ -1648,6 +1702,14 @@
         const key = invNo;
         if (existingInv.has(key)) continue;
         existingInv.add(key);
+
+        const twin = findSameOrder(inv);
+        if (twin && !await askConfirm(
+          `${invNo} (${rawName}, ${fmtIDR(calcInvoiceTotal(inv))}) isinya sama persis dengan ${twin.invoiceNumber}${twin.deleted ? ' yang SUDAH DIHAPUS' : ''}. Kalau ini order yang sama (misalnya DP lalu pelunasan), pilih Batal supaya tidak masuk.`,
+          'Order Kembar?', 'Ini Order Baru')) {
+          Object.assign(twin, { oldInvoices: [...(twin.oldInvoices || []), invNo], updatedAt: new Date().toISOString(), syncStatus: 'pending' });
+          continue;
+        }
 
         // Ada transaksi manual yang mirip? Tanyakan dulu, jangan gabungkan diam-diam
         const total = calcInvoiceTotal(inv);
@@ -1684,7 +1746,7 @@
 
       saveLocalCustomers();
       renderTable();
-      if (added + merged > 0 && isLoggedIn && db) await flushPendingQueue(false);
+      if (isLoggedIn && db) await flushPendingQueue(false);
       showBanner(added + merged > 0 ? `Ditarik: ${added} baris baru, ${merged} digabungkan.` : 'Semua data invoice sudah ada.');
     }
 
