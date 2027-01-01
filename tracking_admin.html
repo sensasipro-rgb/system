@@ -945,14 +945,14 @@
         document.getElementById('trackedOrdersList').innerHTML = `<p class="text-xs text-rose-600 col-span-2 py-4 text-center">Gagal memuat tracking: ${esc(err.message || err.code)}</p>`;
       });
 
-      firebase.auth().onAuthStateChanged(user => {
+      firebase.auth().onAuthStateChanged(user => { if (window.SENSASIPRO_DB.guardCache(user)) return location.reload();
         isLoggedIn = Boolean(user);
         updateAuthUI();
         renderInvoiceDatalist();
         renderAdminDetail();
         if (isLoggedIn) {
           if (!unsubCustomers) {
-            unsubCustomers = db.collection(CUSTOMERS_COLLECTION).limit(1000).onSnapshot(snap => {
+            unsubCustomers = window.SENSASIPRO_DB.mine(db.collection(CUSTOMERS_COLLECTION)).limit(1000).onSnapshot(snap => {
               const remote = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
               const remoteIds = new Set(remote.map(r => r.docId));
               const localOnly = customersCache.filter(c => !remoteIds.has(c.docId));
@@ -964,7 +964,7 @@
             });
           }
           if (!unsubInvoices) {
-            unsubInvoices = db.collection(INVOICES_COLLECTION).limit(1000).onSnapshot(snap => {
+            unsubInvoices = window.SENSASIPRO_DB.mine(db.collection(INVOICES_COLLECTION)).limit(1000).onSnapshot(snap => {
               invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
               renderInvoiceDatalist();
               tryApplyUrlInvoice();

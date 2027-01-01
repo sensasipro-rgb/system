@@ -893,7 +893,7 @@
           const batch = db.batch();
           slice.forEach(item => {
             const { docId, syncStatus, ...payload } = item;
-            batch.set(db.collection(CUSTOMERS_COL).doc(docId), payload, { merge: true });
+            batch.set(db.collection(CUSTOMERS_COL).doc(docId), window.SENSASIPRO_DB.stamp(payload), { merge: true });
             if (item.category && !item.deleted) {
               batch.set(db.collection(CATEGORIES_COL).doc(makeKey(item.category)), { name: item.category, updatedAt: new Date().toISOString() }, { merge: true });
             }
@@ -1925,7 +1925,7 @@
       renderTable();
 
       if (!db) return;
-      firebase.auth().onAuthStateChanged(async user => {
+      firebase.auth().onAuthStateChanged(async user => { if (window.SENSASIPRO_DB.guardCache(user)) return location.reload();
         isLoggedIn = Boolean(user);
         document.body.classList.toggle('is-owner', user?.uid === 'hkWlglY8j3gC4F4uLfiv0tElGMo2');
         document.getElementById('btnAuth').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
@@ -1944,7 +1944,7 @@
             }, err => console.warn(err));
           }
           if (!unsubCust) {
-            unsubCust = db.collection(CUSTOMERS_COL).onSnapshot(snap => {
+            unsubCust = window.SENSASIPRO_DB.mine(db.collection(CUSTOMERS_COL)).onSnapshot(snap => {
               const remote = snap.docs.map(d => ({
                 ...d.data(),
                 docId: d.id,
@@ -1959,7 +1959,7 @@
             }, err => console.warn(err));
           }
           if (!unsubInv) {
-            unsubInv = db.collection(INVOICES_COL).limit(1000).onSnapshot(snap => {
+            unsubInv = window.SENSASIPRO_DB.mine(db.collection(INVOICES_COL)).limit(1000).onSnapshot(snap => {
               invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
               renderTable();
             }, err => console.warn(err));

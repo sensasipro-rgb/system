@@ -571,10 +571,10 @@
         updatedAt: new Date().toISOString()
       };
 
-      const docId = id || makeKey(name);
+      const docId = id || makeKey(name) + (window.SENSASIPRO_DB.isStaffOnly() ? '_MK' : '');
       if (!id) payload.createdAt = new Date().toISOString();
 
-      await db.collection(CUSTOMERS_COL).doc(docId).set(payload, { merge: true });
+      await db.collection(CUSTOMERS_COL).doc(docId).set(window.SENSASIPRO_DB.stamp(payload), { merge: true });
       await db.collection(CATEGORIES_COL).doc(makeKey(category)).set({ name: category, updatedAt: new Date().toISOString() }, { merge: true });
       closeFormModal();
     }
@@ -597,10 +597,11 @@
         const name = String(inv.clientName || inv.data?.clientName || '').trim().toUpperCase();
         if (!name || name === 'TANPA NAMA' || existingNames.has(name)) return;
         existingNames.add(name);
-        const docId = makeKey(name);
+        const docId = makeKey(name) + (window.SENSASIPRO_DB.isStaffOnly() ? '_MK' : '');
         const orders = invoicesCache.filter(x => String(x.clientName || x.data?.clientName || '').trim().toUpperCase() === name);
         const ref = db.collection(CUSTOMERS_COL).doc(docId);
         batch.set(ref, {
+          ...window.SENSASIPRO_DB.stamp({}),
           name,
           wa: String(inv.data?.clientPhone || '').trim(),
           ig: '',
@@ -697,7 +698,7 @@
       }
     }
 
-    firebase.auth().onAuthStateChanged(async user => {
+    firebase.auth().onAuthStateChanged(async user => { if (window.SENSASIPRO_DB.guardCache(user)) return location.reload();
       isLoggedIn = Boolean(user);
       document.getElementById('btnAuth').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
       if (isLoggedIn) {
@@ -711,13 +712,13 @@
           });
         }
         if (!unsubCust) {
-          unsubCust = db.collection(CUSTOMERS_COL).orderBy('name', 'asc').onSnapshot(snap => {
+          unsubCust = window.SENSASIPRO_DB.mine(db.collection(CUSTOMERS_COL), 'name', 'asc').onSnapshot(snap => {
             customersCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
             renderTable();
           });
         }
         if (!unsubInv) {
-          unsubInv = db.collection(INVOICES_COL).orderBy('savedAt', 'desc').limit(1000).onSnapshot(snap => {
+          unsubInv = window.SENSASIPRO_DB.mine(db.collection(INVOICES_COL), 'savedAt', 'desc').limit(1000).onSnapshot(snap => {
             invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
             renderTable();
           });

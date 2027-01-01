@@ -766,7 +766,7 @@
 
     function startPulledSync() {
       if (!db || unsubscribePulled) return;
-      unsubscribePulled = db.collection(cfg.collections.customers).onSnapshot(snap => {
+      unsubscribePulled = cfg.mine(db.collection(cfg.collections.customers)).onSnapshot(snap => {
         pulledInvoices = new Set(snap.docs.flatMap(d => String(d.data().invoiceNumber || '').split(','))
           .map(n => n.trim().toUpperCase()).filter(Boolean));
         updateHistoryBadge();
@@ -776,11 +776,11 @@
 
     function startHistorySync() {
       if (!db || unsubscribeHistory) return;
-      unsubscribeHistory = db.collection(FB_COLLECTION)
-        .orderBy('savedAt', 'desc')
+      unsubscribeHistory = cfg.mine(db.collection(FB_COLLECTION), 'savedAt', 'desc')
         .limit(1000)
         .onSnapshot(snap => {
-          historyCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
+          historyCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }))
+            .sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
 
           if (editingHistoryIndex === null) {
             editingDocId = null;
@@ -832,7 +832,7 @@
         alert('firebaseConfig belum terbaca dari sensasipro-config.js. Riwayat belum bisa disimpan ke Firebase.');
         return;
       }
-      firebase.auth().onAuthStateChanged(user => {
+      firebase.auth().onAuthStateChanged(user => { if (window.SENSASIPRO_DB.guardCache(user)) return location.reload();
         if (user) {
           document.getElementById('loginModal').classList.add('hidden');
           startHistorySync();
@@ -1148,7 +1148,7 @@
     }
 
     function generateAutoInvoiceNumber(prefix, isoDate, historyList = null) {
-      const cleanPrefix = sanitizePrefix(prefix);
+      const cleanPrefix = sanitizePrefix(window.SENSASIPRO_DB.isStaffOnly() ? window.SENSASIPRO_DB.staffPrefix : prefix);
       const yymmdd = dateIsoToYYMMDD(isoDate);
       const seqStr = getNextSequenceForDate(cleanPrefix, isoDate, historyList);
       return `${cleanPrefix}/${yymmdd}/${seqStr}`;
@@ -2615,7 +2615,8 @@
             return;
           }
           const docId = historyCache[editingHistoryIndex].docId;
-          await db.collection(FB_COLLECTION).doc(docId).set(entry);
+          const lama = historyCache[editingHistoryIndex].ownerUid;
+          await db.collection(FB_COLLECTION).doc(docId).set(lama ? { ...entry, ownerUid: lama } : cfg.stamp(entry));
           editingHistoryIndex = null;
           editingDocId = null;
           createNewInvoice();
@@ -2627,7 +2628,7 @@
             alert(`DITOLAK! Nomor invoice ${cleanNumber} sudah ada di Firebase. Klik "Auto Urut Hari Ini" untuk nomor berikutnya.`);
             return;
           }
-          await ref.set(entry);
+          await ref.set(cfg.stamp(entry));
           createNewInvoice();
           alert(`Invoice ${cleanNumber} (${entry.paymentStatus}) berhasil disimpan ke Firebase.`);
         }

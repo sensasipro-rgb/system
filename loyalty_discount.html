@@ -807,19 +807,19 @@
       loadLocalInvoicesFallback();
       renderAll();
 
-      firebase.auth().onAuthStateChanged(user => {
+      firebase.auth().onAuthStateChanged(user => { if (window.SENSASIPRO_DB.guardCache(user)) return location.reload();
         isLoggedIn = Boolean(user);
         document.getElementById('btnAuth').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
         if (isLoggedIn) {
           if (!unsubCust) {
-            unsubCust = db.collection(CUSTOMERS_COL).onSnapshot(snap => {
+            unsubCust = window.SENSASIPRO_DB.mine(db.collection(CUSTOMERS_COL)).onSnapshot(snap => {
               customersCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
               try { localStorage.setItem(LOCAL_CUST_KEY, JSON.stringify(customersCache)); } catch {}
               renderAll();
             });
           }
           if (!unsubInv) {
-            unsubInv = db.collection(INVOICES_COL).limit(1000).onSnapshot(snap => {
+            unsubInv = window.SENSASIPRO_DB.mine(db.collection(INVOICES_COL)).limit(1000).onSnapshot(snap => {
               invoicesCache = snap.docs.map(d => ({ ...d.data(), docId: d.id }));
               renderAll();
             });

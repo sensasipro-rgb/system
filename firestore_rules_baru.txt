@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.uid in ['hkWlglY8j3gC4F4uLfiv0tElGMo2'];
+    }
+    function isStaff() {
+      return isOwner() || (request.auth != null
+        && request.auth.uid in ['aPVuGjnGveNF5gOQgAsWpL41Axu2']);
+    }
+    // data milik akun yang sedang login
+    function mine() {
+      return isStaff() && resource.data.ownerUid == request.auth.uid;
+    }
+    function makesOwn() {
+      return isStaff() && request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /customers_db/{docId} {
+      allow get: if isOwner() || (isStaff() && resource == null) || mine();
+      allow list: if isOwner() || mine();
+      allow create: if isOwner() || makesOwn();
+      allow update: if isOwner() || (mine() && makesOwn()
+        && request.resource.data.get('deleted', false) == resource.data.get('deleted', false));
+      allow delete: if isOwner();
+    }
+    match /invoices_history/{docId} {
+      allow get: if isOwner() || (isStaff() && resource == null) || mine();
+      allow list: if isOwner() || mine();
+      allow create: if isOwner() || (makesOwn() && docId.matches('INV_MK_.*'));
+      allow update: if isOwner() || (mine() && makesOwn());
+      allow delete: if isOwner();
+    }
+    match /customer_categories/{docId} {
+      allow read, create, update: if isStaff();
+      allow delete: if isOwner();
+    }
+    match /shipping_addresses/{docId} {
+      allow read, create, update: if isStaff();
+      allow delete: if isOwner();
+    }
+    match /order_tracking/{docId} {
+      allow get: if true;
+      allow list, create, update: if isStaff();
+      allow delete: if isOwner();
+    }
+  }
+}

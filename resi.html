@@ -637,7 +637,7 @@
     async function safeCollectionGet(colName, origin) {
       if (!colName) return [];
       try {
-        const snap = await db.collection(colName).limit(500).get();
+        const snap = await (['customers_db', 'invoices_history'].includes(colName) ? window.SENSASIPRO_DB.mine(db.collection(colName)) : db.collection(colName)).limit(500).get();
         return snap.docs.map(doc => normalizeOrderDoc(doc.data(), doc.id, origin));
       } catch {
         return [];
@@ -1159,7 +1159,7 @@
         setTimeout(loadFromInvoice, 400);
       }
 
-      firebase.auth().onAuthStateChanged(user => {
+      firebase.auth().onAuthStateChanged(user => { if (window.SENSASIPRO_DB.guardCache(user)) return location.reload();
         isLoggedIn = Boolean(user);
         document.getElementById('btnAuthResi').textContent = isLoggedIn ? 'Logout' : 'Login Admin';
         document.getElementById('authHint').textContent = isLoggedIn
@@ -1172,7 +1172,7 @@
           let latestTrk = [];
           let latestTx = [];
 
-          unsubInv = db.collection(cols.invoices || 'invoices_history').limit(500).onSnapshot(snap => {
+          unsubInv = window.SENSASIPRO_DB.mine(db.collection(cols.invoices || 'invoices_history')).limit(500).onSnapshot(snap => {
             latestInv = snap.docs.map(doc => normalizeOrderDoc(doc.data(), doc.id, 'INV'));
             rebuildMergedOrders(latestInv, latestTrk, latestTx);
             if (qInv && !document.getElementById('fReceiver').value) loadFromInvoice();
@@ -1183,7 +1183,7 @@
             rebuildMergedOrders(latestInv, latestTrk, latestTx);
           }, () => {});
 
-          unsubTx = db.collection(cols.customers || 'customers_db').limit(500).onSnapshot(snap => {
+          unsubTx = window.SENSASIPRO_DB.mine(db.collection(cols.customers || 'customers_db')).limit(500).onSnapshot(snap => {
             const rawDocs = snap.docs.map(d => d.data());
             customerAddrs = normalizeCustomerAddrs(rawDocs);
             renderAddressSelect();
